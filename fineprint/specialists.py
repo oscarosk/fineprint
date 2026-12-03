@@ -84,8 +84,14 @@ def deadlines_for_bid(pkg: dict, bid: dict, terms: list[Term]) -> dict:
         q = dl.quote_expiry(_d(qd.value["date"]), qv.value["days"], _d(pkg["award_date"]))
         result["quote_expires"] = q["expires"].isoformat()
         if q["expired_before_award"]:
+            as_of = _d(pkg.get("_as_of")) if pkg.get("_as_of") else None
+            when = q["expires"].isoformat()
+            if as_of:
+                left = (q["expires"] - as_of).days
+                when = (f"today ({q['expires']})" if left == 0 else f"in {left} days ({q['expires']})" if left > 0
+                        else f"{-left} days ago ({q['expires']}); it has already lapsed")
             findings.append(Finding(code="quote_expires_before_award", severity="critical", due=q["expires"], days=q["days_after_expiry"],
-                                    message=f"{bid['vendor']}: quote expires {q['expires']}, {q['days_after_expiry']} days before the planned award on {pkg['award_date']}. Price and slot can be withdrawn; accept or get a written extension by {q['expires']}.",
+                                    message=f"{bid['vendor']}: quote expires {when}, {q['days_after_expiry']} days before the planned award on {pkg['award_date']}. Price and slot can be withdrawn; accept or get a written extension before it lapses.",
                                     sources=[qd.source, qv.source, Source(kind="user_input", ref="award_date", detail=str(pkg["award_date"]))]))
     elif pkg.get("award_date"):
         findings.append(Finding(code="validity_unknown", severity="warning", message=f"{bid['vendor']}: quote date or validity not found; confirm in writing."))
@@ -137,7 +143,8 @@ def deadlines_for_bid(pkg: dict, bid: dict, terms: list[Term]) -> dict:
 def check_deadlines(project_path: str, package_id: str, use_llm: bool | None = None) -> Envelope:
     base = Path(project_path).parent
     proj = json.loads(Path(project_path).read_text())
-    pkg = next(p for p in proj["packages"] if p["id"] == package_id)
+    pkg = dict(next(p for p in proj["packages"] if p["id"] == package_id))
+    pkg["_as_of"] = proj.get("as_of", date.today().isoformat())
     out, findings, sources = [], [], []
     for bid in pkg["bids"]:
         env = read_terms(str(base / bid["file"]), use_llm=use_llm)
@@ -230,8 +237,9 @@ def _escalation_range(terms: list[Term], price: float, series_id: str | None, as
 def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = None) -> Envelope:
     base = Path(project_path).parent
     proj = json.loads(Path(project_path).read_text())
-    pkg = next(p for p in proj["packages"] if p["id"] == package_id)
+    pkg = dict(next(p for p in proj["packages"] if p["id"] == package_id))
     as_of = _d(proj.get("as_of", date.today().isoformat()))
+    pkg["_as_of"] = as_of.isoformat()
     rows, findings, reasons, sources = [], [], [], []
     for bid in pkg["bids"]:
         env = read_terms(str(base / bid["file"]), use_llm=use_llm)
@@ -298,6 +306,21 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         spread = min(a["true_cost"]["p90"] - a["true_cost"]["p10"], b["true_cost"]["p90"] - b["true_cost"]["p10"])
         if gap < max(0.02 * a["bid_price"], 0.25 * spread):
             too_close = True
+            for f in findings:
+                if f.code == "cheapest_on_paper_is_not_cheapest":
+                    paper = next(r for r in rows if r["vendor"] == cheapest_paper)
+                    f.severity = "warning"
+                    f.message = (f"{cheapest_paper}'s paper advantage of ${max(r['bid_price'] for r in rows[:2]) - paper['bid_price']:,.0f} "
+                                 f"disappears once its terms are priced.")
+            def risk(v):
+                fs = [f for f in findings if f.message.startswith(v)]
+                return (sum(f.severity == "critical" for f in fs), sum(f.severity == "warning" for f in fs), [f.code for f in fs])
+            ra, rb = risk(a["vendor"]), risk(b["vendor"])
+            better, worse, rbt, rwt = (a, b, ra, rb) if ra[:2] <= rb[:2] else (b, a, rb, ra)
+            if rbt[:2] != rwt[:2]:
+                findings.insert(0, Finding(code="terms_tie_breaker", severity="info",
+                    message=f"On terms, {better['vendor']} carries less risk ({rbt[0]} critical, {rbt[1]} warnings) than "
+                            f"{worse['vendor']} ({rwt[0]} critical, {rwt[1]} warnings: {', '.join(c.replace('_', ' ') for c in rwt[2])})."))
             reasons.append(f"Too close to call on cost: {a['vendor']} and {b['vendor']} differ by ${gap:,.0f} at the median, "
                            f"inside the escalation uncertainty; decide on terms (deadlines, warranty, remedies)")
             findings.insert(0, Finding(code="too_close_to_call", severity="warning", money_usd=round(gap, 0),

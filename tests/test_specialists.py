@@ -75,3 +75,21 @@ def test_too_close_to_call_hands_off(tmp_path):
     env = sp.level_true_cost(str(p), "P", use_llm=False)
     assert env.result["too_close_to_call"] is True and env.result["recommended"] is None
     assert env.findings[0].code == "too_close_to_call" and env.needs_human
+
+
+def test_tie_breaker_names_the_riskier_bid_when_too_close(tmp_path):
+    import json
+    base = (S / "bids" / "xfmr_a.md").read_text(encoding="utf-8")
+    risky = base + "\nTariffs: any new or increased tariffs will be passed through to the buyer at cost.\n"
+    (tmp_path / "clean.md").write_text(base, encoding="utf-8")
+    (tmp_path / "risky.md").write_text(risky, encoding="utf-8")
+    proj = {"as_of": "2026-12-03", "packages": [{"id": "P", "award_date": "2026-12-15",
+            "loss_factors": {"no_load": 2450, "load": 1304, "auxiliary": 756},
+            "bids": [{"vendor": "Clean Co", "file": str(tmp_path / "clean.md")},
+                     {"vendor": "Risky Co", "file": str(tmp_path / "risky.md")}]}]}
+    p = tmp_path / "p.json"
+    p.write_text(json.dumps(proj), encoding="utf-8")
+    env = sp.level_true_cost(str(p), "P", use_llm=False)
+    assert env.result["too_close_to_call"] is True and env.result["recommended"] is None
+    tb = next(f for f in env.findings if f.code == "terms_tie_breaker")
+    assert tb.message.startswith("On terms, Clean Co carries less risk")

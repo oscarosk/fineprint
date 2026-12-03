@@ -13,7 +13,7 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
     rows = lv.result["ranking"]
     out = [f"# Deal risk sheet: {package_id}", "", (f"As of {lv.result['as_of']}. Recommended (needs approval): **{lv.result['recommended']}**" if lv.result.get("recommended")
            else f"As of {lv.result['as_of']}. **Too close to call on cost alone**: decide on the deadline and warranty risks below."), ""]
-    crit = [f for f in lv.findings if f.severity == "critical" or f.code == "too_close_to_call"]
+    crit = [f for f in lv.findings if f.severity == "critical" or f.code in ("too_close_to_call", "terms_tie_breaker")]
     if crit:
         out += ["## Act now", ""] + [f"- {f.message}" for f in crit] + [""]
     out += ["## True cost by bid", "", "| Rank | Vendor | Bid price | True cost P10 | P50 | P90 | Price basis |", "|---|---|---|---|---|---|---|"]
@@ -28,7 +28,7 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
         if esc.get("p50") is not None and esc.get("pct"):
             out.append(f"- escalation exposure P10/P50/P90: {_m(esc['p10'])} / {_m(esc['p50'])} / {_m(esc['p90'])} ({esc['note']})")
         out.append("")
-    warn = [f for f in lv.findings if f.severity != "critical" and f.code != "too_close_to_call"]
+    warn = [f for f in lv.findings if f.severity != "critical" and f.code not in ("too_close_to_call", "terms_tie_breaker")]
     if warn:
         out += ["## Also watch", ""] + [f"- {f.message}" for f in warn] + [""]
     out += ["## Sources", ""]
