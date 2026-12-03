@@ -100,6 +100,54 @@ INJECTION_PATTERNS = [
 ]
 
 
+STANDARD_TERMS_HEADING = re.compile(
+    r"^\s*(?:\d+\.?\s*)?(?:[A-Z][\w&.,' ]{0,40}\s)?(?:general|standard)\s+terms\s+(?:and|&)\s+conditions(?:\s+(?:of|for)\s+sale)?\b"
+    r"|^\s*general\s+terms\s+of\s+contract\b|^\s*terms\s+(?:and|&)\s+conditions\s+(?:of|for)\s+(?:the\s+)?sale\b"
+    r"|^\s*form\s+[A-Z]{1,4}\s?\d{2,4}\b", re.I)
+DEFAULT_CLAUSE = re.compile(r"unless (?:otherwise|other terms|a different)[^.]{0,80}(?:stated|specified|noted|agreed|provided|quoted)|"
+                            r"except as (?:otherwise )?(?:stated|specified|provided) in (?:the|seller'?s?|its) (?:offer|quot|proposal)", re.I)
+
+
+def standard_terms_start(doc: Document) -> int | None:
+    """First page of attached standard terms (boilerplate) in a proposal, or None.
+
+    Real proposals are specific pages (price, delivery, payment, warranty) followed by the vendor's standard terms.
+    The standard terms usually say they apply 'unless otherwise stated in the offer', so the specific pages win.
+    A heading counts only near the top of a page after the first, so tables of contents are ignored. A document that is
+    standard terms from page 1 has no proposal pages, and everything in it is treated as specific.
+    """
+    def heading_on(page) -> bool:
+        top = [ln for ln in page.lines[:12] if ln.strip()]
+        return any(STANDARD_TERMS_HEADING.search(ln) and "...." not in ln for ln in top)
+
+    if doc.pages and heading_on(doc.pages[0]):
+        return None  # the whole document is a set of terms (often with the title as a running header)
+    if doc.pages and len(" ".join(doc.pages[0].lines)) > 200 and not re.search(
+            r"proposal|quotation|quote\b|offer|bid\b|price", " ".join(doc.pages[0].lines[:40]), re.I):
+        return None  # page 1 is not a proposal page either: no proposal/terms split to make
+    for p in doc.pages:
+        if p.number < 2:
+            continue
+        top = [ln for ln in p.lines[:12] if ln.strip()]
+        if any(STANDARD_TERMS_HEADING.search(ln) and "...." not in ln for ln in top):
+            return p.number
+    return None
+
+
+PLACEHOLDER = re.compile(r"\b[xX]{3,}\b|\bTBD\b|\bTBA\b|\[\s*(?:insert|tbd|x+)?\s*\]|_{5,}|<\s*(?:insert|enter)[^>]*>", re.I)
+
+
+def placeholder_lines(doc: Document, before_page: int | None = None) -> list[tuple[int, int, str]]:
+    """Unfilled template text ('xxx to xxx weeks', 'TBD', '____') on the specific proposal pages."""
+    hits = []
+    for page, line_no, line in doc.iter_lines():
+        if before_page and page >= before_page:
+            break
+        if PLACEHOLDER.search(line):
+            hits.append((page, line_no, line.strip()))
+    return hits
+
+
 def suspicious_lines(doc: Document) -> list[tuple[int, int, str]]:
     """Lines that look like instructions aimed at an AI. Reported, never obeyed."""
     hits = []

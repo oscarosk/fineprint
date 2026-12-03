@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import time
 
-from fineprint.docs import Document, locate, suspicious_lines
+from fineprint.docs import Document, locate, placeholder_lines, standard_terms_start, suspicious_lines
 from fineprint.extract import llm, rules
 from fineprint.schema import Term, TermType
 
@@ -28,6 +28,14 @@ def read(doc: Document, use_llm: bool | None = None) -> dict:
         have = {t.type for t in found}
         found += [t for t in extra if t.type not in have or t.type not in SINGLE]
     verified = [t for t in found if t.source.quote and locate(doc, t.source.quote)]
+    # Proposal pages beat attached standard terms, and a clause that applies only "unless otherwise stated in the offer"
+    # is a fallback. Prices never come from standard terms (they hold thresholds and examples, not the quoted price).
+    st = standard_terms_start(doc)
+    for t in verified:
+        t.standard_terms = bool(st and t.source.page >= st)
+    verified = [t for t in verified if not (t.type == TermType.BID_PRICE and t.standard_terms)]
+    verified.sort(key=lambda t: (t.standard_terms or t.default_clause, t.source.page, t.source.line))
+    conflicts = _conflicts(verified)
     terms: list[Term] = []
     for t in verified:
         if t.type in SINGLE and any(x.type == t.type for x in terms):
@@ -41,4 +49,64 @@ def read(doc: Document, use_llm: bool | None = None) -> dict:
     missing = [c.value for c in CORE if not any(t.type == c for t in terms)]
     flags = [{"page": p, "line": ln, "text": tx} for p, ln, tx in suspicious_lines(doc)]
     run["seconds"] = round(time.time() - t0, 3)
-    return {"document": doc.name, "terms": terms, "missing": missing, "injection_flags": flags, "run": run}
+    holes = [{"page": p, "line": ln, "text": tx} for p, ln, tx in placeholder_lines(doc, st)]
+    return {"document": doc.name, "terms": terms, "missing": missing, "injection_flags": flags, "run": run,
+            "conflicts": conflicts, "placeholders": holes, "standard_terms_from_page": st}
+
+
+def _norm(t: Term):
+    v = t.value
+    if t.type == TermType.QUOTE_VALIDITY:
+        return ("expires", v["expires"]) if "expires" in v else ("days", v.get("days"))
+    if t.type == TermType.FREIGHT_TERM:
+        return v.get("freight_payer") or v.get("incoterm")
+    if t.type == TermType.BID_PRICE:
+        return round(float(v.get("amount", 0)), 2)
+    if t.type == TermType.PAYMENT_TERMS:
+        return v.get("net_days")
+    if t.type == TermType.WARRANTY:
+        return (v.get("from_install_months"), v.get("from_shipment_months"))
+    if t.type == TermType.LEAD_TIME:
+        return (v.get("min_weeks"), v.get("max_weeks"), v.get("from"))
+    if t.type in (TermType.HOLD_LIMIT,):
+        return v.get("months")
+    if t.type == TermType.LIQUIDATED_DAMAGES:
+        return v.get("present")
+    return None
+
+
+CONFLICT_TYPES = [TermType.QUOTE_VALIDITY, TermType.FREIGHT_TERM, TermType.BID_PRICE, TermType.PAYMENT_TERMS,
+                  TermType.WARRANTY, TermType.LEAD_TIME, TermType.HOLD_LIMIT, TermType.LIQUIDATED_DAMAGES]
+
+
+def _conflicts(ordered: list[Term]) -> list[dict]:
+    """Where a document states one term two ways.
+
+    'override': the proposal says one thing and the attached standard terms (or a clause that applies only 'unless otherwise
+    stated') say another. The proposal value is used, and the difference is shown.
+    'conflict': two statements with equal standing disagree. Nothing is picked: a person must confirm.
+    """
+    out: list[dict] = []
+    for typ in CONFLICT_TYPES:
+        cands = [t for t in ordered if t.type == typ and _norm(t) is not None]
+        if typ == TermType.PAYMENT_TERMS:
+            cands = [t for t in cands if "net_days" in t.value]
+        if len(cands) < 2:
+            continue
+        kept = cands[0]
+        seen = {_norm(kept)}
+        for other in cands[1:]:
+            n = _norm(other)
+            if n in seen:
+                continue
+            seen.add(n)
+            fallback = other.standard_terms or other.default_clause
+            kind = "override" if fallback and not (kept.standard_terms or kept.default_clause) else "conflict"
+            out.append({"kind": kind, "type": typ.value, "kept": kept, "other": other})
+    # freight stated as included in one place and excluded in another
+    inc = next((t for t in ordered if t.type == TermType.FREIGHT_TERM and t.value.get("freight_included") and not t.standard_terms), None)
+    exc = next((t for t in ordered if t.type == TermType.EXCLUSION and not t.standard_terms
+                and set(t.value.get("items", [])) & {"freight", "shipping"}), None)
+    if inc and exc:
+        out.append({"kind": "conflict", "type": "freight_included_vs_excluded", "kept": inc, "other": exc})
+    return out

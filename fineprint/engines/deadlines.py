@@ -26,6 +26,22 @@ def quote_expiry(quote_date: date, validity_days: int, award_date: date) -> dict
             "steps": [f"{quote_date} + {validity_days} days = {expires}", f"award {award_date} is {gap:+d} days vs expiry"]}
 
 
+def quote_expiry_on(expires: date, award_date: date) -> dict:
+    """The quote names its own expiry date."""
+    gap = (award_date - expires).days
+    return {"expires": expires, "award_date": award_date, "days_after_expiry": gap, "expired_before_award": gap > 0,
+            "steps": [f"quote valid until {expires}", f"award {award_date} is {gap:+d} days vs expiry"]}
+
+
+def lead_time_check(award_date: date, max_weeks: float, need_by: date, basis: str) -> dict:
+    """Latest quoted arrival if the order is placed on the award date, against the need-by date."""
+    arrive = award_date + timedelta(days=round(max_weeks * 7))
+    late = (arrive - need_by).days
+    note = " plus the time you take to approve drawings" if basis == "drawing approval" else ""
+    return {"latest_arrival": arrive, "days_late": late, "late": late > 0,
+            "steps": [f"award {award_date} + {max_weeks:g} weeks{note} = {arrive}", f"needed {need_by}: {late:+d} days"]}
+
+
 def warranty_end(rule: dict, ship_date: date, install_date: date | None) -> dict:
     """rule: {"from_install_months": 12, "from_shipment_months": 18, "whichever": "first"}
     Also supports commissioning as the install-side event."""

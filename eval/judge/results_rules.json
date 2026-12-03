@@ -1,0 +1,232 @@
+{
+ "tally": {
+  "correct": 24,
+  "wrong": 0,
+  "missed": 0,
+  "flags": 4,
+  "flags_expected": 4
+ },
+ "fields": [
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "bid_price_usd",
+   "expected": 1847339,
+   "got": 1847339.0,
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "quote_expires",
+   "expected": "2025-12-27",
+   "got": "2025-12-27",
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "price_can_move",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "escalation_index_series",
+   "expected": "PCU335311335311",
+   "got": "PCU335311335311",
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "freight_extra",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "freight_incoterm",
+   "expected": [
+    "DAP",
+    "FOB"
+   ],
+   "got": "FOB",
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "warranty",
+   "expected": {
+    "from_install_months": 12,
+    "from_shipment_months": 18,
+    "whichever": "first"
+   },
+   "got": {
+    "whichever": "first",
+    "from_install_months": 12.0,
+    "install_event": "energization",
+    "from_shipment_months": 18.0
+   },
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "payment_milestones_pct",
+   "expected": [
+    30,
+    30,
+    40
+   ],
+   "got": [
+    30,
+    30,
+    40
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "payment_net_days",
+   "expected": 30,
+   "got": 30,
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "guaranteed_losses_kw",
+   "expected": {
+    "no_load": 15.0,
+    "load": 77.0
+   },
+   "got": {
+    "no_load": 15.0,
+    "load": 77.0
+   },
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "lead_time",
+   "expected": "50-55 weeks from order acknowledgement",
+   "got": [
+    50.0,
+    55.0,
+    "order acknowledgement"
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "holland_vtc_proposal",
+   "field": "taxes_excluded",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "bid_price_usd",
+   "expected": 295000,
+   "got": 295000.0,
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "quote_validity_days",
+   "expected": 45,
+   "got": 45,
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "price_can_move",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "tariff_pass_through",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "freight_incoterm",
+   "expected": [
+    "DAP",
+    "FOB",
+    "DDP"
+   ],
+   "got": "DAP",
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "warranty",
+   "expected": {
+    "from_install_months": 60,
+    "from_shipment_months": 66,
+    "whichever": "first"
+   },
+   "got": {
+    "whichever": "first",
+    "from_shipment_months": 66.0,
+    "from_install_months": 60.0,
+    "install_event": "installation"
+   },
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "payment_net_days",
+   "expected": 30,
+   "got": 30,
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "payment_milestones_pct",
+   "expected": [
+    30,
+    70
+   ],
+   "got": [
+    30,
+    70
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "liquidated_damages_present",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "liability_cap",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "taxes_excluded",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "greencove_ge_proposal",
+   "field": "lead_time",
+   "expected": "14 months from drawing approval",
+   "got": [
+    60.8,
+    60.8,
+    "drawing approval"
+   ],
+   "outcome": "correct"
+  }
+ ]
+}

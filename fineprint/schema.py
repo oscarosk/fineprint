@@ -44,6 +44,7 @@ class TermType(str, Enum):
     BID_PRICE = "bid_price"
     QUOTE_DATE = "quote_date"
     EXCLUSION = "exclusion"                # commercial items not included (freight, startup, taxes...)
+    LEAD_TIME = "lead_time"                # delivery lead time, e.g. 50-55 weeks from order acknowledgement
 
 
 class Term(BaseModel):
@@ -53,6 +54,8 @@ class Term(BaseModel):
     source: Source
     confidence: float = Field(ge=0.0, le=1.0)
     extracted_by: Literal["rules", "llm", "rules+llm"] = "rules"
+    standard_terms: bool = Field(False, description="Found in attached standard terms, not in the specific proposal pages")
+    default_clause: bool = Field(False, description="The clause itself says it applies only 'unless otherwise stated in the offer'")
 
 
 class Finding(BaseModel):

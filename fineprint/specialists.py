@@ -53,6 +53,25 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
     reasons, findings = [], []
     if r["missing"]:
         reasons.append("Not found in document (check manually): " + ", ".join(r["missing"]))
+    for c in r.get("conflicts", []):
+        k, o = c["kept"], c["other"]
+        where = lambda t: f"p.{t.source.page}" + (" (standard terms)" if t.standard_terms else "")  # noqa: E731
+        if c["kind"] == "override":
+            findings.append(Finding(code="proposal_overrides_standard_terms", severity="info",
+                message=f"{c['type'].replace('_', ' ')}: the proposal says '{k.summary}' ({where(k)}); the attached standard terms say "
+                        f"'{o.summary}' ({where(o)}) but apply only unless the offer says otherwise. Using the proposal; confirm it in the order.",
+                sources=[k.source, o.source]))
+        else:
+            findings.append(Finding(code="conflicting_terms", severity="warning",
+                message=f"The document states {c['type'].replace('_', ' ')} two ways: '{k.summary}' ({where(k)}) and '{o.summary}' ({where(o)}). "
+                        f"Neither is assumed: get the vendor to confirm in writing.",
+                sources=[k.source, o.source]))
+            reasons.append(f"Contradiction in the document: {c['type'].replace('_', ' ')}")
+    for h in r.get("placeholders", []):
+        findings.append(Finding(code="unfilled_placeholder", severity="warning",
+                                message=f"Unfilled template text on p.{h['page']}: \"{h['text'][:100]}\". Ask the vendor to complete it.",
+                                sources=[Source(kind="document", ref=doc.name, page=h["page"], line=h["line"], quote=h["text"])]))
+        reasons.append(f"Unfilled placeholder on p.{h['page']}")
     if r.get("run", {}).get("llm_error"):
         reasons.append(f"AI reading was requested but did not run ({r['run']['llm_error']}); this is the rules-only result")
     for f in r["injection_flags"]:
@@ -65,7 +84,8 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
         reasons.append(f"{len(low)} low-confidence term(s)")
     conf = round(sum(t.confidence for t in terms) / len(terms), 2) if terms else 0.0
     return Envelope(specialist="read_terms",
-                    result={"document": doc.name, "terms": [t.model_dump(mode="json") for t in terms], "missing": r["missing"]},
+                    result={"document": doc.name, "terms": [t.model_dump(mode="json") for t in terms], "missing": r["missing"],
+                            "standard_terms_from_page": r.get("standard_terms_from_page")},
                     findings=findings, sources=[t.source for t in terms], confidence=conf,
                     needs_human=bool(reasons), review_reasons=reasons, run=r["run"])
 
@@ -82,8 +102,12 @@ def deadlines_for_bid(pkg: dict, bid: dict, terms: list[Term]) -> dict:
     price_t = _first(terms, TermType.BID_PRICE)
     price = price_t.value["amount"] if price_t else None
     qd, qv = _first(terms, TermType.QUOTE_DATE), _first(terms, TermType.QUOTE_VALIDITY)
-    if qd and qv and pkg.get("award_date"):
+    q = None
+    if qv and "expires" in qv.value and pkg.get("award_date"):
+        q = dl.quote_expiry_on(_d(qv.value["expires"]), _d(pkg["award_date"]))
+    elif qd and qv and qv.value.get("days") and pkg.get("award_date"):
         q = dl.quote_expiry(_d(qd.value["date"]), qv.value["days"], _d(pkg["award_date"]))
+    if q:
         result["quote_expires"] = q["expires"].isoformat()
         if q["expired_before_award"]:
             as_of = _d(pkg.get("_as_of")) if pkg.get("_as_of") else None
@@ -94,10 +118,23 @@ def deadlines_for_bid(pkg: dict, bid: dict, terms: list[Term]) -> dict:
                         else f"{-left} days ago ({q['expires']}); it has already lapsed")
             findings.append(Finding(code="quote_expires_before_award", severity="critical", due=q["expires"], days=q["days_after_expiry"],
                                     message=f"{bid['vendor']}: quote expires {when}, {q['days_after_expiry']} days before the planned award on {pkg['award_date']}. Price and slot can be withdrawn; accept or get a written extension before it lapses.",
-                                    sources=[qd.source, qv.source, Source(kind="user_input", ref="award_date", detail=str(pkg["award_date"]))]))
+                                    sources=[x.source for x in (qd, qv) if x] + [Source(kind="user_input", ref="award_date", detail=str(pkg["award_date"]))]))
     elif pkg.get("award_date"):
-        findings.append(Finding(code="validity_unknown", severity="warning", message=f"{bid['vendor']}: quote date or validity not found; confirm in writing."))
+        msg = (f"{bid['vendor']}: the quote is valid {qv.value['days']} days, but the date it counts from was not found, so the expiry "
+               f"date cannot be worked out; confirm it in writing." if qv and qv.value.get("days")
+               else f"{bid['vendor']}: no quote validity found; confirm in writing how long the price and slot are held.")
+        findings.append(Finding(code="validity_unknown", severity="warning", message=msg, sources=[qv.source] if qv else []))
 
+    lt = _first(terms, TermType.LEAD_TIME)
+    if lt and pkg.get("need_on_site") and pkg.get("award_date"):
+        c = dl.lead_time_check(_d(pkg["award_date"]), lt.value["max_weeks"], _d(pkg["need_on_site"]), lt.value.get("from", "order"))
+        result["latest_arrival"] = c["latest_arrival"].isoformat()
+        if c["late"]:
+            findings.append(Finding(code="lead_time_misses_need_by", severity="critical", days=c["days_late"], due=c["latest_arrival"],
+                message=f"{bid['vendor']}: quoted lead time ({lt.summary}) means arrival as late as {c['latest_arrival']}, "
+                        f"{c['days_late']} days after the need-by date {pkg['need_on_site']}" +
+                        (" (and later still once drawing approval time is added)" if lt.value.get("from") == "drawing approval" else "") + ".",
+                sources=[lt.source, Source(kind="user_input", ref="need_on_site", detail=str(pkg["need_on_site"]))]))
     if bid.get("vendor_ready") and pkg.get("need_on_site"):
         ship = _ship_date(pkg, bid)
         result["planned_ship"] = ship.isoformat()
@@ -174,7 +211,7 @@ def _exclusion_allowances(terms: list[Term], price: float, allow: dict) -> tuple
                 items.add(key)
                 srcs.append(t.source)
     fr = _first(terms, TermType.FREIGHT_TERM)
-    if fr and fr.value["incoterm"] in FCA_LIKE:
+    if fr and (fr.value.get("freight_payer") == "buyer" if "freight_payer" in fr.value else fr.value["incoterm"] in FCA_LIKE):
         items.add("freight")
         srcs.append(fr.source)
     for key in sorted(items):
