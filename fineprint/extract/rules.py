@@ -38,9 +38,16 @@ def _sentences(doc: Document):
                     yield p.number, start, buf.strip()
                 buf, start = "", None
                 continue
+            if _LABEL.match(line) and buf.strip():  # a "Label: value" line starts a new sentence
+                yield p.number, start, buf.strip()
+                buf, start = "", None
             if start is None:
                 start = i
             buf += " " + line.strip()
+            if _LABEL.match(line) and not re.search(r"[,(]\s*$", line):  # and ends one
+                yield p.number, start, buf.strip()
+                buf, start = "", None
+                continue
             while _END.search(buf):
                 cut = _END.search(buf).end()
                 yield p.number, start, buf[:cut].strip()
@@ -49,6 +56,7 @@ def _sentences(doc: Document):
             yield p.number, start, buf.strip()
 
 
+_LABEL = re.compile(r"^\s*[-*]?\s*\**[A-Za-z][A-Za-z0-9 /()&'-]{1,40}\**\s*:\s*\S")
 _END = re.compile(r"(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\be\.g)(?<!\bi\.e)(?<!\bInc)(?<!\bCo)(?<!\bvs)[.;](\s|$)")
 
 

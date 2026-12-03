@@ -38,17 +38,17 @@ def test_claim_formula_mode_exact():
 
 def test_claim_without_clause_goes_to_human(tmp_path):
     c = tmp_path / "c.md"
-    c.write_text("Purchase order 1, contract price $500,000. Standard terms apply.")
+    c.write_text("Purchase order 1, contract price $500,000. Standard terms apply.", encoding="utf-8")
     l = tmp_path / "l.md"
-    l.write_text("We request a price adjustment of 9.0% for the shipment in October 2026.")
+    l.write_text("We request a price adjustment of 9.0% for the shipment in October 2026.", encoding="utf-8")
     a = sp.audit_claim(str(c), str(l))
     assert a.needs_human and a.confidence < 0.5
 
 
-def test_unknown_document_returns_missing_terms_not_guesses():
+def test_unknown_document_returns_missing_terms_not_guesses(tmp_path):
     doc_text = "Thank you for your enquiry. We will revert soon."
-    p = Path("/tmp/fp_empty.md")
-    p.write_text(doc_text)
+    p = tmp_path / "fp_empty.md"
+    p.write_text(doc_text, encoding="utf-8")
     env = sp.read_terms(str(p), use_llm=False)
     assert env.result["terms"] == [] and env.needs_human and env.confidence == 0.0
 
@@ -56,3 +56,9 @@ def test_unknown_document_returns_missing_terms_not_guesses():
 def test_locate_tolerates_markdown_and_wrapping():
     d = from_text("x", "**Warranty:** twelve (12)\nmonths from shipment.")
     assert locate(d, "Warranty: twelve (12) months from shipment") == (1, 1)
+
+
+def test_label_value_lines_are_cited_to_their_own_line():
+    env = sp.read_terms(str(S / "bids" / "xfmr_a.md"), use_llm=False)
+    price = next(t for t in env.result["terms"] if t["type"] == "bid_price")
+    assert price["source"]["line"] == 7 and price["source"]["quote"].startswith("Bid price")
