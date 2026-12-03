@@ -198,9 +198,11 @@ def _escalation_range(terms: list[Term], price: float, series_id: str | None, as
                       lookback: int = DEFAULT_LOOKBACK) -> dict:
     basis_t = _first(terms, TermType.PRICE_BASIS)
     basis = basis_t.value.get("basis") if basis_t else "unknown"
-    if basis == "firm" or ship is None:
-        return {"basis": basis, "p10": 0.0, "p50": 0.0, "p90": 0.0, "note": "firm price" if basis == "firm" else "no ship date",
-                "_curve": (lambda future: 0.0) if basis == "firm" else None}
+    if basis == "firm":
+        return {"basis": basis, "p10": 0.0, "p50": 0.0, "p90": 0.0, "note": "firm price", "_curve": lambda future: 0.0}
+    if ship is None:
+        return {"basis": basis, "p10": None, "p50": None, "p90": None, "_curve": None,
+                "note": "price can move but no shipment date is known; give a need-by date to price the exposure"}
     ix_t = _first(terms, TermType.ESCALATION_INDEX)
     sid = (ix_t.value.get("series_id") if ix_t else None) or series_id
     if ix_t and not ix_t.value.get("series_id"):
@@ -208,7 +210,11 @@ def _escalation_range(terms: list[Term], price: float, series_id: str | None, as
         sid = mm.series_id if mm.confidence >= 0.6 else None
     if not sid:
         return {"basis": basis, "p10": None, "p50": None, "p90": None, "note": "no official index matched; needs a person"}
-    s = load_series(sid)
+    try:
+        s = load_series(sid)
+    except FileNotFoundError:
+        return {"basis": basis, "p10": None, "p50": None, "p90": None, "_curve": None,
+                "note": f"no local data for index {sid}; run: fineprint indices sync {sid}"}
     last = s.months[-1]
     ahead = max(0, round(dl.months_between(date.fromisoformat(last + "-01"), ship)))
     rng = esc.scenario_range_pct(s, ahead, window=min(lookback, len(s.months) - 1))
@@ -295,6 +301,63 @@ def _breaking_point(top: list[dict], curves: dict) -> dict | None:
     return out
 
 
+EQUIPMENT_INDEX = [  # (words in the quotes, official index, what it measures)
+    (r"switchgear|switchboard|circuit breaker|motor control cent|\bmcc\b|panelboard", "WPU1175",
+     "BLS PPI WPU1175 (switchgear, switchboard, industrial controls)"),
+    (r"transformer", "PCU335311335311", "BLS PPI PCU335311335311 (power and specialty transformers)"),
+]
+
+
+def quick_project(files: list[str], need_by: str | None = None, award_by: str | None = None, energize: str | None = None,
+                  index: str | None = None, allowances: dict | None = None, as_of: str | None = None,
+                  vendors: list[str] | None = None, workdir: str | None = None) -> tuple[str, str]:
+    """Build a one-package project from quote files so a buyer can level bids with one command.
+
+    Anything not given is NOT invented: it is either left out (that check is skipped and reported) or set to a
+    stated default listed under "assumptions" in the output.
+    """
+    import tempfile
+    as_of = as_of or date.today().isoformat()
+    paths = [str(Path(f).resolve()) for f in files]
+    names = vendors or [re.sub(r"[_\-]+", " ", Path(f).stem).strip().title() for f in files]
+    assumptions = [f"Vendor names are taken from the file names ({', '.join(names)})." if not vendors else "Vendor names given by the user."]
+    pkg: dict = {"id": "PACKAGE", "bids": [{"vendor": n, "file": p} for n, p in zip(names, paths)]}
+    if award_by:
+        pkg["award_date"] = award_by
+    else:
+        pkg["award_date"] = as_of
+        assumptions.append(f"No award date given: quote expiry is checked against today ({as_of}). Use --award-by to change.")
+    if need_by:
+        pkg["need_on_site"] = need_by
+        assumptions.append(f"Equipment needed on site {need_by}; shipment assumed 14 days earlier.")
+    else:
+        assumptions.append("No need-by date given: escalation on prices that can move is NOT priced, and hold limits, storage and "
+                           "warranty-versus-energization checks are skipped. Use --need-by YYYY-MM-DD.")
+    if energize:
+        pkg["energization_date"] = energize
+    if index:
+        pkg["index_series"] = index
+        assumptions.append(f"Escalation benchmarked on {index}, as given by the user.")
+    else:
+        text = " ".join(load(p).text.lower()[:20000] for p in paths)
+        hit = next(((sid, label) for pat, sid, label in EQUIPMENT_INDEX if re.search(pat, text)), None)
+        if hit:
+            pkg["index_series"] = hit[0]
+            assumptions.append(f"Escalation benchmarked on {hit[1]}, chosen because the quotes mention that equipment. Use --index to change.")
+        else:
+            assumptions.append("No official price index matched the equipment: escalation is not priced. Use --index SERIES_ID.")
+    if allowances:
+        pkg["allowances"] = allowances
+        assumptions.append("Excluded-scope allowances given by the user: " + ", ".join(f"{k}={v}" for k, v in allowances.items()) + ".")
+    else:
+        assumptions.append("No allowances given: excluded scope is listed but not priced. Use --allowance item=amount or item=1.5%.")
+    proj = {"name": "Quick comparison", "as_of": as_of, "packages": [{**pkg, "assumptions": assumptions}]}
+    folder = Path(workdir or tempfile.mkdtemp(prefix="fineprint_"))
+    out = folder / "project.json"
+    out.write_text(json.dumps(proj, indent=2), encoding="utf-8")
+    return str(out), "PACKAGE"
+
+
 def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = None) -> Envelope:
     base = Path(project_path).parent
     proj = json.loads(Path(project_path).read_text())
@@ -336,13 +399,15 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                 reasons.append(f"{bid['vendor']}: guaranteed losses missing: {', '.join(ev['missing_losses'])}")
         delay = 0.0
         ship = None
-        if bid.get("vendor_ready") and pkg.get("need_on_site"):
-            d = deadlines_for_bid(pkg, bid, terms)
-            delay = d["result"].get("delay_escalation_usd", 0.0)
+        d = deadlines_for_bid(pkg, bid, terms)
+        findings += d["findings"]
+        if d["result"].get("planned_ship"):
             ship = _d(d["result"]["planned_ship"])
-            findings += d["findings"]
+            delay = d["result"].get("delay_escalation_usd", 0.0)
             if delay:
                 row["lines"].append(f"delay escalation while held ${delay:,.0f}")
+        elif pkg.get("need_on_site"):
+            ship = _ship_date(pkg, bid)
         row["delay_escalation_usd"] = delay
         er = _escalation_range(terms, price, pkg.get("index_series"), as_of, ship,
                                lookback=int(pkg.get("escalation_lookback_months", DEFAULT_LOOKBACK)))
@@ -350,8 +415,10 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         curves[bid["vendor"]] = (price + ex + loss_total + delay, price, er.get("_curve"), er.get("series"),
                                  er.get("months_ahead", 0), er.get("_lookback"))
         sources += er.get("sources", [])
+        row["unpriced"] = [f"excluded {x.replace('_', ' ')}" for x in unpriced]
         if er.get("p50") is None:
             reasons.append(f"{bid['vendor']}: escalation not priced ({er['note']})")
+            row["unpriced"].append("price escalation")
         if _first(terms, TermType.TARIFF_PASS_THROUGH):
             t = _first(terms, TermType.TARIFF_PASS_THROUGH)
             findings.append(Finding(code="tariff_pass_through", severity="warning",
@@ -361,6 +428,20 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         row["true_cost"] = {k: round(fixed + (er.get(k) or 0.0), 0) for k in ("p10", "p50", "p90")}
         rows.append(row)
     rows.sort(key=lambda r: r["true_cost"]["p50"])
+    incomplete = [r for r in rows if r.get("unpriced")]
+    if incomplete and len(rows) >= 2:
+        what = "; ".join(f"{r['vendor']}: {', '.join(r['unpriced'])}" for r in incomplete)
+        findings.insert(0, Finding(code="cannot_rank_yet", severity="critical",
+            message=f"Not ranked: some costs that could change the order are not priced yet ({what}). The figures below are "
+                    f"lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide."))
+        reasons.append("Ranking withheld: unpriced costs could change the order")
+        conf = 0.3
+        return Envelope(specialist="level_true_cost",
+                        result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows, "breaking_point": None,
+                                "recommended": None, "too_close_to_call": False, "ranking_withheld": True,
+                                "assumptions": pkg.get("assumptions", []), "requires_approval": True},
+                        findings=findings, sources=sources, confidence=conf, needs_human=True,
+                        review_reasons=reasons + ["An award is always approved by a person"])
     cheapest_paper = min(rows, key=lambda r: r["bid_price"])["vendor"] if rows else None
     if rows and rows[0]["vendor"] != cheapest_paper:
         gap = next(r for r in rows if r["vendor"] == cheapest_paper)["true_cost"]["p50"] - rows[0]["true_cost"]["p50"]
@@ -429,8 +510,10 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
     return Envelope(specialist="level_true_cost",
                     result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows,
                             "breaking_point": {k: v for k, v in (bp or {}).items() if k != "message"} or None,
-                            "recommended": (rows[0]["vendor"] if rows else None) if not too_close else None,
+                            "recommended": rows[0]["vendor"] if len(rows) >= 2 and not too_close else None,
+                            "single_quote": len(rows) == 1,
                             "too_close_to_call": too_close,
+                            "assumptions": pkg.get("assumptions", []),
                             "requires_approval": True},
                     findings=findings, sources=sources, confidence=conf, needs_human=bool(reasons) or True,
                     review_reasons=reasons + ["An award is always approved by a person"])

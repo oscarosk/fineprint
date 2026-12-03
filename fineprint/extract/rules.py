@@ -19,6 +19,17 @@ NUM = r"(\d{1,3}(?:\.\d+)?|" + "|".join(sorted(WORDS, key=len, reverse=True)) + 
 PAREN = r"(?:\s*\(\d{1,3}\))?"
 
 
+def _fz(word: str) -> str:
+    """Regex for a word that PDF text extraction may have broken with stray spaces ('ship ment', 'invoic e')."""
+    return r"\s?".join(re.escape(c) for c in word)
+
+
+EVENTS = {"installation": "installation", "install": "installation", "commissioning": "commissioning", "startup": "start-up",
+          "start-up": "start-up", "energization": "energization", "energisation": "energization",
+          "initial operation": "initial operation", "first use": "first use", "shipment": "shipment", "delivery": "delivery"}
+EVENT_RE = "(" + "|".join(_fz(e) for e in sorted(EVENTS, key=len, reverse=True)) + ")"
+
+
 def _n(s: str) -> float:
     s = s.lower()
     return float(WORDS[s]) if s in WORDS else float(s)
@@ -75,14 +86,47 @@ DATE_RE = r"(\d{4}-\d{2}-\d{2}|[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}|\d{1,2} [A-Z][a
 MONEY_RE = r"(?:US\$|USD\s?|\$|INR\s?|Rs\.?\s?|₹)\s?([\d,]+(?:\.\d+)?)"
 
 
+# Words that PDF text extraction often splits with a stray space ("cos t", "PURCH ASE", "ship ment"). Matching runs on
+# a repaired copy of each sentence; the citation always quotes the original text, so verification is unaffected.
+HEAL_VOCAB = {
+    "agreement", "applicable", "buyer", "cancellation", "charges", "commissioning", "contract", "cost", "costs", "damages",
+    "date", "delivery", "duties", "energization", "expense", "first", "installation", "invoice", "liability", "liable",
+    "liquidated", "maintenance", "month", "months", "operation", "payment", "penalty", "price", "prices", "product",
+    "products", "purchase", "purchaser", "quotation", "risk", "seller", "shipment", "storage", "store", "tariff",
+    "tariffs", "taxes", "warranty", "warrants", "year", "years",
+}
+
+
+def _heal(text: str) -> str:
+    out, toks, i = [], text.split(" "), 0
+    while i < len(toks):
+        a = toks[i]
+        if i + 1 < len(toks):
+            b = toks[i + 1]
+            core = re.sub(r"^[^A-Za-z]+|[^A-Za-z]+$", "", a + b).lower()
+            if (re.fullmatch(r"[^\sA-Za-z]?[A-Za-z]+", a) and re.fullmatch(r"[A-Za-z]+[^\sA-Za-z]{0,3}", b)
+                    and core in HEAL_VOCAB and a.strip("([\"'").lower() not in HEAL_VOCAB | {"a", "i", "of", "or", "to", "in", "at", "on", "an", "as", "is"}):
+                out.append(a + b)
+                i += 2
+                continue
+        out.append(a)
+        i += 1
+    return " ".join(out)
+
+
 def extract(doc: Document) -> list[Term]:
     terms: list[Term] = []
+    current = {"healed": None, "original": None}
 
     def add(t, value, summary, page, line, sent, conf):
-        terms.append(Term(type=t, value=value, summary=summary, source=_src(doc, page, line, sent), confidence=conf))
+        quote = current["original"] if sent == current["healed"] else sent
+        terms.append(Term(type=t, value=value, summary=summary, source=_src(doc, page, line, quote), confidence=conf))
 
     sents = list(_sentences(doc))
     for i, (page, line, s) in enumerate(sents):
+        original = s
+        s = _heal(s)
+        current["healed"], current["original"] = s, original
         low = s.lower()
         nxt = sents[i + 1][2] if i + 1 < len(sents) and sents[i + 1][0] == page else ""
 
@@ -138,7 +182,7 @@ def extract(doc: Document) -> list[Term]:
         if re.search(r"tariff|dut(?:y|ies)", low) and re.search(r"increase|adjust|pass|reimburse|added|buyer|purchaser", low):
             add(TermType.TARIFF_PASS_THROUGH, {"present": True}, "Tariff or duty changes can be passed to the buyer", page, line, s, 0.75)
 
-        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,45}tax|exclusive of[^.]{0,20}tax|taxes (?:are )?(?:extra|excluded)", low):
+        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}tax|taxes (?:are )?(?:extra|excluded)", low):
             add(TermType.TAXES_EXCLUDED, {"excluded": True}, "Taxes are not included in the price", page, line, s, 0.85)
 
         m = re.search(r"\b(F\.?O\.?B\.?|FCA|EXW|Ex[- ]?Works|DAP|DDP|CIF|CPT)\b[^.;]{0,60}", s)
@@ -146,13 +190,16 @@ def extract(doc: Document) -> list[Term]:
             add(TermType.FREIGHT_TERM, {"incoterm": m.group(1).upper().replace(".", "").replace(" ", ""), "text": m.group(0).strip()},
                 f"Delivery term {m.group(1).upper()}: freight and risk may sit with the buyer", page, line, s, 0.8)
 
-        wm = list(re.finditer(NUM + PAREN + r"\s*months?\s+(?:from|after)\s+(?:the\s+)?(?:date\s+of\s+)?(installation|install|commissioning|start-?up|energi[sz]ation|shipment|delivery)", s, re.I))
-        if wm and "warrant" in low:
-            rule = {"whichever": "later" if "later" in low else "first"}
+        wm = list(re.finditer(NUM + PAREN + r"\s*(months?|years?)\s+(?:from|after)\s+(?:the\s+)?(?:" + _fz("date") + r"\s+of\s+)?(?:the\s+)?"
+                              + EVENT_RE, s, re.I))
+        prv = sents[i - 1][2].lower() if i > 0 and sents[i - 1][0] == page else ""
+        if wm and ("warrant" in low or "warrant" in prv):
+            rule = {"whichever": "later" if re.search(r"\blater\b", low) else "first"}
             for w in wm:
-                ev = w.group(2).lower()
+                ev = EVENTS.get(re.sub(r"\s+", " ", w.group(3).lower()).replace("ship ment", "shipment"), None) or \
+                     EVENTS.get(re.sub(r"\s", "", w.group(3).lower()), w.group(3).lower())
                 key = "from_shipment_months" if ev in ("shipment", "delivery") else "from_install_months"
-                rule[key] = _n(w.group(1))
+                rule[key] = _n(w.group(1)) * (12 if w.group(2).lower().startswith("year") else 1)
                 if key == "from_install_months":
                     rule["install_event"] = ev
             add(TermType.WARRANTY, rule, "Warranty: " + ", ".join(f"{int(v)} months {k.replace('from_','from ').replace('_months','')}" for k, v in rule.items() if k.endswith("_months")) + f", whichever {rule['whichever']}", page, line, s, 0.9)
@@ -161,7 +208,12 @@ def extract(doc: Document) -> list[Term]:
         if m:
             add(TermType.HOLD_LIMIT, {"months": _n(m.group(1))}, f"Orders held beyond {int(_n(m.group(1)))} months are treated as buyer cancellation", page, line, s, 0.9)
 
-        if re.search(r"stor(?:e|age).{0,80}(?:cost|risk|account|expense) of (?:the )?(?:buyer|purchaser)|(?:buyer|purchaser)'?s? (?:sole )?(?:cost|risk|account).{0,40}stor", low):
+        party = r"(?:buyer|purchaser|customer)"
+        if (re.search(r"stor(?:e|es|ed|age)\b[^.]{0,160}(?:cost|risk|account|expense)[^.]{0,40}\b" + party, low)
+                or re.search(r"stor(?:e|es|ed|age)\b[^.]{0,160}\b" + party + r"['’]?s? (?:sole )?(?:cost|risk|account|expense)", low)
+                or re.search(party + r"['’]?s? (?:sole )?(?:cost|risk|account|expense)[^.]{0,60}stor", low)
+                or re.search(r"held for (?:the )?" + party + r"[^.]{0,80}(?:risk|cost|expense)[^.]{0,40}" + party, low)) \
+                and re.search(r"risk", low) and re.search(r"cost|expense|account|charge|rent|fee", low):
             add(TermType.STORAGE_RISK, {"buyer_pays_and_bears_risk": True}, "If shipment is held, storage is at the buyer's cost and risk", page, line, s, 0.85)
 
         # Liquidated damages / delay penalties. A refusal ("not acceptable or binding", "in no event ... penalty clauses",
@@ -186,16 +238,20 @@ def extract(doc: Document) -> list[Term]:
                     v["cap_pct"] = float(capm.group(1))
                 add(TermType.LIQUIDATED_DAMAGES, v, "Liquidated damages for late delivery" + (f": {v.get('rate_pct')}% per {v.get('per')}" if rate else "") + (f", capped at {v['cap_pct']}%" if capm else ""), page, line, s, 0.8)
 
-        if re.search(r"liabilit", low) and re.search(r"(?:shall not|not to|in no (?:case|event)) .{0,30}exceed|limited to", low):
+        if re.search(r"liabilit", low) and (re.search(r"(?:shall not|not to|in no (?:case|event)) .{0,30}exceed|limited to", low)
+                                            or re.search(r"liabilit[^.]{0,250}\b(?:is|shall be|will be) (?:the )?(?:actual )?(?:purchase|contract|order) price", low)):
             v = {"cap": "contract_price" if re.search(r"(?:purchase order|contract|order)?\s*price", low) else "other"}
             pc = re.search(r"(\d{1,3})\s*%\s*of", s)
             if pc:
                 v["cap_pct_of_price"] = int(pc.group(1))
             add(TermType.LIABILITY_CAP, v, "Seller's total liability is capped" + (" at the order price" if v["cap"] == "contract_price" else ""), page, line, s, 0.8)
 
-        m = re.search(r"\bnet\s*(\d{1,3})\s*(?:days)?", s, re.I)
-        if m and re.search(r"payment|invoice|terms", low):
-            add(TermType.PAYMENT_TERMS, {"net_days": int(m.group(1))}, f"Payment net {m.group(1)} days", page, line, s, 0.85)
+        m = (re.search(r"\bnet\s*(?:cash[^.]{0,80}?)?" + NUM + PAREN + r"\s*(?:days)?\b", s, re.I)
+             or re.search(NUM + PAREN + r"\s*days?\s+(?:from|after|of)\s+(?:the\s+)?(?:" + _fz("date") + r"\s+of\s+(?:the\s+)?)?" + _fz("invoice"), s, re.I))
+        if m and re.search(r"payment|invoic|terms", low) and not re.search(r"late|past due|overdue|interest", low[:max(0, m.start())]):
+            d = int(_n(m.group(1)))
+            if 0 < d <= 180:
+                add(TermType.PAYMENT_TERMS, {"net_days": d}, f"Payment net {d} days", page, line, s, 0.85)
         for pm in re.finditer(r"(\d{1,3})\s*%\s*(?:with|at|upon|on)\s+(order|purchase order|approval|drawing approval|shipment|delivery|commissioning|release)", s, re.I):
             add(TermType.PAYMENT_TERMS, {"milestone_pct": int(pm.group(1)), "milestone": pm.group(2).lower()},
                 f"{pm.group(1)}% due at {pm.group(2).lower()}", page, line, s, 0.8)

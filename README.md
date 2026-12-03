@@ -15,11 +15,28 @@ Fine Print is a suite of specialist agents that Amber can call to show **what a 
 pip install -e .            # Python 3.10+
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 24 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 38 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based and runs offline in under a second at $0.
 Add `--llm` (and `ANTHROPIC_API_KEY`) to let a model read unusual wording too. Every model-read value is still checked against the document text by code.
+
+## Compare your own quotes in one command
+
+```bash
+fineprint compare quote1.pdf quote2.pdf quote3.pdf --need-by 2027-09-15
+```
+
+Works on PDF, `.txt` or `.md` quotes. Every default it uses is printed under **Assumptions (check these)**, and nothing
+missing is made up:
+
+- **No `--need-by` date?** Escalation on prices that can move is not priced, so Fine Print **does not rank the bids**.
+  It shows lower bounds and says exactly what is missing for each vendor.
+- **Excluded scope** (freight, rigging, start-up, ...) is listed with its source; give your own estimates to price it:
+  `--allowance freight=1.5% --allowance rigging=18000`.
+- **Price index** is chosen from the equipment the quotes name (switchgear: BLS WPU1175) and stated; override with `--index`.
+- Other options: `--award-by` (quote-expiry checks, default today), `--energize` (warranty cover), `--vendors "A,B,C"`, `--json`.
+- A scanned PDF with no text, an unsupported file type or a missing file is refused with a clear message, never guessed at.
 
 ## What the demo finds (sample package, fictional vendors, real index data)
 

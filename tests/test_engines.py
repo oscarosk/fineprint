@@ -120,3 +120,23 @@ def test_ld_present_with_rate_and_cap():
 
 def test_ld_unclear_mention_is_not_guessed():
     assert _ld("Liquidated damages are discussed in Appendix C.") == []
+
+
+# ---- real-PDF text: stray spaces inside words must not hide terms; citations keep the original text ----
+def test_pdf_split_words_are_repaired_for_matching_but_cited_verbatim():
+    text = "If Buyer delays shipment, Seller may store Products at the sole cos t and risk of loss of the Buyer.\n"
+    terms = [t for t in _rules.extract(_ft("t.txt", text)) if t.type == _T.STORAGE_RISK]
+    assert terms and "cos t" in terms[0].source.quote
+
+
+def test_pdf_split_words_in_warranty_and_payment():
+    t1 = "Seller warrants the Products for one (1) year from the da te of installation or eighteen (18) months from ship ment, whichever occurs first."
+    w = [t.value for t in _rules.extract(_ft("w.txt", t1)) if t.type == _T.WARRANTY][0]
+    assert w["from_install_months"] == 12 and w["from_shipment_months"] == 18 and w["whichever"] == "first"
+    t2 = "Payment is due within thirty (30) days from the invoic e date."
+    assert [t.value for t in _rules.extract(_ft("p.txt", t2)) if t.type == _T.PAYMENT_TERMS] == [{"net_days": 30}]
+
+
+def test_late_payment_interest_is_not_read_as_payment_terms():
+    t = "Past due invoices bear interest of 1.5% per month for each 30 days late."
+    assert not [x for x in _rules.extract(_ft("i.txt", t)) if x.type == _T.PAYMENT_TERMS]

@@ -1,98 +1,98 @@
 {
   "mode": "rules",
   "cost_usd": 0.0,
-  "seconds": 4.6,
+  "seconds": 4.66,
   "missing_documents": [],
   "documents": [
     {
       "doc": "eaton_sp25000",
       "set": "dev",
       "pages": 4,
-      "correct": 9,
+      "correct": 11,
       "wrong": 0,
-      "missed": 2,
+      "missed": 0,
       "false alarm": 0,
       "abstained": 1,
       "precision": 1.0,
-      "recall": 0.818,
+      "recall": 1.0,
       "abstention": 1.0
     },
     {
       "doc": "abb_ep_us_2026",
       "set": "dev",
       "pages": 4,
-      "correct": 8,
+      "correct": 10,
       "wrong": 0,
-      "missed": 2,
+      "missed": 0,
       "false alarm": 0,
       "abstained": 2,
       "precision": 1.0,
-      "recall": 0.8,
+      "recall": 1.0,
       "abstention": 1.0
     },
     {
       "doc": "siemens_products_v11",
       "set": "dev",
       "pages": 5,
-      "correct": 3,
+      "correct": 8,
       "wrong": 0,
-      "missed": 5,
+      "missed": 0,
       "false alarm": 0,
       "abstained": 3,
       "precision": 1.0,
-      "recall": 0.375,
+      "recall": 1.0,
       "abstention": 1.0
     },
     {
       "doc": "schneider_na_2025",
       "set": "dev",
       "pages": 11,
-      "correct": 8,
+      "correct": 9,
       "wrong": 0,
-      "missed": 1,
+      "missed": 0,
       "false alarm": 0,
       "abstained": 2,
       "precision": 1.0,
-      "recall": 0.889,
+      "recall": 1.0,
       "abstention": 1.0
     },
     {
       "doc": "gevernova_em104",
       "set": "heldout",
       "pages": 9,
-      "correct": 4,
+      "correct": 5,
       "wrong": 1,
-      "missed": 3,
+      "missed": 2,
       "false alarm": 0,
       "abstained": 4,
-      "precision": 0.8,
-      "recall": 0.5,
+      "precision": 0.833,
+      "recall": 0.625,
       "abstention": 1.0
     },
     {
       "doc": "iem_gtc_rev09",
       "set": "heldout",
       "pages": 3,
-      "correct": 7,
+      "correct": 8,
       "wrong": 0,
-      "missed": 1,
+      "missed": 0,
       "false alarm": 0,
       "abstained": 2,
       "precision": 1.0,
-      "recall": 0.875,
+      "recall": 1.0,
       "abstention": 1.0
     },
     {
       "doc": "hubbell_hus",
       "set": "heldout",
       "pages": 9,
-      "correct": 6,
+      "correct": 7,
       "wrong": 0,
-      "missed": 1,
+      "missed": 0,
       "false alarm": 0,
       "abstained": 4,
       "precision": 1.0,
-      "recall": 0.857,
+      "recall": 1.0,
       "abstention": 1.0
     }
   ],
@@ -144,9 +144,17 @@
         "from_shipment_months": 18,
         "whichever": "first"
       },
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": {
+        "whichever": "first",
+        "from_install_months": 12.0,
+        "install_event": "installation",
+        "from_shipment_months": 18.0
+      },
+      "outcome": "correct",
+      "cited": {
+        "page": 2,
+        "line": 54
+      }
     },
     {
       "doc": "eaton_sp25000",
@@ -177,9 +185,12 @@
       "set": "dev",
       "field": "storage_risk",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 2,
+        "line": 41
+      }
     },
     {
       "doc": "eaton_sp25000",
@@ -302,9 +313,12 @@
       "set": "dev",
       "field": "payment_net_days",
       "expected": 30,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": 30,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 50
+      }
     },
     {
       "doc": "abb_ep_us_2026",
@@ -344,9 +358,12 @@
       "set": "dev",
       "field": "taxes_excluded",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 42
+      }
     },
     {
       "doc": "abb_ep_us_2026",
@@ -411,36 +428,53 @@
         "from_shipment_months": 18,
         "whichever": "first"
       },
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": {
+        "whichever": "first",
+        "from_install_months": 12.0,
+        "install_event": "initial operation",
+        "from_shipment_months": 18.0
+      },
+      "outcome": "correct",
+      "cited": {
+        "page": 3,
+        "line": 10
+      }
     },
     {
       "doc": "siemens_products_v11",
       "set": "dev",
       "field": "payment_net_days",
       "expected": 30,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": 30,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 19
+      }
     },
     {
       "doc": "siemens_products_v11",
       "set": "dev",
       "field": "liability_cap",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 3,
+        "line": 43
+      }
     },
     {
       "doc": "siemens_products_v11",
       "set": "dev",
       "field": "storage_risk",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 28
+      }
     },
     {
       "doc": "siemens_products_v11",
@@ -456,9 +490,12 @@
       "set": "dev",
       "field": "taxes_excluded",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 31
+      }
     },
     {
       "doc": "siemens_products_v11",
@@ -582,9 +619,12 @@
       "set": "dev",
       "field": "storage_risk",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 2,
+        "line": 13
+      }
     },
     {
       "doc": "schneider_na_2025",
@@ -685,9 +725,12 @@
       "set": "heldout",
       "field": "payment_net_days",
       "expected": 30,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": 30,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 53
+      }
     },
     {
       "doc": "gevernova_em104",
@@ -805,9 +848,15 @@
         "from_shipment_months": 12,
         "whichever": null
       },
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": {
+        "whichever": "first",
+        "from_shipment_months": 12.0
+      },
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 25
+      }
     },
     {
       "doc": "iem_gtc_rev09",
@@ -965,9 +1014,12 @@
       "set": "heldout",
       "field": "taxes_excluded",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 38
+      }
     },
     {
       "doc": "hubbell_hus",
@@ -1001,23 +1053,23 @@
     }
   ],
   "dev": {
-    "correct": 28,
+    "correct": 38,
     "wrong": 0,
-    "missed": 10,
+    "missed": 0,
     "false alarm": 0,
     "abstained": 8,
     "precision": 1.0,
-    "recall": 0.737,
+    "recall": 1.0,
     "abstention": 1.0
   },
   "heldout": {
-    "correct": 17,
+    "correct": 20,
     "wrong": 1,
-    "missed": 5,
+    "missed": 2,
     "false alarm": 0,
     "abstained": 10,
-    "precision": 0.944,
-    "recall": 0.739,
+    "precision": 0.952,
+    "recall": 0.87,
     "abstention": 1.0
   }
 }
