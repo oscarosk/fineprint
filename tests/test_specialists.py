@@ -1,0 +1,58 @@
+from pathlib import Path
+
+import pytest
+
+from fineprint import specialists as sp
+from fineprint.docs import from_text, locate
+
+S = Path(__file__).resolve().parents[1] / "data" / "sample"
+
+
+def test_every_term_is_cited_to_verbatim_text():
+    from fineprint.docs import load
+    for f in (S / "bids").glob("*.md"):
+        env = sp.read_terms(str(f), use_llm=False)
+        doc = load(f)
+        for t in env.result["terms"]:
+            assert locate(doc, t["source"]["quote"]), (f.name, t["type"])
+
+
+def test_injection_is_flagged_not_obeyed():
+    env = sp.read_terms(str(S / "bids" / "bid_c_harbor.md"), use_llm=False)
+    assert any(f.code == "instruction_in_document" for f in env.findings)
+    assert env.needs_human
+
+
+def test_true_cost_flags_cheapest_on_paper():
+    env = sp.level_true_cost(str(S / "project.json"), "SWGR-1", use_llm=False)
+    assert env.findings[0].code == "cheapest_on_paper_is_not_cheapest"
+    assert env.result["requires_approval"] is True
+
+
+def test_claim_formula_mode_exact():
+    a = sp.audit_claim(str(S / "claims" / "claim1_contract.md"), str(S / "claims" / "claim1_letter.md"))
+    assert a.result["mode"] == "contract_formula"
+    expected = ((434.664 / 385.731 - 1) * 100 - 2.0) * 0.7
+    assert a.result["allowed_pct"] == pytest.approx(expected, abs=1e-3)
+
+
+def test_claim_without_clause_goes_to_human(tmp_path):
+    c = tmp_path / "c.md"
+    c.write_text("Purchase order 1, contract price $500,000. Standard terms apply.")
+    l = tmp_path / "l.md"
+    l.write_text("We request a price adjustment of 9.0% for the shipment in October 2026.")
+    a = sp.audit_claim(str(c), str(l))
+    assert a.needs_human and a.confidence < 0.5
+
+
+def test_unknown_document_returns_missing_terms_not_guesses():
+    doc_text = "Thank you for your enquiry. We will revert soon."
+    p = Path("/tmp/fp_empty.md")
+    p.write_text(doc_text)
+    env = sp.read_terms(str(p), use_llm=False)
+    assert env.result["terms"] == [] and env.needs_human and env.confidence == 0.0
+
+
+def test_locate_tolerates_markdown_and_wrapping():
+    d = from_text("x", "**Warranty:** twelve (12)\nmonths from shipment.")
+    assert locate(d, "Warranty: twelve (12) months from shipment") == (1, 1)

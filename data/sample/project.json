@@ -1,0 +1,40 @@
+{
+  "_note": "Synthetic sample project written by the Fine Print team. Project, vendors and dates are fictional. Index values are real (BLS PPI WPU1175 via FRED). Transformer loss data and factors come from the public worked example in USDA RUS Bulletin 1724E-301.",
+  "project": "Atlas DC-1 (fictional)",
+  "as_of": "2026-12-03",
+  "packages": [
+    {
+      "id": "SWGR-1",
+      "description": "15 kV metal-clad switchgear lineup, Hall B",
+      "award_date": "2027-01-08",
+      "need_on_site": "2027-09-15",
+      "install_date": "2027-10-15",
+      "energization_date": "2027-12-01",
+      "transit_days": 14,
+      "index_series": "WPU1175",
+      "allowances": {
+        "_source": "Buyer's own estimates, entered by the user",
+        "freight_pct": 1.5,
+        "rigging_usd": 18000,
+        "startup_commissioning_usd": 12000,
+        "offloading_usd": 6000
+      },
+      "bids": [
+        {"vendor": "Northvolt Electric (fictional)", "file": "bids/bid_a_northvolt.md", "vendor_ready": "2027-03-01"},
+        {"vendor": "Kestrel Power Systems (fictional)", "file": "bids/bid_b_kestrel.md", "vendor_ready": "2027-06-15"},
+        {"vendor": "Harbor Switchgear Co. (fictional)", "file": "bids/bid_c_harbor.md", "vendor_ready": "2027-02-01"}
+      ]
+    },
+    {
+      "id": "XFMR-1",
+      "description": "161/34.5 kV, 30/40/50 MVA transformer (USDA worked example)",
+      "award_date": "2026-12-15",
+      "loss_factors": {"no_load": 2450, "load": 1304, "auxiliary": 756},
+      "loss_factors_source": "USDA RUS Bulletin 1724E-301, Section 5 worked example",
+      "bids": [
+        {"vendor": "Manufacturer A (USDA example)", "file": "bids/xfmr_a.md"},
+        {"vendor": "Manufacturer B (USDA example)", "file": "bids/xfmr_b.md"}
+      ]
+    }
+  ]
+}

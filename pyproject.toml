@@ -1,0 +1,28 @@
+[project]
+name = "fineprint"
+version = "0.1.0"
+description = "Fine Print: specialist agents that price the commercial terms of equipment quotes in money and time. Kaya AI Grand Challenge, Track 03."
+requires-python = ">=3.10"
+dependencies = [
+  "pydantic>=2.6",
+  "pypdf>=4.0",
+  "mcp>=1.2",
+]
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.40"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+fineprint = "fineprint.cli:main"
+fineprint-mcp = "fineprint.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["fineprint*"]
+
+[tool.setuptools.package-data]
+fineprint = ["indices/snapshots/*.csv", "indices/snapshots/*.json"]

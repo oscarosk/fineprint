@@ -1,0 +1,20 @@
+{
+  "_note": "Seed catalog of official U.S. BLS Producer Price Index series whose titles were checked against the publisher. 'fineprint indices sync-catalog' replaces this with the full official BLS series list (wp.series and pc.series). Nothing here is used as an answer: mapping a clause to a series is always scored and low-confidence matches go to a human.",
+  "series": [
+    {
+      "id": "WPU1175",
+      "title": "Producer Price Index by Commodity: Machinery and Equipment: Switchgear, Switchboard, Industrial Controls Equipment",
+      "url": "https://fred.stlouisfed.org/series/WPU1175"
+    },
+    {
+      "id": "WPU117522",
+      "title": "Producer Price Index by Commodity: Machinery and Equipment: Switchgear and Switchboard Apparatus",
+      "url": "https://fred.stlouisfed.org/data/WPU117522"
+    },
+    {
+      "id": "PCU335311335311",
+      "title": "Producer Price Index by Industry: Electric Power and Specialty Transformer Manufacturing",
+      "url": "https://fred.stlouisfed.org/series/PCU335311335311"
+    }
+  ]
+}

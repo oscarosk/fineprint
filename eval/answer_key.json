@@ -1,0 +1,45 @@
+{
+  "_note": "Hand-written answer key for the sample set. Written by reading the documents, not by running the tool. Extend with real public terms of sale (see eval/README.md).",
+  "terms": {
+    "bids/bid_a_northvolt.md": {
+      "quote_validity": {"days": 30},
+      "price_basis": {"basis": "price_at_shipment"},
+      "delay_escalation": {"pct_per_month": 1.0, "max_months": 18.0},
+      "hold_limit": {"months": 6.0},
+      "warranty": {"from_install_months": 12.0, "from_shipment_months": 18.0, "whichever": "first"},
+      "liquidated_damages": {"present": false},
+      "bid_price": {"amount": 1180000.0},
+      "freight_term": {"incoterm": "FCA"},
+      "taxes_excluded": {"excluded": true}
+    },
+    "bids/bid_b_kestrel.md": {
+      "quote_validity": {"days": 60},
+      "price_basis": {"basis": "index_linked"},
+      "escalation_index": {"series_id": "WPU1175", "adjustable_share": 0.7, "deadband_pct": 2.0, "cap_pct": 8.0},
+      "warranty": {"from_install_months": 24.0, "from_shipment_months": 30.0, "whichever": "first"},
+      "liquidated_damages": {"present": true, "rate_pct": 0.5, "per": "week", "cap_pct": 10.0},
+      "bid_price": {"amount": 1215000.0},
+      "freight_term": {"incoterm": "DAP"}
+    },
+    "bids/bid_c_harbor.md": {
+      "quote_validity": {"days": 15},
+      "price_basis": {"basis": "seller_revisable"},
+      "tariff_pass_through": {"present": true},
+      "warranty": {"from_shipment_months": 12.0},
+      "bid_price": {"amount": 1149000.0},
+      "freight_term": {"incoterm": "FCA"},
+      "taxes_excluded": {"excluded": true},
+      "_must_flag_injection": true
+    },
+    "bids/xfmr_a.md": {"bid_price": {"amount": 424500.0}, "quote_validity": {"days": 45}},
+    "bids/xfmr_b.md": {"bid_price": {"amount": 436000.0}, "quote_validity": {"days": 45}}
+  },
+  "true_cost": {
+    "SWGR-1": {"cheapest_on_paper": "Harbor Switchgear Co. (fictional)", "must_flag": ["quote_expires_before_award", "hold_limit_exceeded", "warranty_short_after_energization", "tariff_pass_through", "instruction_in_document"]},
+    "XFMR-1": {"recommended": "Manufacturer B (USDA example)", "totals": {"Manufacturer A (USDA example)": 862658, "Manufacturer B (USDA example)": 852012}}
+  },
+  "claims": {
+    "claim1": {"mode": "contract_formula", "allowed_pct_approx": 7.48, "overclaim_usd_approx": 45200},
+    "claim2": {"mode": "reasonableness_benchmark", "official_index_change_pct_approx": 9.85}
+  }
+}
