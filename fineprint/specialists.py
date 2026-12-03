@@ -53,6 +53,8 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
     reasons, findings = [], []
     if r["missing"]:
         reasons.append("Not found in document (check manually): " + ", ".join(r["missing"]))
+    if r.get("run", {}).get("llm_error"):
+        reasons.append(f"AI reading was requested but did not run ({r['run']['llm_error']}); this is the rules-only result")
     for f in r["injection_flags"]:
         findings.append(Finding(code="instruction_in_document", severity="warning",
                                 message=f"Document contains text aimed at AI tools; ignored: \"{f['text'][:90]}\"",

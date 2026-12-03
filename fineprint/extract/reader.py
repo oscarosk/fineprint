@@ -23,7 +23,8 @@ def read(doc: Document, use_llm: bool | None = None) -> dict:
         use_llm = llm.available()
     if use_llm:
         extra, info = llm.extract(doc)
-        run.update(llm=True, model=info["model"], cost_usd=info["cost_usd"], llm_dropped_unverified=info["dropped_unverified"])
+        run.update(llm=not info.get("error"), model=info["model"], cost_usd=info["cost_usd"], llm_dropped_unverified=info["dropped_unverified"],
+                   llm_seconds=info.get("seconds"), llm_tokens=[info.get("input_tokens"), info.get("output_tokens")], llm_error=info.get("error"))
         have = {t.type for t in found}
         found += [t for t in extra if t.type not in have or t.type not in SINGLE]
     verified = [t for t in found if t.source.quote and locate(doc, t.source.quote)]
