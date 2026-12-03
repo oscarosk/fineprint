@@ -74,3 +74,13 @@ def test_catalog_exact_and_fuzzy_and_unmatched():
     assert m.series_id == "WPU117522"
     none = catalog.match("index for structural steel beams")
     assert none.series_id is None
+
+
+def test_scenario_window_ignores_old_history():
+    from fineprint.indices.data import Series
+    old = {f"{1990 + i // 12}-{i % 12 + 1:02d}": 100.0 for i in range(240)}          # flat for 20 years
+    recent = {f"{2020 + i // 12}-{i % 12 + 1:02d}": 100.0 * 1.01 ** (i + 1) for i in range(36)}  # +1%/month lately
+    s = Series("X", "x", "", "", {**old, **recent})
+    full = escalation.scenario_range_pct(s, 12)
+    windowed = escalation.scenario_range_pct(s, 12, window=36)
+    assert windowed["p50"] > full["p50"] and abs(windowed["p50"] - 12.68) < 0.5

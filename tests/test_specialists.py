@@ -62,3 +62,16 @@ def test_label_value_lines_are_cited_to_their_own_line():
     env = sp.read_terms(str(S / "bids" / "xfmr_a.md"), use_llm=False)
     price = next(t for t in env.result["terms"] if t["type"] == "bid_price")
     assert price["source"]["line"] == 7 and price["source"]["quote"].startswith("Bid price")
+
+
+def test_too_close_to_call_hands_off(tmp_path):
+    import json
+    proj = {"as_of": "2026-12-03", "packages": [{"id": "P", "award_date": "2026-12-15",
+            "loss_factors": {"no_load": 2450, "load": 1304, "auxiliary": 756},
+            "bids": [{"vendor": "Same A", "file": str(S / "bids" / "xfmr_a.md")},
+                     {"vendor": "Same B", "file": str(S / "bids" / "xfmr_a.md")}]}]}
+    p = tmp_path / "p.json"
+    p.write_text(json.dumps(proj), encoding="utf-8")
+    env = sp.level_true_cost(str(p), "P", use_llm=False)
+    assert env.result["too_close_to_call"] is True and env.result["recommended"] is None
+    assert env.findings[0].code == "too_close_to_call" and env.needs_human

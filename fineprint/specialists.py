@@ -182,7 +182,11 @@ def _exclusion_allowances(terms: list[Term], price: float, allow: dict) -> tuple
     return total, lines, srcs, unpriced
 
 
-def _escalation_range(terms: list[Term], price: float, series_id: str | None, as_of: date, ship: date | None) -> dict:
+DEFAULT_LOOKBACK = 36  # months of official index history used for scenario ranges (stated in every output)
+
+
+def _escalation_range(terms: list[Term], price: float, series_id: str | None, as_of: date, ship: date | None,
+                      lookback: int = DEFAULT_LOOKBACK) -> dict:
     basis_t = _first(terms, TermType.PRICE_BASIS)
     basis = basis_t.value.get("basis") if basis_t else "unknown"
     if basis == "firm" or ship is None:
@@ -197,7 +201,7 @@ def _escalation_range(terms: list[Term], price: float, series_id: str | None, as
     s = load_series(sid)
     last = s.months[-1]
     ahead = max(0, round(dl.months_between(date.fromisoformat(last + "-01"), ship)))
-    rng = esc.scenario_range_pct(s, ahead)
+    rng = esc.scenario_range_pct(s, ahead, window=min(lookback, len(s.months) - 1))
     if basis == "index_linked" and ix_t:
         v = ix_t.value
         base = _month(v.get("base_month_text", "")) or last
@@ -211,11 +215,13 @@ def _escalation_range(terms: list[Term], price: float, series_id: str | None, as
             pct = move * v.get("adjustable_share", 1.0)
             return min(pct, v["cap_pct"]) if v.get("cap_pct") is not None else pct
         pcts = {k: apply(rng[k]) for k in ("p10", "p50", "p90")}
-        note = f"index-linked to {sid}, base {base}; clause share/deadband/cap applied"
+        note = (f"index-linked to {sid}, base {base}; clause share/deadband/cap applied; "
+                f"scenarios from {rng['history_months']} months of index history ({rng['history_from']} to {rng['history_to']})")
     else:
         pcts = {k: rng[k] for k in ("p10", "p50", "p90")}
         note = (f"{basis.replace('_', ' ')}: no formula in the terms, so exposure is benchmarked on the official {sid} "
-                f"index ({ahead} months from {last} to shipment). Benchmark, not a contract entitlement.")
+                f"index ({ahead} months from {last} to shipment; scenarios from {rng['history_months']} months of history, "
+                f"{rng['history_from']} to {rng['history_to']}). Benchmark, not a contract entitlement.")
     return {"basis": basis, "series": sid, "months_ahead": ahead, **{k: round(price * p / 100, 0) for k, p in pcts.items()},
             "pct": {k: round(p, 2) for k, p in pcts.items()}, "note": note,
             "sources": [Source(kind="index", ref=sid, url=s.source_url, detail=f"history {rng.get('history_from')}..{rng.get('history_to')}, retrieved {s.retrieved}")]}
@@ -265,7 +271,8 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
             if delay:
                 row["lines"].append(f"delay escalation while held ${delay:,.0f}")
         row["delay_escalation_usd"] = delay
-        er = _escalation_range(terms, price, pkg.get("index_series"), as_of, ship)
+        er = _escalation_range(terms, price, pkg.get("index_series"), as_of, ship,
+                               lookback=int(pkg.get("escalation_lookback_months", DEFAULT_LOOKBACK)))
         row["escalation"] = {k: v for k, v in er.items() if k != "sources"}
         sources += er.get("sources", [])
         if er.get("p50") is None:
@@ -284,10 +291,23 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         gap = next(r for r in rows if r["vendor"] == cheapest_paper)["true_cost"]["p50"] - rows[0]["true_cost"]["p50"]
         findings.insert(0, Finding(code="cheapest_on_paper_is_not_cheapest", severity="critical", money_usd=round(gap, 0),
                                    message=f"{cheapest_paper} is cheapest on paper, but {rows[0]['vendor']} is cheaper by ${gap:,.0f} once the fine print is priced (median scenario)."))
-    conf = 0.8 if not reasons else 0.6
+    too_close = False
+    if len(rows) >= 2:
+        a, b = rows[0], rows[1]
+        gap = b["true_cost"]["p50"] - a["true_cost"]["p50"]
+        spread = min(a["true_cost"]["p90"] - a["true_cost"]["p10"], b["true_cost"]["p90"] - b["true_cost"]["p10"])
+        if gap < max(0.02 * a["bid_price"], 0.25 * spread):
+            too_close = True
+            reasons.append(f"Too close to call on cost: {a['vendor']} and {b['vendor']} differ by ${gap:,.0f} at the median, "
+                           f"inside the escalation uncertainty; decide on terms (deadlines, warranty, remedies)")
+            findings.insert(0, Finding(code="too_close_to_call", severity="warning", money_usd=round(gap, 0),
+                                       message=f"{a['vendor']} and {b['vendor']} are within ${gap:,.0f} of each other once the fine print is priced. "
+                                               f"Cost alone does not separate them; compare their deadline and warranty risks."))
+    conf = (0.8 if not reasons else 0.6) if not too_close else 0.5
     return Envelope(specialist="level_true_cost",
                     result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows,
-                            "recommended": rows[0]["vendor"] if rows else None,
+                            "recommended": (rows[0]["vendor"] if rows else None) if not too_close else None,
+                            "too_close_to_call": too_close,
                             "requires_approval": True},
                     findings=findings, sources=sources, confidence=conf, needs_human=bool(reasons) or True,
                     review_reasons=reasons + ["An award is always approved by a person"])

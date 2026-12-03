@@ -64,6 +64,12 @@ def load(series_id: str, folder: Path | None = None) -> Series:
 
 def sync(series_id: str, folder: Path | None = None, title: str = "") -> Path:
     """Fetch the series from FRED (CSV) and write a dated snapshot. Needs internet access."""
+    if not title:
+        try:
+            title = load(series_id, folder).title
+        except FileNotFoundError:
+            from fineprint.indices.catalog import load_catalog
+            title = next((s["title"] for s in load_catalog() if s["id"] == series_id), series_id)
     url = FRED_CSV.format(sid=series_id)
     req = urllib.request.Request(url, headers={"User-Agent": "fineprint/0.1"})
     text = urllib.request.urlopen(req, timeout=30).read().decode()
