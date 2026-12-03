@@ -189,7 +189,9 @@ def _exclusion_allowances(terms: list[Term], price: float, allow: dict) -> tuple
     return total, lines, srcs, unpriced
 
 
-DEFAULT_LOOKBACK = 36  # months of official index history used for scenario ranges (stated in every output)
+DEFAULT_LOOKBACK = 36       # months of official index history used for scenario ranges (stated in every output)
+INDEX_CONFIDENCE = 0.80     # below this share of paired index scenarios, index movement decides the award
+ALLOWANCE_TOLERANCE = 0.50  # buyer allowances for excluded scope are treated as accurate to +/-50%
 
 
 def _escalation_range(terms: list[Term], price: float, series_id: str | None, as_of: date, ship: date | None,
@@ -197,7 +199,8 @@ def _escalation_range(terms: list[Term], price: float, series_id: str | None, as
     basis_t = _first(terms, TermType.PRICE_BASIS)
     basis = basis_t.value.get("basis") if basis_t else "unknown"
     if basis == "firm" or ship is None:
-        return {"basis": basis, "p10": 0.0, "p50": 0.0, "p90": 0.0, "note": "firm price" if basis == "firm" else "no ship date"}
+        return {"basis": basis, "p10": 0.0, "p50": 0.0, "p90": 0.0, "note": "firm price" if basis == "firm" else "no ship date",
+                "_curve": (lambda future: 0.0) if basis == "firm" else None}
     ix_t = _first(terms, TermType.ESCALATION_INDEX)
     sid = (ix_t.value.get("series_id") if ix_t else None) or series_id
     if ix_t and not ix_t.value.get("series_id"):
@@ -222,16 +225,74 @@ def _escalation_range(terms: list[Term], price: float, series_id: str | None, as
             pct = move * v.get("adjustable_share", 1.0)
             return min(pct, v["cap_pct"]) if v.get("cap_pct") is not None else pct
         pcts = {k: apply(rng[k]) for k in ("p10", "p50", "p90")}
+        curve = apply
         note = (f"index-linked to {sid}, base {base}; clause share/deadband/cap applied; "
                 f"scenarios from {rng['history_months']} months of index history ({rng['history_from']} to {rng['history_to']})")
     else:
         pcts = {k: rng[k] for k in ("p10", "p50", "p90")}
+        curve = lambda future: future  # noqa: E731  (no formula: exposure tracks the index one-for-one)
         note = (f"{basis.replace('_', ' ')}: no formula in the terms, so exposure is benchmarked on the official {sid} "
                 f"index ({ahead} months from {last} to shipment; scenarios from {rng['history_months']} months of history, "
                 f"{rng['history_from']} to {rng['history_to']}). Benchmark, not a contract entitlement.")
     return {"basis": basis, "series": sid, "months_ahead": ahead, **{k: round(price * p / 100, 0) for k, p in pcts.items()},
-            "pct": {k: round(p, 2) for k, p in pcts.items()}, "note": note,
+            "pct": {k: round(p, 2) for k, p in pcts.items()}, "note": note, "_curve": curve, "_lookback": min(lookback, len(s.months) - 1),
             "sources": [Source(kind="index", ref=sid, url=s.source_url, detail=f"history {rng.get('history_from')}..{rng.get('history_to')}, retrieved {s.retrieved}")]}
+
+
+def _and(xs: list[str]) -> str:
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1] if xs else ""
+
+
+def _breaking_point(top: list[dict], curves: dict) -> dict | None:
+    """The future index move at which the top two bids swap places, and how often history lands on each side.
+
+    Each bid's true cost is a function of one unknown: how far the official index moves between the
+    last published month and shipment. Firm bids are flat; formula bids follow their clause (share,
+    deadband, cap); bids with no formula follow the index one-for-one. Solving cost_a(x) = cost_b(x)
+    gives the breaking point; bootstrapped history says how likely each side is.
+    """
+    a, b = top
+    ca, cb = curves.get(a["vendor"]), curves.get(b["vendor"])
+    if not ca or not cb or ca[2] is None or cb[2] is None:
+        return None
+    sid = ca[3] or cb[3]
+    if not sid:
+        return None  # both firm: nothing moves
+    cost = lambda c, x: c[0] + c[1] * c[2](x) / 100  # noqa: E731
+    diff = lambda x: cost(cb, x) - cost(ca, x)  # >0 means a is cheaper  # noqa: E731
+    grid = [i / 20 for i in range(-30 * 20, 80 * 20 + 1)]  # -30% .. +80%, 0.05-point steps
+    cross = None
+    for x0, x1 in zip(grid, grid[1:]):
+        d0, d1 = diff(x0), diff(x1)
+        if d0 == 0 or (d0 > 0) != (d1 > 0):
+            lo, hi = x0, x1
+            for _ in range(40):
+                mid = (lo + hi) / 2
+                if (diff(lo) > 0) == (diff(mid) > 0):
+                    lo = mid
+                else:
+                    hi = mid
+            cross = round((lo + hi) / 2, 2)
+            break
+    s = load_series(sid)
+    ahead = max(ca[4] or 0, cb[4] or 0)
+    sims = esc.scenario_range_pct(s, ahead, window=ca[5] or cb[5], return_samples=True)["samples"] if ahead else [0.0]
+    share_a = sum(diff(x) > 0 for x in sims) / len(sims)
+    out = {"series": sid, "from_month": s.months[-1], "months_ahead": ahead, "index_move_pct": cross,
+           "scenarios": len(sims), "share_cheaper": {a["vendor"]: round(share_a, 3), b["vendor"]: round(1 - share_a, 3)}}
+    pa, pb = round(100 * share_a), round(100 * (1 - share_a))
+    if cross is None:
+        win = a["vendor"] if diff(0) > 0 else b["vendor"]
+        out["message"] = (f"Breaking point: none. {win} stays cheaper whatever the {sid} index does between -30% and +80% "
+                          f"before shipment.")
+        return out
+    above = a["vendor"] if diff(cross + 1) > 0 else b["vendor"]
+    below = b["vendor"] if above == a["vendor"] else a["vendor"]
+    out["cheaper_above"], out["cheaper_below"] = above, below
+    out["message"] = (f"Breaking point: if the official {sid} index rises more than {cross:.1f}% between {s.months[-1]} and shipment, "
+                      f"{above} is cheaper; below that, {below} is. Across {len(sims):,} scenarios from the index's own history, "
+                      f"{a['vendor']} is cheaper in {pa}% and {b['vendor']} in {pb}%.")
+    return out
 
 
 def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = None) -> Envelope:
@@ -241,6 +302,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
     as_of = _d(proj.get("as_of", date.today().isoformat()))
     pkg["_as_of"] = as_of.isoformat()
     rows, findings, reasons, sources = [], [], [], []
+    curves: dict = {}
     for bid in pkg["bids"]:
         env = read_terms(str(base / bid["file"]), use_llm=use_llm)
         terms = [Term(**t) for t in env.result["terms"]]
@@ -284,7 +346,9 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         row["delay_escalation_usd"] = delay
         er = _escalation_range(terms, price, pkg.get("index_series"), as_of, ship,
                                lookback=int(pkg.get("escalation_lookback_months", DEFAULT_LOOKBACK)))
-        row["escalation"] = {k: v for k, v in er.items() if k != "sources"}
+        row["escalation"] = {k: v for k, v in er.items() if k != "sources" and not k.startswith("_")}
+        curves[bid["vendor"]] = (price + ex + loss_total + delay, price, er.get("_curve"), er.get("series"),
+                                 er.get("months_ahead", 0), er.get("_lookback"))
         sources += er.get("sources", [])
         if er.get("p50") is None:
             reasons.append(f"{bid['vendor']}: escalation not priced ({er['note']})")
@@ -302,12 +366,38 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         gap = next(r for r in rows if r["vendor"] == cheapest_paper)["true_cost"]["p50"] - rows[0]["true_cost"]["p50"]
         findings.insert(0, Finding(code="cheapest_on_paper_is_not_cheapest", severity="critical", money_usd=round(gap, 0),
                                    message=f"{cheapest_paper} is cheapest on paper, but {rows[0]['vendor']} is cheaper by ${gap:,.0f} once the fine print is priced (median scenario)."))
-    too_close = False
+    too_close, close_why, bp = False, [], None
     if len(rows) >= 2:
         a, b = rows[0], rows[1]
         gap = b["true_cost"]["p50"] - a["true_cost"]["p50"]
-        spread = min(a["true_cost"]["p90"] - a["true_cost"]["p10"], b["true_cost"]["p90"] - b["true_cost"]["p10"])
-        if gap < max(0.02 * a["bid_price"], 0.25 * spread):
+        bp = _breaking_point(rows[:2], curves)
+        # 1. Index risk: both bids move with the same index, so compare them scenario by scenario.
+        if bp:
+            share_a = bp["share_cheaper"][a["vendor"]]
+            if share_a < INDEX_CONFIDENCE:
+                close_why.append(f"index movement decides it: {a['vendor']} is cheaper in only {share_a:.0%} of index scenarios")
+        else:
+            spread = min(a["true_cost"]["p90"] - a["true_cost"]["p10"], b["true_cost"]["p90"] - b["true_cost"]["p10"])
+            if gap <= 0.25 * spread:
+                close_why.append("the gap is inside the escalation range")
+        # 2. Estimates: excluded scope is priced from buyer allowances, which are estimates, not quotes.
+        flips = [(gap / x["exclusions_usd"], x) for x in (a, b) if x.get("exclusions_usd")]
+        if flips:
+            need, who = min(flips, key=lambda t: t[0])
+            bp_est = {"vendor": who["vendor"], "allowances_usd": round(who["exclusions_usd"], 0), "error_to_flip": round(need, 3)}
+            if bp:
+                bp["allowance_flip"] = bp_est
+            if need < ALLOWANCE_TOLERANCE:
+                direction = "too high" if who is b else "too low"
+                items = [ln.split(" allowance")[0].replace("startup_commissioning", "start-up").replace("_", " ")
+                         for ln in who["lines"] if " allowance" in ln]
+                bp_est["items"] = items
+                close_why.append(f"that lead disappears if our ${who['exclusions_usd']:,.0f} estimate for {who['vendor']}'s excluded "
+                                 f"{_and(items) or 'scope'} is {need:.0%} {direction}")
+        # 3. Rounding: practically identical.
+        if gap < 0.005 * a["bid_price"]:
+            close_why.append("the bids are within 0.5% of each other")
+        if close_why:
             too_close = True
             for f in findings:
                 if f.code == "cheapest_on_paper_is_not_cheapest":
@@ -325,14 +415,20 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                 findings.insert(0, Finding(code="terms_tie_breaker", severity="info",
                     message=f"On terms, {better['vendor']} carries less risk ({rbt[0]} critical, {rbt[1]} warnings) than "
                             f"{worse['vendor']} ({rwt[0]} critical, {rwt[1]} warnings: {', '.join(c.replace('_', ' ') for c in rwt[2])})."))
-            reasons.append(f"Too close to call on cost: {a['vendor']} and {b['vendor']} differ by ${gap:,.0f} at the median, "
-                           f"inside the escalation uncertainty; decide on terms (deadlines, warranty, remedies)")
+            est_only = all("estimate for" in w for w in close_why)
+            action = (f"Get firm prices for {bp_est['vendor']}'s {_and(bp_est.get('items') or ['excluded scope'])} before awarding; that settles it."
+                      if est_only else "Cost alone does not separate them; decide on terms.")
+            reasons.append(f"Too close to call on cost: {'; '.join(close_why)}")
             findings.insert(0, Finding(code="too_close_to_call", severity="warning", money_usd=round(gap, 0),
-                                       message=f"{a['vendor']} and {b['vendor']} are within ${gap:,.0f} of each other once the fine print is priced. "
-                                               f"Cost alone does not separate them; compare their deadline and warranty risks."))
+                                       message=f"{a['vendor']} leads {b['vendor']} by ${gap:,.0f} at the median, but {'; and '.join(close_why)}. {action}"))
+    if bp and bp.get("message"):
+        at = 1 if findings and findings[0].code in ("too_close_to_call", "cheapest_on_paper_is_not_cheapest") else 0
+        findings.insert(at, Finding(code="breaking_point", severity="info", message=bp["message"],
+                                    sources=[s for s in sources if s.kind == "index"][:1]))
     conf = (0.8 if not reasons else 0.6) if not too_close else 0.5
     return Envelope(specialist="level_true_cost",
                     result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows,
+                            "breaking_point": {k: v for k, v in (bp or {}).items() if k != "message"} or None,
                             "recommended": (rows[0]["vendor"] if rows else None) if not too_close else None,
                             "too_close_to_call": too_close,
                             "requires_approval": True},

@@ -68,7 +68,7 @@ def allowed_adjustment_pct(clause: IndexClause, series: Series) -> Calc:
 
 
 def scenario_range_pct(series: Series, months_ahead: int, n: int = 4000, seed: int = 7,
-                       window: int | None = None) -> dict:
+                       window: int | None = None, return_samples: bool = False) -> dict:
     """Bootstrap historical monthly changes into P10/P50/P90 cumulative change.
 
     A scenario range from history, not a forecast: it answers "if prices keep moving the way the
@@ -83,5 +83,8 @@ def scenario_range_pct(series: Series, months_ahead: int, n: int = 4000, seed: i
     rng = random.Random(seed)
     sims = sorted((math.exp(sum(rng.choice(rets) for _ in range(months_ahead))) - 1) * 100 for _ in range(n))
     q = lambda p: round(sims[int(p * (n - 1))], 2)  # noqa: E731
-    return {"p10": q(0.10), "p50": q(0.50), "p90": q(0.90), "history_months": len(rets),
-            "months_ahead": months_ahead, "history_from": months[0], "history_to": months[-1]}
+    out = {"p10": q(0.10), "p50": q(0.50), "p90": q(0.90), "history_months": len(rets),
+           "months_ahead": months_ahead, "history_from": months[0], "history_to": months[-1]}
+    if return_samples:
+        out["samples"] = sims
+    return out

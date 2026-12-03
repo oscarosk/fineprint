@@ -104,3 +104,22 @@ def test_injection_warning_names_the_vendor():
     env = sp.level_true_cost(str(S / "project.json"), "SWGR-1", use_llm=False)
     inj = next(f for f in env.findings if f.code == "instruction_in_document")
     assert inj.message.startswith("Harbor Switchgear Co. (fictional): quote document contains text aimed at AI tools")
+
+
+def test_breaking_point_matches_hand_calculation():
+    # Harbor (no formula): 1,196,235 fixed + 1,149,000 x m.  Kestrel (70% share, 2% deadband, 8% cap, base = last month):
+    # 1,221,000 fixed + 1,215,000 x 0.7 x (m - 2).  Equal when 2,985 m = 7,755  ->  m = 2.598%.
+    env = sp.level_true_cost(str(S / "project.json"), "SWGR-1", use_llm=False)
+    bp = env.result["breaking_point"]
+    assert abs(bp["index_move_pct"] - 2.598) < 0.01
+    assert bp["cheaper_above"].startswith("Kestrel") and bp["cheaper_below"].startswith("Harbor")
+    assert abs(sum(bp["share_cheaper"].values()) - 1) < 1e-9
+    flip = bp["allowance_flip"]
+    gap = env.result["ranking"][1]["true_cost"]["p50"] - env.result["ranking"][0]["true_cost"]["p50"]
+    assert flip["vendor"].startswith("Harbor") and abs(flip["error_to_flip"] - gap / 47235) < 0.001
+
+
+def test_no_breaking_point_between_two_firm_bids():
+    env = sp.level_true_cost(str(S / "project.json"), "XFMR-1", use_llm=False)
+    assert env.result["breaking_point"] is None
+    assert not any(f.code == "breaking_point" for f in env.findings)

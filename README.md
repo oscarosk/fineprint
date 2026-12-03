@@ -1,5 +1,7 @@
 # Fine Print
 
+[![ci](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml/badge.svg)](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml)
+
 **Kaya AI Grand Challenge, Track 03: Vertical Agents. Professionals division.**
 
 Vendors quote a price, but the fine print lets that price rise, expire, or cost more to run.
@@ -13,7 +15,7 @@ Fine Print is a suite of specialist agents that Amber can call to show **what a 
 pip install -e .            # Python 3.10+
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 16 offline tests
+pytest -q                   # 24 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based and runs offline in under a second at $0.
@@ -21,7 +23,9 @@ Add `--llm` (and `ANTHROPIC_API_KEY`) to let a model read unusual wording too. E
 
 ## What the demo finds (sample package, fictional vendors, real index data)
 
-- **The cheapest bid on paper is not the cheapest.** Harbor bids $1,149,000, but once its excluded freight, rigging and start-up, and its seller-revisable price, are priced, Kestrel is **$25,737 cheaper** (median scenario).
+- **The cheapest bid on paper is not the cheapest.** Harbor bids $1,149,000, $66,000 under Kestrel. Once its excluded freight, rigging and start-up and its seller-revisable price are priced, Kestrel leads by **$19,289** (median scenario).
+- **It says exactly what would change the answer.** *Breaking point:* if the official switchgear index rises more than **2.6%** before shipment, Kestrel is cheaper; below that, Harbor is. Across 4,000 scenarios from the index's own history, Kestrel wins **99%** of them, because its contract caps escalation at 8% and Harbor's lets the seller set the price.
+- **It knows when it isn't sure, and says what settles it.** Kestrel's lead disappears if our $47,235 estimate for Harbor's excluded scope is 41% too high, so it does not recommend a winner. It says: get firm prices for Harbor's freight, rigging and start-up before awarding. On terms alone, Kestrel carries less risk.
 - **Northvolt's quote expires 19 days before the planned award.** Accept or get a written extension by Dec 20.
 - **Northvolt's 6-month hold limit is exceeded.** The equipment is ready in March but not needed until September, so under its own terms the order would be treated as your cancellation, and holding it costs $82,600 in delay escalation.
 - **Warranties run out early.** Harbor's warranty ends 9 months after energization, because it starts at shipment.
