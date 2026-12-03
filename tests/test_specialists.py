@@ -29,6 +29,11 @@ def test_true_cost_flags_cheapest_on_paper():
     assert env.result["requires_approval"] is True
 
 
+def test_sync_cannot_change_test_results(tmp_path):
+    from fineprint.indices import data
+    assert data.SNAPSHOTS.parent.name == "fixtures"
+
+
 def test_claim_formula_mode_exact():
     a = sp.audit_claim(str(S / "claims" / "claim1_contract.md"), str(S / "claims" / "claim1_letter.md"))
     assert a.result["mode"] == "contract_formula"

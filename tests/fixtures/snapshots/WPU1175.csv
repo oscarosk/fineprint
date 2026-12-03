@@ -1,0 +1,32 @@
+# series_id=WPU1175
+# title=Producer Price Index by Commodity: Machinery and Equipment: Switchgear, Switchboard, Industrial Controls Equipment
+# publisher=U.S. Bureau of Labor Statistics (via FRED, Federal Reserve Bank of St. Louis)
+# units=Index 1982=100, not seasonally adjusted
+# source_url=https://fred.stlouisfed.org/data/WPU1175
+# retrieved=2026-12-03 (FRED last updated 2026-11-13)
+# Refresh with: fineprint indices sync WPU1175
+date,value
+2024-11-01,346.873
+2024-12-01,350.890
+2025-01-01,351.358
+2025-02-01,351.232
+2025-03-01,357.106
+2025-04-01,368.703
+2025-05-01,374.197
+2025-06-01,379.056
+2025-07-01,383.591
+2025-08-01,383.236
+2025-09-01,385.916
+2025-10-01,385.760
+2025-11-01,385.731
+2025-12-01,390.650
+2026-01-01,395.687
+2026-02-01,398.248
+2026-03-01,400.032
+2026-04-01,412.878
+2026-05-01,413.241
+2026-06-01,413.240
+2026-07-01,420.113
+2026-08-01,429.255
+2026-09-01,433.487
+2026-10-01,434.664
