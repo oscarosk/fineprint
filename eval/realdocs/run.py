@@ -78,6 +78,8 @@ def _warranty_match(exp: dict, got: dict) -> bool:
 def score(expected, got) -> str | None:
     if expected is None:
         return None
+    if isinstance(expected, dict) and all(v in (ABSENT, None) for v in expected.values()):
+        expected = ABSENT  # the document has no such term at all (e.g. no warranty period stated)
     if expected == ABSENT:
         return "abstained" if got is None else "false alarm"
     if got is None:

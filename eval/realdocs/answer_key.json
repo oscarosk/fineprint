@@ -1,69 +1,231 @@
 {
-  "about": "Answer key for manufacturers' published terms of sale. Written from the documents BEFORE the extractor was run on them. 'dev' documents informed the rule design and are reported separately; 'heldout' documents were never used to write or tune rules. ABSENT means the document does not contain the term, so any extraction is a false positive. null means the document is ambiguous on this point and it is not scored. The documents themselves are not redistributed: run fetch.py to download them from the publishers.",
-  "written": "2026-12-03",
-  "fields": {
-    "quote_validity_days": "days a quotation stays open",
-    "price_basis": "list of accepted values: firm, price_at_shipment, seller_revisable, index_linked",
-    "freight_incoterm": "FOB, FCA, EXW, DAP, ...",
-    "warranty": "from_install_months (any install-type trigger: installation, commissioning, initial operation, first use), from_shipment_months (shipment or delivery), whichever",
-    "payment_net_days": "net payment days",
-    "liability_cap": "true if seller's total liability is capped",
-    "storage_risk": "true if held goods are stored at the buyer's cost AND risk",
-    "hold_limit_months": "months after which a held order is treated as cancelled",
-    "taxes_excluded": "true if prices exclude taxes",
-    "liquidated_damages_present": "false if the seller refuses LDs/penalties",
-    "tariff_pass_through": "true if tariffs or duties are passed to the buyer",
-    "delay_escalation_pct_per_month": "price increase per month of buyer-caused delay"
+ "about": "Answer key for manufacturers' published terms of sale. Written from the documents BEFORE the extractor was run on them. 'dev' documents informed the rule design and are reported separately; 'heldout' documents were never used to write or tune rules. ABSENT means the document does not contain the term, so any extraction is a false positive. null means the document is ambiguous on this point and it is not scored. The documents themselves are not redistributed: run fetch.py to download them from the publishers.",
+ "written": "2026-12-03",
+ "fields": {
+  "quote_validity_days": "days a quotation stays open",
+  "price_basis": "list of accepted values: firm, price_at_shipment, seller_revisable, index_linked",
+  "freight_incoterm": "FOB, FCA, EXW, DAP, ...",
+  "warranty": "from_install_months (any install-type trigger: installation, commissioning, initial operation, first use), from_shipment_months (shipment or delivery), whichever",
+  "payment_net_days": "net payment days",
+  "liability_cap": "true if seller's total liability is capped",
+  "storage_risk": "true if held goods are stored at the buyer's cost AND risk",
+  "hold_limit_months": "months after which a held order is treated as cancelled",
+  "taxes_excluded": "true if prices exclude taxes",
+  "liquidated_damages_present": "false if the seller refuses LDs/penalties",
+  "tariff_pass_through": "true if tariffs or duties are passed to the buyer",
+  "delay_escalation_pct_per_month": "price increase per month of buyer-caused delay"
+ },
+ "documents": [
+  {
+   "id": "eaton_sp25000",
+   "set": "dev",
+   "maker": "Eaton",
+   "title": "Selling Policy 25-000, Domestic U.S.A. General Terms and Conditions of Sale for Distribution and Control Products and Services",
+   "version": "effective 2021-09-01",
+   "kind": "pdf",
+   "url": "https://www.eaton.com/content/dam/eaton/company/partnering-with-eaton/selling-policies/eaton-selling-policy-sp03000001e.pdf",
+   "expected": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "seller_revisable"
+    ],
+    "freight_incoterm": "FOB",
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liability_cap": true,
+    "storage_risk": true,
+    "hold_limit_months": 6,
+    "taxes_excluded": true,
+    "liquidated_damages_present": false,
+    "tariff_pass_through": "ABSENT",
+    "delay_escalation_pct_per_month": 1.0
+   },
+   "note": "Listed on Eaton's e-commerce page as 'Orders Effective Prior to January 15, 2026'."
   },
-  "documents": [
-    {"id": "eaton_sp25000", "set": "dev", "maker": "Eaton", "title": "Selling Policy 25-000, Domestic U.S.A. General Terms and Conditions of Sale for Distribution and Control Products and Services", "version": "effective 2021-09-01", "kind": "pdf",
-     "url": "https://www.eaton.com/content/dam/eaton/company/partnering-with-eaton/selling-policies/sp03000001e.pdf",
-     "expected": {"quote_validity_days": 30, "price_basis": ["seller_revisable"], "freight_incoterm": "FOB",
-                  "warranty": {"from_install_months": 12, "from_shipment_months": 18, "whichever": "first"},
-                  "payment_net_days": 30, "liability_cap": true, "storage_risk": true, "hold_limit_months": 6,
-                  "taxes_excluded": true, "liquidated_damages_present": false, "tariff_pass_through": "ABSENT",
-                  "delay_escalation_pct_per_month": 1.0}},
-    {"id": "abb_ep_us_2026", "set": "dev", "maker": "ABB Electrification (US)", "title": "General Terms and Conditions of Sale", "version": "01-2026", "kind": "html",
-     "url": "https://electrification.us.abb.com/terms-sale",
-     "expected": {"quote_validity_days": 30, "price_basis": ["seller_revisable"], "freight_incoterm": "FCA",
-                  "warranty": {"from_install_months": 12, "from_shipment_months": 18, "whichever": "first"},
-                  "payment_net_days": 30, "liability_cap": true, "storage_risk": true, "hold_limit_months": "ABSENT",
-                  "taxes_excluded": true, "liquidated_damages_present": false, "tariff_pass_through": true,
-                  "delay_escalation_pct_per_month": "ABSENT"}},
-    {"id": "siemens_products_v11", "set": "dev", "maker": "Siemens", "title": "Siemens Standard Terms and Conditions of Sale for Products", "version": "1.1, 2016-07-01", "kind": "pdf",
-     "url": "https://assets.new.siemens.com/siemens/assets/api/uuid:724addae-8c21-46fe-b7d9-f03c63e14a12/siemens-tc-sale-products-dec-12-14-2015.pdf",
-     "expected": {"quote_validity_days": "ABSENT", "price_basis": null, "freight_incoterm": "FOB",
-                  "warranty": {"from_install_months": 12, "from_shipment_months": 18, "whichever": "first"},
-                  "payment_net_days": 30, "liability_cap": true, "storage_risk": true, "hold_limit_months": "ABSENT",
-                  "taxes_excluded": true, "liquidated_damages_present": false, "tariff_pass_through": true,
-                  "delay_escalation_pct_per_month": "ABSENT"}},
-    {"id": "schneider_na_2025", "set": "dev", "maker": "Schneider Electric (North America)", "title": "Standard Terms and Conditions of Sale, Including Proposal Based Terms and Field Services", "version": "1.4, 2025", "kind": "pdf",
-     "url": "https://download.se.com/files?p_Doc_Ref=Standard_Terms_Conditions_Sale&p_File_Name=SE_NA_Standard_Terms_and_Conditions_of_Sale_2025.pdf&p_enDocType=Terms+and+Conditions",
-     "expected": {"quote_validity_days": 30, "price_basis": ["price_at_shipment", "seller_revisable"], "freight_incoterm": "FCA",
-                  "warranty": {"from_install_months": 12, "from_shipment_months": 18, "whichever": "first"},
-                  "payment_net_days": 30, "liability_cap": true, "storage_risk": true, "hold_limit_months": "ABSENT",
-                  "taxes_excluded": true, "liquidated_damages_present": null, "tariff_pass_through": true,
-                  "delay_escalation_pct_per_month": "ABSENT"}},
-    {"id": "gevernova_em104", "set": "heldout", "maker": "GE Vernova Grid Solutions", "title": "Terms and Conditions for Sale of Products and Services, Form EM104", "version": "2021-10-01", "kind": "pdf",
-     "url": "https://gevernova.com/grid-solutions/TandCs/Americas_Asia/Multilin.pdf",
-     "expected": {"quote_validity_days": 30, "price_basis": "ABSENT", "freight_incoterm": "FCA",
-                  "warranty": {"from_install_months": 12, "from_shipment_months": 18, "whichever": "first"},
-                  "payment_net_days": 30, "liability_cap": true, "storage_risk": true, "hold_limit_months": "ABSENT",
-                  "taxes_excluded": true, "liquidated_damages_present": "ABSENT", "tariff_pass_through": true,
-                  "delay_escalation_pct_per_month": "ABSENT"}},
-    {"id": "iem_gtc_rev09", "set": "heldout", "maker": "Industrial Electric Mfg. (IEM)", "title": "General Terms and Conditions of Sale", "version": "2025_08_20_Rev09", "kind": "pdf",
-     "url": "https://www.iemfg.com/system/uploads/fae/file/asset/105/IEM_General_Terms_and_Conditions_of_Sale.pdf",
-     "expected": {"quote_validity_days": 30, "price_basis": ["seller_revisable"], "freight_incoterm": "FOB",
-                  "warranty": {"from_install_months": "ABSENT", "from_shipment_months": 12, "whichever": null},
-                  "payment_net_days": 30, "liability_cap": true, "storage_risk": null, "hold_limit_months": "ABSENT",
-                  "taxes_excluded": "ABSENT", "liquidated_damages_present": false, "tariff_pass_through": true,
-                  "delay_escalation_pct_per_month": null}},
-    {"id": "hubbell_pcore", "set": "heldout", "maker": "Hubbell Power Systems (PCORE)", "title": "Terms and Conditions - PCORE", "version": "undated web page", "kind": "html",
-     "url": "https://www.hubbell.com/hubbellpowersystems/en/terms-and-conditions/terms-pcore",
-     "expected": {"quote_validity_days": "ABSENT", "price_basis": ["price_at_shipment", "seller_revisable"], "freight_incoterm": "FOB",
-                  "warranty": {"from_install_months": "ABSENT", "from_shipment_months": 12, "whichever": null},
-                  "payment_net_days": "ABSENT", "liability_cap": null, "storage_risk": "ABSENT", "hold_limit_months": "ABSENT",
-                  "taxes_excluded": true, "liquidated_damages_present": "ABSENT", "tariff_pass_through": true,
-                  "delay_escalation_pct_per_month": "ABSENT"}}
-  ]
+  {
+   "id": "abb_ep_us_2026",
+   "set": "dev",
+   "maker": "ABB Electrification (US)",
+   "title": "General Terms and Conditions of Sale",
+   "version": "2026-01 U.S.",
+   "kind": "pdf",
+   "url": "https://electrification.us.abb.com/terms-sale",
+   "expected": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "seller_revisable"
+    ],
+    "freight_incoterm": "FCA",
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liability_cap": true,
+    "storage_risk": true,
+    "hold_limit_months": "ABSENT",
+    "taxes_excluded": true,
+    "liquidated_damages_present": false,
+    "tariff_pass_through": true,
+    "delay_escalation_pct_per_month": "ABSENT"
+   },
+   "note": "Save the PDF linked at the bottom of the page as abb_ep_us_2026.pdf."
+  },
+  {
+   "id": "siemens_products_v11",
+   "set": "dev",
+   "maker": "Siemens",
+   "title": "Siemens Standard Terms and Conditions of Sale for Products",
+   "version": "1.1, 2016-07-01",
+   "kind": "pdf",
+   "url": "https://assets.new.siemens.com/siemens/assets/api/uuid:724addae-8c21-46fe-b7d9-f03c63e14a12/siemens-tc-sale-products-dec-12-14-2015.pdf",
+   "expected": {
+    "quote_validity_days": "ABSENT",
+    "price_basis": null,
+    "freight_incoterm": "FOB",
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liability_cap": true,
+    "storage_risk": true,
+    "hold_limit_months": "ABSENT",
+    "taxes_excluded": true,
+    "liquidated_damages_present": false,
+    "tariff_pass_through": true,
+    "delay_escalation_pct_per_month": "ABSENT"
+   }
+  },
+  {
+   "id": "schneider_na_2025",
+   "set": "dev",
+   "maker": "Schneider Electric (North America)",
+   "title": "Standard Terms and Conditions of Sale, Including Proposal Based Terms and Field Services",
+   "version": "1.4, 2025",
+   "kind": "pdf",
+   "url": "https://download.se.com/files?p_Doc_Ref=Standard_Terms_Conditions_Sale&p_File_Name=SE_NA_Standard_Terms_and_Conditions_of_Sale_2025.pdf&p_enDocType=Terms+and+Conditions",
+   "expected": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "price_at_shipment",
+     "seller_revisable"
+    ],
+    "freight_incoterm": "FCA",
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liability_cap": true,
+    "storage_risk": true,
+    "hold_limit_months": "ABSENT",
+    "taxes_excluded": true,
+    "liquidated_damages_present": null,
+    "tariff_pass_through": true,
+    "delay_escalation_pct_per_month": "ABSENT"
+   }
+  },
+  {
+   "id": "gevernova_em104",
+   "set": "heldout",
+   "maker": "GE Vernova Grid Solutions",
+   "title": "Terms and Conditions for Sale of Products and Services, Form EM104",
+   "version": "2021-10-01",
+   "kind": "pdf",
+   "url": "https://www.gevernova.com/electrification/sites/default/files/2025-04/multilin.pdf",
+   "expected": {
+    "quote_validity_days": 30,
+    "price_basis": "ABSENT",
+    "freight_incoterm": "FCA",
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liability_cap": true,
+    "storage_risk": true,
+    "hold_limit_months": "ABSENT",
+    "taxes_excluded": true,
+    "liquidated_damages_present": "ABSENT",
+    "tariff_pass_through": true,
+    "delay_escalation_pct_per_month": "ABSENT"
+   }
+  },
+  {
+   "id": "iem_gtc_rev09",
+   "set": "heldout",
+   "maker": "Industrial Electric Mfg. (IEM)",
+   "title": "General Terms and Conditions of Sale",
+   "version": "2025_08_20_Rev09",
+   "kind": "pdf",
+   "url": "https://www.iemfg.com/system/uploads/fae/file/asset/105/IEM_General_Terms_and_Conditions_of_Sale.pdf",
+   "expected": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "seller_revisable"
+    ],
+    "freight_incoterm": "FOB",
+    "warranty": {
+     "from_install_months": "ABSENT",
+     "from_shipment_months": 12,
+     "whichever": null
+    },
+    "payment_net_days": 30,
+    "liability_cap": true,
+    "storage_risk": null,
+    "hold_limit_months": "ABSENT",
+    "taxes_excluded": "ABSENT",
+    "liquidated_damages_present": false,
+    "tariff_pass_through": true,
+    "delay_escalation_pct_per_month": null
+   }
+  },
+  {
+   "id": "hubbell_hus",
+   "set": "heldout",
+   "maker": "Hubbell Utility Solutions",
+   "title": "Hubbell Utility Solutions Terms and Conditions of Sale",
+   "version": "effective 2025-02-15",
+   "kind": "pdf",
+   "url": "https://hubbellcdn.com/termsandconditions/HUS_TERMS.pdf",
+   "note": "Replaces the PCORE web page, which now redirects to Hubbell's terms index and holds no terms.",
+   "expected": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "price_at_shipment",
+     "seller_revisable"
+    ],
+    "freight_incoterm": "FCA",
+    "warranty": {
+     "from_install_months": "ABSENT",
+     "from_shipment_months": "ABSENT",
+     "whichever": null
+    },
+    "payment_net_days": 30,
+    "liability_cap": true,
+    "storage_risk": null,
+    "hold_limit_months": "ABSENT",
+    "taxes_excluded": true,
+    "liquidated_damages_present": "ABSENT",
+    "tariff_pass_through": true,
+    "delay_escalation_pct_per_month": "ABSENT"
+   }
+  }
+ ],
+ "retired": [
+  {
+   "id": "hubbell_pcore",
+   "reason": "Page now redirects to Hubbell's terms index; replaced by hubbell_hus before any scoring."
+  }
+ ],
+ "key_checked_against_files": "2026-12-03: titles, versions and uncertain clauses re-checked against the downloaded files before the first scoring run."
 }
