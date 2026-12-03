@@ -57,7 +57,8 @@ def _sentences(doc: Document):
 
 
 _LABEL = re.compile(r"^\s*[-*]?\s*\**[A-Za-z][A-Za-z0-9 /()&'-]{1,40}\**\s*:\s*\S")
-_END = re.compile(r"(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\be\.g)(?<!\bi\.e)(?<!\bInc)(?<!\bCo)(?<!\bvs)[.;](\s|$)")
+_END = re.compile(r"(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\be\.g)(?<!\bi\.e)(?<!\bInc)(?<!\bCo)(?<!\bvs)"
+                  r"(?<!\bMfg)(?<!\bCorp)(?<!\bLtd)(?<!\bLLC)(?<!\bBros)(?<!\bDept)(?<!\bSt)(?<!\bArt)(?<!\bSec)[.;](\s|$)")
 
 
 def _parse_date(s: str) -> date | None:
@@ -163,12 +164,21 @@ def extract(doc: Document) -> list[Term]:
         if re.search(r"stor(?:e|age).{0,80}(?:cost|risk|account|expense) of (?:the )?(?:buyer|purchaser)|(?:buyer|purchaser)'?s? (?:sole )?(?:cost|risk|account).{0,40}stor", low):
             add(TermType.STORAGE_RISK, {"buyer_pays_and_bears_risk": True}, "If shipment is held, storage is at the buyer's cost and risk", page, line, s, 0.85)
 
-        if "liquidated damages" in low:
-            if re.search(r"no liquidated damages|not (?:be )?(?:liable|subject) .{0,30}liquidated damages", low):
-                add(TermType.LIQUIDATED_DAMAGES, {"present": False}, "No liquidated damages for late delivery", page, line, s, 0.85)
-            else:
+        # Liquidated damages / delay penalties. A refusal ("not acceptable or binding", "in no event ... penalty clauses",
+        # "not liable for ... liquidated") means the buyer has NO delay remedy. Only an explicit undertaking to pay counts as
+        # present. A mention with no clear polarity is left out rather than guessed.
+        ld_trigger = ("liquidated damage" in low or "penalty clause" in low
+                      or re.search(r"\bliquidated\b[^.]{0,160}\bdamages\b", low)
+                      or re.search(r"penalt(?:y|ies)[^.]{0,80}(?:deliver|ship|schedule|late|delay|completion)", low))
+        if ld_trigger:
+            refuses = re.search(r"\bno liquidated|not (?:be )?(?:liable|subject|acceptable|binding|responsible|agree)|"
+                                r"in no event|neither party|(?:shall|will|does) not (?:pay|be|agree)|\bdisclaim|\bexcluded\b", low)
+            rate = re.search(r"(\d+(?:\.\d+)?)\s*%\s*(?:of [^.]{0,30})?per (week|day|month)", s, re.I)
+            agrees = rate or re.search(r"(?:shall|will) pay (?:as )?liquidated damages|liquidated damages (?:of|at|equal to|in the amount)", low)
+            if refuses and not rate:
+                add(TermType.LIQUIDATED_DAMAGES, {"present": False}, "No liquidated damages or delay penalties: the seller refuses them", page, line, s, 0.85)
+            elif agrees:
                 v = {"present": True}
-                rate = re.search(r"(\d+(?:\.\d+)?)\s*%\s*(?:of [^.]{0,30})?per (week|day|month)", s, re.I)
                 if rate:
                     v.update({"rate_pct": float(rate.group(1)), "per": rate.group(2).lower()})
                 capm = re.search(r"(?:maximum|cap(?:ped)?|not to exceed|limited to)\D{0,20}(\d{1,3}(?:\.\d+)?)\s*%", s, re.I)

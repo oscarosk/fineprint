@@ -75,12 +75,19 @@ def locate(doc: Document, quote: str) -> tuple[int, int] | None:
     for page, line_no, line in doc.iter_lines():
         if q in _norm(line):
             return page, line_no
-    # multi-line: slide a window of up to 4 lines
-    for p in doc.pages:
-        for i in range(len(p.lines)):
-            window = _norm(" ".join(p.lines[i : i + 4]))
-            if q in window:
-                return p.number, i + 1
+    # multi-line: grow a window line by line until it is long enough to contain the quote. Long legal sentences in
+    # real PDFs wrap across many lines (and sometimes a page break), so a fixed small window would wrongly reject them.
+    # The quote must still appear verbatim (after whitespace normalisation); only the search span grows.
+    lines = [(p.number, i + 1, ln) for p in doc.pages for i, ln in enumerate(p.lines)]
+    for start in range(len(lines)):
+        acc = ""
+        for j in range(start, min(len(lines), start + 80)):
+            acc = (acc + " " + lines[j][2]) if acc else lines[j][2]
+            w = _norm(acc)
+            if q in w:
+                return lines[start][0], lines[start][1]
+            if len(w) > len(q) + 400:
+                break
     return None
 
 

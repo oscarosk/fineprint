@@ -84,3 +84,39 @@ def test_scenario_window_ignores_old_history():
     full = escalation.scenario_range_pct(s, 12)
     windowed = escalation.scenario_range_pct(s, 12, window=36)
     assert windowed["p50"] > full["p50"] and abs(windowed["p50"] - 12.68) < 0.5
+
+
+# ---- liquidated damages: refusals must never read as a buyer remedy (sentences written for these tests) ----
+from fineprint.docs import from_text as _ft  # noqa: E402
+from fineprint.extract import rules as _rules  # noqa: E402
+from fineprint.schema import TermType as _T  # noqa: E402
+
+
+def _ld(text):
+    return [t.value for t in _rules.extract(_ft("t.txt", text)) if t.type == _T.LIQUIDATED_DAMAGES]
+
+
+def test_ld_refusal_not_binding():
+    assert _ld("Contracts with liquidated damage clauses for late shipment are not acceptable or binding on Seller.") == [{"present": False}]
+
+
+def test_ld_refusal_after_company_abbreviation():
+    # "Mfg." must not end the sentence and cut off "In no event"
+    assert _ld("In no event does Acme Switch Mfg. agree to pay any amount identified as a penalty or as liquidated damages for late shipment.") == [{"present": False}]
+
+
+def test_ld_refusal_penalty_clauses_without_the_words_liquidated_damages():
+    assert _ld("In no event shall Seller be liable for penalties or penalty clauses of any description.") == [{"present": False}]
+
+
+def test_ld_refusal_inside_a_list_of_disclaimed_damages():
+    assert _ld("SELLER IS NOT LIABLE FOR ANY INDIRECT, SPECIAL, LIQUIDATED, PUNITIVE OR CONSEQUENTIAL DAMAGES.") == [{"present": False}]
+
+
+def test_ld_present_with_rate_and_cap():
+    v = _ld("Seller shall pay liquidated damages of 0.5% of the order value per week of late delivery, capped at 5% of the order value.")
+    assert v and v[0]["present"] is True and v[0]["rate_pct"] == 0.5 and v[0]["per"] == "week" and v[0]["cap_pct"] == 5.0
+
+
+def test_ld_unclear_mention_is_not_guessed():
+    assert _ld("Liquidated damages are discussed in Appendix C.") == []

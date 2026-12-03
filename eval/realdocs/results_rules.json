@@ -1,85 +1,85 @@
 {
   "mode": "rules",
   "cost_usd": 0.0,
-  "seconds": 3.08,
+  "seconds": 4.6,
   "missing_documents": [],
   "documents": [
     {
       "doc": "eaton_sp25000",
       "set": "dev",
       "pages": 4,
-      "correct": 8,
-      "wrong": 1,
+      "correct": 9,
+      "wrong": 0,
       "missed": 2,
       "false alarm": 0,
       "abstained": 1,
-      "precision": 0.889,
-      "recall": 0.727,
+      "precision": 1.0,
+      "recall": 0.818,
       "abstention": 1.0
     },
     {
       "doc": "abb_ep_us_2026",
       "set": "dev",
       "pages": 4,
-      "correct": 5,
+      "correct": 8,
       "wrong": 0,
-      "missed": 5,
+      "missed": 2,
       "false alarm": 0,
       "abstained": 2,
       "precision": 1.0,
-      "recall": 0.5,
+      "recall": 0.8,
       "abstention": 1.0
     },
     {
       "doc": "siemens_products_v11",
       "set": "dev",
       "pages": 5,
-      "correct": 2,
+      "correct": 3,
       "wrong": 0,
-      "missed": 6,
+      "missed": 5,
       "false alarm": 0,
       "abstained": 3,
       "precision": 1.0,
-      "recall": 0.25,
+      "recall": 0.375,
       "abstention": 1.0
     },
     {
       "doc": "schneider_na_2025",
       "set": "dev",
       "pages": 11,
-      "correct": 4,
+      "correct": 8,
       "wrong": 0,
-      "missed": 5,
+      "missed": 1,
       "false alarm": 0,
       "abstained": 2,
       "precision": 1.0,
-      "recall": 0.444,
+      "recall": 0.889,
       "abstention": 1.0
     },
     {
       "doc": "gevernova_em104",
       "set": "heldout",
       "pages": 9,
-      "correct": 3,
+      "correct": 4,
       "wrong": 1,
-      "missed": 4,
+      "missed": 3,
       "false alarm": 0,
       "abstained": 4,
-      "precision": 0.75,
-      "recall": 0.375,
+      "precision": 0.8,
+      "recall": 0.5,
       "abstention": 1.0
     },
     {
       "doc": "iem_gtc_rev09",
       "set": "heldout",
       "pages": 3,
-      "correct": 5,
-      "wrong": 1,
-      "missed": 2,
+      "correct": 7,
+      "wrong": 0,
+      "missed": 1,
       "false alarm": 0,
       "abstained": 2,
-      "precision": 0.833,
-      "recall": 0.625,
+      "precision": 1.0,
+      "recall": 0.875,
       "abstention": 1.0
     },
     {
@@ -210,11 +210,11 @@
       "set": "dev",
       "field": "liquidated_damages_present",
       "expected": false,
-      "got": true,
-      "outcome": "wrong",
+      "got": false,
+      "outcome": "correct",
       "cited": {
         "page": 4,
-        "line": 15
+        "line": 16
       }
     },
     {
@@ -261,7 +261,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 41
+        "line": 31
       }
     },
     {
@@ -311,9 +311,12 @@
       "set": "dev",
       "field": "liability_cap",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 2,
+        "line": 29
+      }
     },
     {
       "doc": "abb_ep_us_2026",
@@ -350,18 +353,24 @@
       "set": "dev",
       "field": "liquidated_damages_present",
       "expected": false,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": false,
+      "outcome": "correct",
+      "cited": {
+        "page": 2,
+        "line": 45
+      }
     },
     {
       "doc": "abb_ep_us_2026",
       "set": "dev",
       "field": "tariff_pass_through",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 31
+      }
     },
     {
       "doc": "abb_ep_us_2026",
@@ -456,9 +465,12 @@
       "set": "dev",
       "field": "liquidated_damages_present",
       "expected": false,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": false,
+      "outcome": "correct",
+      "cited": {
+        "page": 3,
+        "line": 33
+      }
     },
     {
       "doc": "siemens_products_v11",
@@ -529,9 +541,17 @@
         "from_shipment_months": 18,
         "whichever": "first"
       },
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": {
+        "whichever": "first",
+        "from_install_months": 12.0,
+        "install_event": "commissioning",
+        "from_shipment_months": 18.0
+      },
+      "outcome": "correct",
+      "cited": {
+        "page": 4,
+        "line": 13
+      }
     },
     {
       "doc": "schneider_na_2025",
@@ -550,9 +570,12 @@
       "set": "dev",
       "field": "liability_cap",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 5,
+        "line": 55
+      }
     },
     {
       "doc": "schneider_na_2025",
@@ -577,18 +600,24 @@
       "set": "dev",
       "field": "taxes_excluded",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 49
+      }
     },
     {
       "doc": "schneider_na_2025",
       "set": "dev",
       "field": "tariff_pass_through",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 1,
+        "line": 49
+      }
     },
     {
       "doc": "schneider_na_2025",
@@ -713,9 +742,12 @@
       "set": "heldout",
       "field": "tariff_pass_through",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 2,
+        "line": 31
+      }
     },
     {
       "doc": "gevernova_em104",
@@ -794,9 +826,12 @@
       "set": "heldout",
       "field": "liability_cap",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 2,
+        "line": 3
+      }
     },
     {
       "doc": "iem_gtc_rev09",
@@ -821,8 +856,8 @@
       "set": "heldout",
       "field": "liquidated_damages_present",
       "expected": false,
-      "got": true,
-      "outcome": "wrong",
+      "got": false,
+      "outcome": "correct",
       "cited": {
         "page": 1,
         "line": 13
@@ -966,23 +1001,23 @@
     }
   ],
   "dev": {
-    "correct": 19,
-    "wrong": 1,
-    "missed": 18,
+    "correct": 28,
+    "wrong": 0,
+    "missed": 10,
     "false alarm": 0,
     "abstained": 8,
-    "precision": 0.95,
-    "recall": 0.5,
+    "precision": 1.0,
+    "recall": 0.737,
     "abstention": 1.0
   },
   "heldout": {
-    "correct": 14,
-    "wrong": 2,
-    "missed": 7,
+    "correct": 17,
+    "wrong": 1,
+    "missed": 5,
     "false alarm": 0,
     "abstained": 10,
-    "precision": 0.875,
-    "recall": 0.609,
+    "precision": 0.944,
+    "recall": 0.739,
     "abstention": 1.0
   }
 }
