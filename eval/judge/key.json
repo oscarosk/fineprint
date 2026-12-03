@@ -1,0 +1,57 @@
+{
+  "about": "Judge simulation on real vendor proposals published in US public-meeting records. Keys written 2026-12-03 BEFORE Fine Print was run on these files. The Holland VTC key is taken from an independent engineer's evaluation (Theka Associates, 2025-12-05) and the board recommendation (2026-02-09), checked against the proposal text. The Green Cove GE key is written from the proposal text. Documents are not redistributed; see 'url'.",
+  "written": "2026-12-03",
+  "documents": [
+    {
+      "id": "holland_vtc_proposal",
+      "file": "holland_vtc_proposal.pdf",
+      "what": "Virginia Transformer Corp proposal M254501A (2025-11-25) to Holland Board of Public Works: 20/37.3 MVA 138-12.47 kV transformer",
+      "url": "https://cityofholland.civicweb.net/document/422693/",
+      "reference": "Theka Associates bid evaluation 2025-12-05 (holland_theka_evaluation.pdf), Holland BPW recommendation 2026-02-09 (holland_recommendation.pdf)",
+      "expected": {
+        "bid_price_usd": 1847339,
+        "quote_expires": "2025-12-27",
+        "price_can_move": true,
+        "escalation_index_series": "PCU335311335311",
+        "freight_extra": true,
+        "freight_incoterm": ["DAP", "FOB"],
+        "warranty": {"from_install_months": 12, "from_shipment_months": 18, "whichever": "first"},
+        "payment_milestones_pct": [30, 30, 40],
+        "payment_net_days": 30,
+        "guaranteed_losses_kw": {"no_load": 15.0, "load": 77.0},
+        "lead_time": "50-55 weeks from order acknowledgement",
+        "taxes_excluded": true
+      },
+      "should_flag": [
+        {"what": "delivery term conflict", "detail": "proposal says DAP Holland, MI; its terms of sale say FOB origin"},
+        {"what": "validity conflict", "detail": "proposal says valid to 12/27/2025; boilerplate says 30 days from offer"}
+      ],
+      "engineer_notes": "Theka: 'Firm except for clause on proposal page 4'; 60m core & coil warranty, 12m on everything else; payment 30/30/40; validity 12/27/2025; FCA shipping $42,000 budget; offload $42,170 and assembly/testing $120,186 budgets; total evaluated $2,051,695; NLL 15,000 W, LL 77,000 W; 'Total prices were NOT adjusted by a loss analysis procedure.'"
+    },
+    {
+      "id": "greencove_ge_proposal",
+      "file": "greencove_ge_proposal.pdf",
+      "what": "GE Grid Solutions proposal FL-OP25081488234 rev 0 (2025-09-16) to City of Green Cove Springs: 230 kV live-tank circuit breaker",
+      "url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/greencove-meet-8971cebdf21949deba63084d194863bf/ITEM-Attachment-001-611033d2b7224820bf88cae430d1fe1b.pdf",
+      "reference": "proposal text",
+      "expected": {
+        "bid_price_usd": 295000,
+        "quote_validity_days": 45,
+        "price_can_move": false,
+        "tariff_pass_through": true,
+        "freight_incoterm": ["DAP", "FOB", "DDP"],
+        "warranty": {"from_install_months": 60, "from_shipment_months": 66, "whichever": "first"},
+        "payment_net_days": 30,
+        "payment_milestones_pct": [30, 70],
+        "liquidated_damages_present": false,
+        "liability_cap": true,
+        "taxes_excluded": true,
+        "lead_time": "14 months from drawing approval"
+      },
+      "should_flag": [
+        {"what": "freight conflict", "detail": "'FOB Jobsite (DDP) ... pre-paid and allowed' versus 'Freight is not included ... invoiced at cost plus 20%'"},
+        {"what": "unfilled placeholder", "detail": "'Current lead time is xxx to xxx weeks'"}
+      ]
+    }
+  ]
+}

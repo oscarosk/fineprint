@@ -1,0 +1,67 @@
+{
+ "run": "first judge-simulation run on unchanged code (commit ddfb057), rules only, offline, $0",
+ "key_sha256_16": "676082d41264aaf4",
+ "seconds": {
+  "holland_vtc_proposal": 6.5,
+  "greencove_ge_proposal": 9.6
+ },
+ "holland_vtc_proposal": {
+  "correct": [
+   "price_can_move (seller_revisable)",
+   "freight_extra",
+   "freight_incoterm DAP",
+   "payment_net_days 30",
+   "guaranteed_losses 15/77 kW",
+   "taxes_excluded"
+  ],
+  "wrong": [
+   "quote_expires: read boilerplate 30 days, proposal says 12/27/2025",
+   "warranty: 18 months from shipment only, missed 12 months from first energization",
+   "payment milestones: only 40% at shipment, missed 30% with PO and 30% at drawings"
+  ],
+  "missed": [
+   "bid_price $1,847,339 (in a table)",
+   "escalation index PCU335311335311 on customer delay",
+   "lead_time 50-55 weeks (not a term Fine Print reads yet)"
+  ],
+  "flags_expected": 2,
+  "flags_raised": 0
+ },
+ "greencove_ge_proposal": {
+  "correct": [
+   "price_can_move false (firm)",
+   "tariff_pass_through",
+   "freight_incoterm DAP",
+   "payment_net_days 30",
+   "liquidated_damages refused",
+   "liability_cap",
+   "taxes_excluded"
+  ],
+  "wrong": [
+   "bid_price: $250,000 read from a boilerplate threshold; the price is $295,000 (confident wrong, needs_human was False)",
+   "quote_validity: boilerplate 30 days; proposal says 45 days",
+   "warranty: missed 'not to exceed 66 months after delivery'"
+  ],
+  "missed": [
+   "payment milestone 30% down",
+   "lead_time (and its 'xxx to xxx weeks' placeholder)"
+  ],
+  "flags_expected": 2,
+  "flags_raised": 0
+ },
+ "totals": {
+  "scored": 24,
+  "correct": 13,
+  "wrong": 6,
+  "missed": 5,
+  "flags_raised": "0 of 4"
+ },
+ "root_causes": [
+  "Real proposals = specific proposal pages + appended boilerplate terms; boilerplate defaults ('unless otherwise specified in the offer') beat the specific values",
+  "No contradiction detection: when a term appears twice with different values, the first is kept silently",
+  "Prices sit in tables, not sentences",
+  "Missing wording: 'first energization', 'not to exceed N months after delivery', 'Advance with Purchase Order', 'Down Payment', label lines like 'Validity: Forty-five (45) days'",
+  "Lead time is not extracted at all",
+  "Confidence stayed high (needs_human False on GE) despite a wrong price"
+ ]
+}
