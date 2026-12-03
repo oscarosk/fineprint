@@ -25,16 +25,16 @@ def read(doc: Document, use_llm: bool | None = None) -> dict:
         extra, info = llm.extract(doc)
         run.update(llm=not info.get("error"), model=info["model"], cost_usd=info["cost_usd"], llm_dropped_unverified=info["dropped_unverified"],
                    llm_seconds=info.get("seconds"), llm_tokens=[info.get("input_tokens"), info.get("output_tokens")], llm_error=info.get("error"))
-        have = {t.type for t in found}
-        found += [t for t in extra if t.type not in have or t.type not in SINGLE]
+        found += extra
     verified = [t for t in found if t.source.quote and locate(doc, t.source.quote)]
+    verified = _merge_model(verified, run)
     # Proposal pages beat attached standard terms, and a clause that applies only "unless otherwise stated in the offer"
     # is a fallback. Prices never come from standard terms (they hold thresholds and examples, not the quoted price).
     st = standard_terms_start(doc)
     for t in verified:
-        t.standard_terms = bool(st and t.source.page >= st)
+        t.standard_terms = bool(st and (t.source.page or 0) >= st)
     verified = [t for t in verified if not (t.type == TermType.BID_PRICE and t.standard_terms)]
-    verified.sort(key=lambda t: (t.standard_terms or t.default_clause, t.source.page, t.source.line))
+    verified.sort(key=lambda t: (t.standard_terms or t.default_clause, t.source.page or 0, t.source.line or 0))
     conflicts = _conflicts(verified)
     terms: list[Term] = []
     for t in verified:
@@ -52,6 +52,48 @@ def read(doc: Document, use_llm: bool | None = None) -> dict:
     holes = [{"page": p, "line": ln, "text": tx} for p, ln, tx in placeholder_lines(doc, st)]
     return {"document": doc.name, "terms": terms, "missing": missing, "injection_flags": flags, "run": run,
             "conflicts": conflicts, "placeholders": holes, "standard_terms_from_page": st}
+
+
+def _same(a: Term, b: Term) -> bool:
+    na, nb = _norm(a), _norm(b)
+    if na is not None or nb is not None:
+        return na == nb
+    return a.value == b.value
+
+
+def _merge_model(terms: list[Term], run: dict) -> list[Term]:
+    """Rules and model are two independent readers of the same text.
+
+    Agreement raises confidence (one term, 'rules+llm'). A model-only term is kept at model confidence and named for review.
+    For single-value terms the rules' cited value stands when the model disagrees; the disagreement is counted, never hidden.
+    """
+    def slot(t: Term):
+        v = t.value
+        if t.type in SINGLE:
+            return t.type
+        if t.type == TermType.PAYMENT_TERMS:
+            return (t.type, "net") if "net_days" in v else (t.type, "milestone", v.get("milestone"))
+        if t.type == TermType.GUARANTEED_LOSSES:
+            return (t.type, v.get("kind"))
+        return None  # open-ended lists (exclusions, flags): a model-only item is simply an extra item
+
+    rule_terms = [t for t in terms if t.extracted_by == "rules"]
+    out = list(rule_terms)
+    agreed = disagreed = 0
+    for m in (t for t in terms if t.extracted_by == "llm"):
+        same = next((r for r in rule_terms if r.type == m.type and _same(r, m)), None)
+        if same:
+            same.extracted_by = "rules+llm"
+            same.confidence = round(min(0.97, max(same.confidence, m.confidence) + 0.1), 2)
+            agreed += 1
+        elif slot(m) is not None and any(slot(r) == slot(m) for r in rule_terms):
+            disagreed += 1
+        elif not any(o.type == m.type and o.value == m.value for o in out):
+            out.append(m)
+    if run.get("llm"):
+        run.update(llm_agreed_with_rules=agreed, llm_disagreed_ignored=disagreed,
+                   llm_only_terms=sum(1 for t in out if t.extracted_by == "llm"))
+    return out
 
 
 def _norm(t: Term):

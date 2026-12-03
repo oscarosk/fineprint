@@ -123,6 +123,8 @@ def main() -> int:
         doc = load(path)
         r = read(doc, use_llm=args.llm)
         cost += r.get("run", {}).get("cost_usd", 0.0) if isinstance(r.get("run"), dict) else 0.0
+        if args.llm and r.get("run", {}).get("llm_error"):
+            print(f"  MODEL DID NOT RUN on {d['id']}: {r['run']['llm_error']}")
         ob = observed(r["terms"])
         doc_rows = []
         for field, exp in d["expected"].items():
@@ -156,7 +158,7 @@ def main() -> int:
                   f"{m['false alarm']} false alarms, {m['abstained']} correct abstentions)")
     if missing_docs:
         print(f"\n  Not scored (document not downloaded): {', '.join(missing_docs)}. Run eval/realdocs/fetch.py first.")
-    print(f"\n  time {out['seconds']}s, model cost ${out['cost_usd']}")
+    print(f"\n  time {out['seconds']}s, model cost ${out['cost_usd']:.4f}")
     (HERE / f"results_{out['mode'].replace('+', '_')}.json").write_text(json.dumps(out, indent=2, default=str), encoding="utf-8")
     return 0
 

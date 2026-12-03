@@ -105,7 +105,11 @@ def main() -> int:
         env = sp.read_terms(str(path), use_llm=args.llm)
         secs = round(time.time() - t0, 1)
         got = observe(env)
-        print(f"\n{d['id']}  ({secs}s, confidence {env.confidence}, needs a person: {env.needs_human})")
+        run = env.run or {}
+        extra = (f", model {run.get('model')} ${run.get('cost_usd', 0):.4f}, agreed {run.get('llm_agreed_with_rules')}, "
+                 f"model-only {run.get('llm_only_terms')}, disagreed {run.get('llm_disagreed_ignored')}" if run.get("llm") else
+                 f", MODEL DID NOT RUN: {run.get('llm_error')}" if args.llm else "")
+        print(f"\n{d['id']}  ({secs}s, confidence {env.confidence}, needs a person: {env.needs_human}{extra})")
         for field, exp in d["expected"].items():
             s = score(field, exp, got.get(field))
             tally[s] += 1

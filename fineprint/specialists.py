@@ -79,7 +79,10 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
                                 message=f"Document contains text aimed at AI tools; ignored: \"{f['text'][:90]}\"",
                                 sources=[Source(kind="document", ref=doc.name, page=f["page"], line=f["line"], quote=f["text"])]))
         reasons.append("Document contains instructions aimed at AI tools")
-    low = [t for t in terms if t.confidence < 0.75]
+    model_only = [t for t in terms if t.extracted_by == "llm"]
+    if model_only:
+        reasons.append("Read by the model only, not confirmed by the rules (check): " + ", ".join(sorted({t.type.value for t in model_only})))
+    low = [t for t in terms if t.confidence < 0.75 and t.extracted_by != "llm"]
     if low:
         reasons.append(f"{len(low)} low-confidence term(s)")
     conf = round(sum(t.confidence for t in terms) / len(terms), 2) if terms else 0.0
