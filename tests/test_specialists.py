@@ -98,3 +98,9 @@ def test_tie_breaker_names_the_riskier_bid_when_too_close(tmp_path):
     assert env.result["too_close_to_call"] is True and env.result["recommended"] is None
     tb = next(f for f in env.findings if f.code == "terms_tie_breaker")
     assert tb.message.startswith("On terms, Clean Co carries less risk")
+
+
+def test_injection_warning_names_the_vendor():
+    env = sp.level_true_cost(str(S / "project.json"), "SWGR-1", use_llm=False)
+    inj = next(f for f in env.findings if f.code == "instruction_in_document")
+    assert inj.message.startswith("Harbor Switchgear Co. (fictional): quote document contains text aimed at AI tools")

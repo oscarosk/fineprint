@@ -244,6 +244,9 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
     for bid in pkg["bids"]:
         env = read_terms(str(base / bid["file"]), use_llm=use_llm)
         terms = [Term(**t) for t in env.result["terms"]]
+        for f in env.findings:
+            if f.code == "instruction_in_document":
+                f.message = f"{bid['vendor']}: quote d" + f.message[1:]
         findings += env.findings
         price_t = _first(terms, TermType.BID_PRICE)
         if not price_t:
@@ -314,6 +317,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                                  f"disappears once its terms are priced.")
             def risk(v):
                 fs = [f for f in findings if f.message.startswith(v)]
+                fs = [f for f in fs if f.code != "cheapest_on_paper_is_not_cheapest"]  # a cost finding, not a term risk
                 return (sum(f.severity == "critical" for f in fs), sum(f.severity == "warning" for f in fs), [f.code for f in fs])
             ra, rb = risk(a["vendor"]), risk(b["vendor"])
             better, worse, rbt, rwt = (a, b, ra, rb) if ra[:2] <= rb[:2] else (b, a, rb, ra)
