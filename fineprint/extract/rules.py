@@ -231,7 +231,7 @@ def extract(doc: Document) -> list[Term]:
         # destination, 'prepaid and allowed') put it on the seller; FCA, EXW, FOB origin and 'prepaid and add' put it on the buyer.
         # Cancellation schedules ('based on EXW factory') are not delivery terms.
         m = re.search(r"\b(F\.?O\.?B\.?|FCA|EXW|Ex[- ]?Works|DAP|DDP|CIF|CPT)\b[^.;]{0,60}", s)
-        if m and not re.search(r"cancel|restock|return", low) and (not re.search(r"delivered to (?:the )?(?:job ?)?site", low) or re.search(r"pre-?paid", low)):
+        if m and not re.search(r"cancel|restock|\breturn(?:ed|s)? (?:goods|material|product|shipment)|\brma\b", low) and (not re.search(r"delivered to (?:the )?(?:job ?)?site", low) or re.search(r"pre-?paid", low)):
             code = m.group(1).upper().replace(".", "").replace(" ", "").replace("-", "")
             code = "EXW" if code == "EXWORKS" else code
             near = low[m.start(): m.start() + 120]

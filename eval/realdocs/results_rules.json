@@ -1,7 +1,7 @@
 {
   "mode": "rules",
   "cost_usd": 0.0,
-  "seconds": 5.37,
+  "seconds": 6.36,
   "missing_documents": [],
   "documents": [
     {
@@ -60,13 +60,13 @@
       "doc": "gevernova_em104",
       "set": "heldout",
       "pages": 9,
-      "correct": 5,
-      "wrong": 1,
-      "missed": 2,
+      "correct": 7,
+      "wrong": 0,
+      "missed": 1,
       "false alarm": 0,
       "abstained": 4,
-      "precision": 0.833,
-      "recall": 0.625,
+      "precision": 1.0,
+      "recall": 0.875,
       "abstention": 1.0
     },
     {
@@ -712,9 +712,11 @@
       },
       "got": {
         "whichever": "first",
+        "from_install_months": 12.0,
+        "install_event": "first use",
         "from_shipment_months": 18.0
       },
-      "outcome": "wrong",
+      "outcome": "correct",
       "cited": {
         "page": 3,
         "line": 27
@@ -767,9 +769,12 @@
       "set": "heldout",
       "field": "taxes_excluded",
       "expected": true,
-      "got": null,
-      "outcome": "missed",
-      "cited": null
+      "got": true,
+      "outcome": "correct",
+      "cited": {
+        "page": 2,
+        "line": 35
+      }
     },
     {
       "doc": "gevernova_em104",
@@ -1063,13 +1068,13 @@
     "abstention": 1.0
   },
   "heldout": {
-    "correct": 20,
-    "wrong": 1,
-    "missed": 2,
+    "correct": 22,
+    "wrong": 0,
+    "missed": 1,
     "false alarm": 0,
     "abstained": 10,
-    "precision": 0.952,
-    "recall": 0.87,
+    "precision": 1.0,
+    "recall": 0.957,
     "abstention": 1.0
   }
 }
