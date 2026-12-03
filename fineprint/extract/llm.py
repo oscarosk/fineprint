@@ -11,6 +11,7 @@ import os
 import time
 
 from fineprint.docs import Document, locate
+from fineprint.extract.rules import lead_basis, milestone_label
 from fineprint.schema import Source, Term, TermType
 
 MODEL = os.getenv("FINEPRINT_MODEL", "claude-haiku-5-5")
@@ -35,7 +36,8 @@ freight_term {{"incoterm": "FOB|FCA|EXW|DAP|DDP|CPT|CIF", "text": str}}; exclusi
 warranty {{"from_install_months"?: number, "from_shipment_months"?: number, "whichever": "first|later", "install_event"?: str}};
 payment_terms {{"net_days": int}} or {{"milestone_pct": int, "milestone": str}} (one term per milestone);
 liquidated_damages {{"present": bool, "rate_pct"?: number, "per"?: "day|week|month", "cap_pct"?: number}};
-liability_cap {{"cap": "contract_price|other"}}; guaranteed_losses {{"kind": "no_load|load|auxiliary", "kw": number}}.
+liability_cap {{"cap": "contract_price|other"}}; guaranteed_losses {{"kind": "no_load|load|auxiliary", "kw": number}};
+lead_time {{"min_weeks": number, "max_weeks": number, "from": "order|order acknowledgement|drawing approval"}} (convert months to weeks x 4.345).
 If the document states the same term twice with different values (for example a proposal page and attached standard terms), return BOTH, each with its own quote.
 <document name="{name}">
 {text}
@@ -96,7 +98,15 @@ def extract(doc: Document) -> tuple[list[Term], dict]:
         if not pos or not isinstance(t.get("value", {}), dict):
             dropped += 1  # unverifiable -> never passed on
             continue
-        terms.append(Term(type=ttype, value=t.get("value", {}), summary=f"{ttype.value} (model-read)",
+        value = dict(t.get("value", {}))
+        # same vocabulary as the rules, so the two readers can be compared
+        if ttype == TermType.PAYMENT_TERMS and "milestone" in value:
+            value["milestone"] = milestone_label(str(value["milestone"])) or str(value["milestone"]).lower()
+        if ttype == TermType.LEAD_TIME:
+            value["from"] = lead_basis(str(value.get("from", "")))
+        if ttype == TermType.FREIGHT_TERM and value.get("incoterm"):
+            value["incoterm"] = str(value["incoterm"]).upper().replace(".", "")
+        terms.append(Term(type=ttype, value=value, summary=f"{ttype.value} (model-read)",
                           source=Source(kind="document", ref=doc.name, page=pos[0], line=pos[1], quote=t["quote"]),
                           confidence=0.7, extracted_by="llm"))
     info.update(seconds=round(time.time() - t0, 2), dropped_unverified=dropped)

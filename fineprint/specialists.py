@@ -82,6 +82,10 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
     model_only = [t for t in terms if t.extracted_by == "llm"]
     if model_only:
         reasons.append("Read by the model only, not confirmed by the rules (check): " + ", ".join(sorted({t.type.value for t in model_only})))
+        for t in model_only:
+            findings.append(Finding(code="model_read_unconfirmed", severity="info",
+                message=f"{doc.name}: the model also read {t.type.value.replace('_', ' ')} = {t.value} (p.{t.source.page}). "
+                        f"Not used in prices, rankings or dates until a person confirms it.", sources=[t.source]))
     low = [t for t in terms if t.confidence < 0.75 and t.extracted_by != "llm"]
     if low:
         reasons.append(f"{len(low)} low-confidence term(s)")
@@ -191,6 +195,7 @@ def check_deadlines(project_path: str, package_id: str, use_llm: bool | None = N
     for bid in pkg["bids"]:
         env = read_terms(str(base / bid["file"]), use_llm=use_llm)
         terms = [Term(**t) for t in env.result["terms"]]
+        terms = [t for t in terms if t.extracted_by != "llm"]  # model-only readings are shown for review, never priced
         r = deadlines_for_bid(pkg, bid, terms)
         out.append(r["result"])
         findings += r["findings"]
@@ -411,6 +416,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
     for bid in pkg["bids"]:
         env = read_terms(str(base / bid["file"]), use_llm=use_llm)
         terms = [Term(**t) for t in env.result["terms"]]
+        terms = [t for t in terms if t.extracted_by != "llm"]  # model-only readings are shown for review, never priced
         for f in env.findings:
             if f.code == "instruction_in_document":
                 f.message = f"{bid['vendor']}: quote d" + f.message[1:]

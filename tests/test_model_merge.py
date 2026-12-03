@@ -25,3 +25,23 @@ def test_merge(monkeypatch):
     assert by[T.TARIFF_PASS_THROUGH].extracted_by == "llm"                                    # kept, labelled model-only
     assert T.BID_PRICE not in by                                                              # unverifiable quote dropped
     assert r["run"]["llm_agreed_with_rules"] >= 1 and r["run"]["llm_only_terms"] == 1
+
+
+def test_model_only_readings_never_change_the_money(monkeypatch):
+    from pathlib import Path
+
+    from fineprint import specialists as sp
+    proj = str(Path(__file__).resolve().parent.parent / "data" / "sample" / "project.json")
+    base = sp.level_true_cost(proj, "SWGR-1", use_llm=False)
+
+    def fake(doc):
+        # a verifiable quote, read by the model only, that would add an unpriced exclusion
+        line = next(ln for p in doc.pages for ln in p.lines if ln.strip())
+        return ([Term(type=T.EXCLUSION, value={"items": ["installation"]}, summary="model", confidence=0.7, extracted_by="llm",
+                      source=Source(kind="document", ref=doc.name, page=1, line=1, quote=line.strip()))],
+                {"model": "fake", "cost_usd": 0.0, "dropped_unverified": 0})
+    monkeypatch.setattr(llm, "extract", fake)
+    with_model = sp.level_true_cost(proj, "SWGR-1", use_llm=True)
+    assert [r["true_cost"] for r in with_model.result["ranking"]] == [r["true_cost"] for r in base.result["ranking"]]
+    assert with_model.result.get("ranking_withheld") is not True
+    assert any(f.code == "model_read_unconfirmed" for f in with_model.findings)

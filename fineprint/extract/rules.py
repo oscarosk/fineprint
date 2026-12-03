@@ -38,6 +38,32 @@ EVENTS = {"installation": "installation", "install": "installation", "commission
 EVENT_RE = "(" + "|".join(_fz(e) for e in sorted(EVENTS, key=len, reverse=True)) + ")"
 
 
+def milestone_label(text: str) -> str | None:
+    """One vocabulary for payment milestones, used for rule and model readings alike."""
+    t = (text or "").strip().lower()
+    if re.search(r"^(?:advance|down ?payment|deposit|downpayment)|^(?:with|on|at|upon) (?:the )?(?:receipt of )?(?:the )?(?:initial )?(?:purchase )?order|"
+                 r"^on order|^(?:order|purchase order|po)\b|advance with (?:the )?(?:purchase )?order", t):
+        return "order"
+    if re.search(r"^(?:upon|on|at|with) (?:the )?(?:approval )?drawing|^(?:on|upon) (?:receipt of )?(?:approval )?drawings|^(?:approval )?drawings?\b", t):
+        return "drawings"
+    if re.search(r"^(?:on|upon) (?:receipt|reciept) of (?:core|steel|material)|^materials?\b", t):
+        return "materials"
+    if re.search(r"^(?:on|upon|at) (?:completion of )?(?:fat|factory|test)|^(?:fat|factory acceptance|testing)\b", t):
+        return "testing"
+    if re.search(r"^(?:invoiced )?(?:at|upon|on|with)? ?(?:the time of )?(?:shipment|ship\b)|^(?:at|upon|on) (?:readiness|ready) (?:for|to) ship|^shipment\b", t):
+        return "shipment"
+    if re.search(r"^(?:net \d+ days )?(?:at|upon|on|after)? ?delivery|^delivery\b", t):
+        return "delivery"
+    if re.search(r"^(?:at|upon|on) (?:commission|start)|^commissioning\b", t):
+        return "commissioning"
+    return None
+
+
+def lead_basis(text: str) -> str:
+    t = (text or "").lower()
+    return "drawing approval" if "drawing" in t or "approv" in t else "order acknowledgement" if "acknowledg" in t else "order"
+
+
 def _n(s: str) -> float:
     s = s.lower()
     return float(WORDS[s]) if s in WORDS else float(s)
@@ -318,14 +344,7 @@ def extract(doc: Document) -> list[Term]:
             for pm in re.finditer(r"\b(\d\s?\d{0,2})\s*%(?=\s*([^%]{0,70}))", s):
                 pct = int(pm.group(1).replace(" ", ""))
                 tail = pm.group(2).lower()
-                ms = ("order" if re.search(r"^(?:advance|down payment|deposit)|^(?:with|on|at|upon) (?:the )?(?:receipt of )?(?:the )?(?:initial )?(?:purchase )?order|^on order", tail)
-                      else "drawings" if re.search(r"^(?:upon|on|at|with) (?:the )?(?:approval )?drawing|^(?:on|upon) (?:receipt of )?(?:approval )?drawings", tail)
-                      else "materials" if re.search(r"^(?:on|upon) (?:receipt|reciept) of (?:core|steel|material)", tail)
-                      else "testing" if re.search(r"^(?:on|upon|at) (?:completion of )?(?:fat|factory|test)", tail)
-                      else "shipment" if re.search(r"^(?:invoiced )?(?:at|upon|on|with)? ?(?:the time of )?(?:shipment|ship\b)|^(?:at|upon|on) (?:readiness|ready) (?:for|to) ship", tail)
-                      else "delivery" if re.search(r"^(?:net \d+ days )?(?:at|upon|on|after)? ?delivery", tail)
-                      else "commissioning" if re.search(r"^(?:at|upon|on) (?:commission|start)", tail)
-                      else None)
+                ms = milestone_label(tail)
                 if ms and 0 < pct <= 100 and (pct, ms) not in seen_ms:
                     seen_ms.add((pct, ms))
                     add(TermType.PAYMENT_TERMS, {"milestone_pct": pct, "milestone": ms}, f"{pct}% due at {ms}", page, line, s, 0.8)
