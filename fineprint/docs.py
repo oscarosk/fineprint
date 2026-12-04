@@ -143,7 +143,7 @@ def placeholder_lines(doc: Document, before_page: int | None = None) -> list[tup
     for page, line_no, line in doc.iter_lines():
         if before_page and page >= before_page:
             break
-        if PLACEHOLDER.search(line):
+        if PLACEHOLDER.search(line) and not re.search(r"_{40,}", line):  # long underscore runs are table rules, not blanks
             hits.append((page, line_no, line.strip()))
     return hits
 

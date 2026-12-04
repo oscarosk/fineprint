@@ -149,7 +149,7 @@ def origin_from_table(doc: Document) -> list[tuple[int, int, str, str]]:
 
 def _parse_date(s: str) -> date | None:
     s = s.strip().rstrip(".,")
-    for fmt in ("%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y", "%m/%d/%Y"):
+    for fmt in ("%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y", "%m/%d/%Y", "%m/%d/%y"):
         try:
             return datetime.strptime(s, fmt).date()
         except ValueError:
@@ -157,7 +157,7 @@ def _parse_date(s: str) -> date | None:
     return None
 
 
-DATE_RE = r"(\d{4}-\d{2}-\d{2}|[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]{2,8} \d{4}|\d{1,2}/\d{1,2}/\d{4})"
+DATE_RE = r"(\d{4}-\d{2}-\d{2}|[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]{2,8} \d{4}|\d{1,2}/\d{1,2}/\d{4}|\d{1,2}/\d{1,2}/\d{2}\b)"
 MONEY_RE = r"(?:US\$|USD\s?|\$|INR\s?|Rs\.?\s?|₹)\s?([\d,]+(?:\.\d+)?)"
 
 
@@ -212,20 +212,29 @@ def extract(doc: Document) -> list[Term]:
             if d:
                 add(TermType.QUOTE_DATE, {"date": d.isoformat()}, f"Quote dated {d}", page, line, s, 0.9)
 
-        md = re.search(r"(?:validity(?: of (?:the )?(?:quote|quotation|proposal|offer))?|(?:quote|quotation|proposal|offer) (?:is )?valid (?:until|through|thru)|"
-                       r"valid (?:until|through|thru)|expires? on)\s*[:\-]?\s*" + DATE_RE, s, re.I)
+        mv = re.search(r"valid from\s*:?\s*" + DATE_RE + r"\s*to\s*:?\s*" + DATE_RE, s, re.I)
+        md = (mv or re.search(r"(?:validity(?: of (?:the )?(?:quote|quotation|proposal|offer))?|(?:quote|quotation|proposal|offer) (?:is )?valid (?:until|through|thru)|"
+                           r"valid (?:until|through|thru)|expires? on|expiration date|expiry date|quote expires)\s*[:\-]?\s*" + DATE_RE, s, re.I))
         if md:
-            dd = _parse_date(md.group(1))
+            dd = _parse_date(md.group(2) if mv else md.group(1))  # "Valid From: 02/25/2026 To: 03/04/2026": the second date
             if dd:
                 add(TermType.QUOTE_VALIDITY, {"expires": dd.isoformat()}, f"Quote valid until {dd}", page, line, s, 0.9)
+        mh = re.search(r"(?:valid for|must be (?:received|placed)[^.]{0,60}?within)\s+" + NUM + PAREN + r"\s*hours", s, re.I)
+        if mh and re.search(r"quot|order", low):
+            hrs = int(_n(mh.group(1)))
+            add(TermType.QUOTE_VALIDITY, {"days": max(1, round(hrs / 24)), "hours": hrs}, f"Quote valid {hrs} hours", page, line, s, 0.85)
         m = re.search(r"(?:valid|validity|expire[sd]?|open for acceptance)\D{0,40}?" + NUM + PAREN + r"\s*(?:calendar\s+)?days", s, re.I)
         if m and not md and (re.search(r"quot|proposal|offer|price", low) or re.match(r"\s*validity\s*:", low)):
             days = int(_n(m.group(1)))
             add(TermType.QUOTE_VALIDITY, {"days": days}, f"Quote valid {days} days", page, line, s, 0.9)
 
-        if re.search(r"price[s]?\s+(?:in effect|prevailing)\s+at\s+(?:the\s+)?(?:time|date)\s+of\s+shipment|pricing in effect as of the shipment date", low):
+        if re.search(r"price[s]?\s+(?:in effect|prevailing)\s+at\s+(?:the\s+)?(?:time|date)\s+of\s+shipment|pricing in effect as of the shipment date|"
+                     r"(?:change|update|revise|adjust)\w*\s+(?:its\s+|our\s+|the\s+)?pric\w*\s+at\s+(?:the\s+)?time\s+of\s+ship|"
+                     r"subject to (?:price )?(?:change|increases?)[^.]{0,30}(?:at|through|until)\s+(?:the\s+)?time\s+of\s+shipment", low) and "pric" in low:
             add(TermType.PRICE_BASIS, {"basis": "price_at_shipment"}, "Price set at time of shipment, not at order", page, line, s, 0.9)
-        elif re.search(r"(?:may|can) be revised .{0,60}prior to (?:delivery|shipment)|subject to change without notice|reasonable estimate of .{0,30}cost increase", low):
+        elif re.search(r"(?:may|can) be revised .{0,60}prior to (?:delivery|shipment)|subject to change without notice|reasonable estimate of .{0,30}cost increase|"
+                       r"prices? (?:are|is) subject to change at any time|right to (?:update|revise|change) (?:our |its |the )?pric\w*|"
+                       r"(?:may|can) update this quote or pricing", low):
             add(TermType.PRICE_BASIS, {"basis": "seller_revisable"}, "Seller may revise the price before delivery", page, line, s, 0.85)
         elif re.search(r"\bfirm\b.{0,40}\b(?:price|pricing)|(?:price|prices|pricing) (?:is|are) firm", low) and "provided" not in low[:20]:
             fm = re.search(r"firm .{0,30}?" + NUM + PAREN + r"\s*(days|months)", s, re.I)
@@ -281,6 +290,16 @@ def extract(doc: Document) -> list[Term]:
                 basis = "drawing approval" if "drawing" in basis_txt.lower() else "order acknowledgement" if "acknowledg" in basis_txt.lower() else "order"
                 add(TermType.LEAD_TIME, {"min_weeks": lo_w, "max_weeks": hi_w, "from": basis},
                     f"Lead time {lo_w:g}" + (f"-{hi_w:g}" if hi_w != lo_w else "") + f" weeks from {basis}", page, line, s, 0.85)
+        if not any(t.type == TermType.LEAD_TIME for t in terms):
+            m3 = (re.search(r"(?:delivery|lead ?times?)\s*[:\-]\s*" + NUM + PAREN + r"(?:\s*(?:-|–|to)\s*" + NUM + PAREN + r")?\s*weeks?\b(?!\s+(?:from|after))", s, re.I)
+                  or re.search(r"\b(\d{1,3})\s*(?:-|–)\s*(\d{1,3})\s*weeks\b(?!\s+(?:after|from|notice|prior|before))", s, re.I))
+            if m3 and not re.search(r"notice|cancel|restock|storage|drawing", low):
+                lo_w = _n(m3.group(1))
+                hi_w = _n(m3.group(2)) if m3.lastindex and m3.lastindex >= 2 and m3.group(2) else lo_w
+                basis = "order" if re.search(r"\bARO\b|receipt of order", s) else "not stated"
+                add(TermType.LEAD_TIME, {"min_weeks": lo_w, "max_weeks": hi_w, "from": basis},
+                    f"Lead time {lo_w:g}" + (f"-{hi_w:g}" if hi_w != lo_w else "") + " weeks" + (" (start not stated)" if basis == "not stated" else " from order"),
+                    page, line, s, 0.75)
         m2 = re.search(r"(?:shipment|delivery|ship)\s+(?:by|in|within)?\s*" + NUM + PAREN + r"\s*(?:-|–|to)\s*" + NUM + PAREN + r"\s*(weeks?)\s+from\s+order acknowledg", s, re.I)
         if m2 and not any(t.type == TermType.LEAD_TIME and t.source.page == page and t.source.line == line for t in terms):
             lo_w, hi_w = _n(m2.group(1)), _n(m2.group(2))
@@ -290,7 +309,8 @@ def extract(doc: Document) -> list[Term]:
         customs = re.search(r"tariff|customs|import dut|section 23[2]|section 301|\bduties\b|\bduty\b(?! (?:or|and) obligation| to\b)", low)
         legal_duty = re.search(r"duty or obligation|duty to (?:render|perform|mitigate|defend|warn)|duties,? obligations|duties and obligations|"
                                r"statement of [\w’' ]{0,20}duties", low) and not re.search(r"tariff|customs|tax", low)
-        if customs and not legal_duty and re.search(r"increase|adjust|pass|reimburse|added|buyer|purchaser|exclude|not include", low):
+        if customs and not legal_duty and re.search(r"increase|adjust|pass|reimburse|added|buyer|purchaser|exclude|not include|"
+                                                    r"(?:subject to change|update|revise|change)[^.]{0,80}(?:tariff|dut)", low):
             add(TermType.TARIFF_PASS_THROUGH, {"present": True}, "Tariff or duty changes can be passed to the buyer", page, line, s, 0.75)
 
         om = (re.search(r"(?:point of origin|country of origin|manufacturing location|place of manufacture|shipping point|ships? from|"
@@ -320,6 +340,17 @@ def extract(doc: Document) -> list[Term]:
                 v["freight_included"] = True
             add(TermType.FREIGHT_TERM, v, f"Delivery {code}: " + ("seller pays freight to site" if payer == "seller" else "buyer pays freight"),
                 page, line, s, 0.8)
+
+        if not m:
+            fc = re.search(r"pre-?paid\s*(?:&|and)\s*allow(?:ed)?|\bPPD\s+NO\s+CHG\b|freight\s+(?:is\s+)?(?:prepaid|included)|"
+                           r"pre-?paid\s*(?:&|and)\s*add|\bPP\s?&\s?A\b|prepay and add", s, re.I)
+            if fc and not re.search(r"cancel|restock|return", low):
+                buyer = re.search(r"add\b|PP\s?&\s?A", fc.group(0), re.I)
+                v = {"incoterm": None, "text": fc.group(0), "freight_payer": "buyer" if buyer else "seller"}
+                if not buyer:
+                    v["freight_included"] = True
+                add(TermType.FREIGHT_TERM, v, "Freight " + ("prepaid and added to the invoice: buyer pays" if buyer else "prepaid by the seller: included"),
+                    page, line, s, 0.75)
 
         wm = list(re.finditer(NUM + PAREN + r"\s*(months?|years?)\s+(?:from|after)\s+(?:the\s+)?(?:" + _fz("date") + r"\s+of\s+)?(?:the\s+)?(?:first\s+(?=energi|operation|commission))?"
                               + EVENT_RE, s, re.I))
@@ -413,12 +444,27 @@ def extract(doc: Document) -> list[Term]:
             cur = "INR" if re.search(r"INR|Rs|₹", m.group(0)) else "USD"
             add(TermType.BID_PRICE, {"amount": float(m.group(1).replace(",", "")), "currency": cur},
                 f"Bid price {cur} {m.group(1)}", page, line, s, 0.9)
+        # Invoice-style quotes and bid forms: "Bid Amount: $80,988.00", "Grand Total $336,822.73", "Net Amount $ 110,121.42",
+        # "AMOUNT DUE: 254,626.58". A plain "Total" or "Subtotal" is skipped: it is often before tax.
+        labelled = [(m.group(1), m.group(2)) for m in re.finditer(
+            r"\b(bid amount|grand total|net amount|amount due|total amount|quote total)\s*[:\-]?\s*(?:US\$|USD\s?|\$)?\s?(\d[\d,]*\.\d{2})\b", s, re.I)]
+        if not labelled:  # table cells extracted out of order: "254,626.58AMOUNT DUE:"
+            labelled = [(m.group(2), m.group(1)) for m in re.finditer(r"(\d[\d,]*\.\d{2})\s{0,2}(amount due|grand total|net amount)\s*:", s, re.I)]
+        for label_txt, amount in labelled:
+            # a labelled amount is a price unless the sentence makes it a threshold ("if the net amount exceeds ...")
+            if not re.search(r"\bif\b[^.]{0,60}" + re.escape(label_txt) + r"|" + re.escape(label_txt) + r"\s+(?:of|exceeds?|over|above|below)\b", s, re.I):
+                label = label_txt.lower()
+                add(TermType.BID_PRICE, {"amount": float(amount.replace(",", "")), "currency": "USD", "label": label},
+                    f"{'Bid form amount' if label == 'bid amount' else label.capitalize()} USD {amount}", page, line, s, 0.85)
 
         if re.search(r"\b(?:excluded|not included|excludes|by others|not part of this (?:quote|proposal))\b", low) and not re.search(r"tax", low):
             parts = [x for x in re.split(r"[,;]", low) if not (re.search(r"\bincluded\b", x) and "not included" not in x)]
             items = re.findall(r"(freight|shipping|rigging|off-?loading|unloading|start-?up|commissioning|installation|field (?:service|testing)|spare parts|training|storage)", " ".join(parts))
             if items:
                 add(TermType.EXCLUSION, {"items": sorted(set(items))}, "Not included: " + ", ".join(sorted(set(items))), page, line, s, 0.8)
+    if any(t.type == TermType.FREIGHT_TERM and t.value.get("incoterm") for t in terms):
+        # A stated Incoterm (FCA, DAP ...) is the delivery term; "prepaid & add" style codes then only describe billing.
+        terms = [t for t in terms if not (t.type == TermType.FREIGHT_TERM and not t.value.get("incoterm"))]
     if not any(t.type == TermType.ORIGIN for t in terms):
         for page, line, place, quote in origin_from_table(doc):
             add(TermType.ORIGIN, {"place": place, "country": _country(place)}, f"Ships from {place}", page, line, quote, 0.75)

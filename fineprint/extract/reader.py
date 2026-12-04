@@ -51,7 +51,7 @@ def read(doc: Document, use_llm: bool | None = None) -> dict:
     run["seconds"] = round(time.time() - t0, 3)
     holes = [{"page": p, "line": ln, "text": tx} for p, ln, tx in placeholder_lines(doc, st)]
     return {"document": doc.name, "terms": terms, "missing": missing, "injection_flags": flags, "run": run,
-            "conflicts": conflicts, "placeholders": holes, "standard_terms_from_page": st}
+            "conflicts": conflicts, "placeholders": holes, "standard_terms_from_page": st, "alternate_sets": alternate_sets(doc)}
 
 
 def _same(a: Term, b: Term) -> bool:
@@ -94,6 +94,33 @@ def _merge_model(terms: list[Term], run: dict) -> list[Term]:
         run.update(llm_agreed_with_rules=agreed, llm_disagreed_ignored=disagreed,
                    llm_only_terms=sum(1 for t in out if t.extracted_by == "llm"))
     return out
+
+
+STANDARDS = {"IEEE", "ANSI", "NEMA", "UL", "CSA", "IEC", "ISO", "ASTM", "NFPA", "NEC", "OSHA", "DOE", "BIL", "KV", "KVA", "MVA", "SMU",
+             "AWG", "MCM", "PO", "RFQ", "RFP", "IFB", "NO", "QTY", "EA", "REV", "FORM", "ITEM", "PAGE", "SEC", "ART", "USD", "TBD"}
+
+
+def alternate_sets(doc) -> dict | None:
+    """Several product families quoted in the same sizes ('AIS-6/9/11', 'PME-6/9/11', 'PSE-6/9/11').
+
+    That usually means alternative products for the same positions. If the quote adds them into one total, the total
+    cannot be compared with a bid that offers one set. Returns {family: sizes} when at least two families share at
+    least two sizes, else None.
+    """
+    import re as _re
+    fam: dict[str, set] = {}
+    for _, _, line in doc.iter_lines():
+        for m in _re.finditer(r"\b([A-Z]{2,4})\s?-?\s?(\d{1,3})(?=\b|-)", line):
+            f, n = m.group(1), m.group(2)
+            if f not in STANDARDS:
+                fam.setdefault(f, set()).add(int(n))
+    fam = {f: v for f, v in fam.items() if len(v) >= 2}
+    best = None
+    for f in fam:
+        group = {g: fam[g] for g in fam if len(fam[g] & fam[f]) >= 2}
+        if len(group) >= 2 and (best is None or len(group) > len(best)):
+            best = group
+    return {f: sorted(v) for f, v in best.items()} if best else None
 
 
 def _norm(t: Term):

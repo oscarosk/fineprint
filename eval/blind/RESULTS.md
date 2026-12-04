@@ -28,3 +28,24 @@ What it missed, and why: these are distributor quotes in invoice layout, a forma
   summed into one total (Rexel and Western United quote AIS, PME and PSE for the same three positions).
 
 Any later score on these files is no longer blind and is reported separately below.
+
+## After fixes, rules only (2026-12-04, NOT blind: the code was changed after seeing these quotes)
+
+| Measure | First blind run | After fixes |
+|---|---|---|
+| Terms | 5 of 22 (recall 23%), precision 100% | 22 of 22 (recall 100%), precision 100%, 0 false alarms |
+| Contradictions and warnings | 2 of 8 | 7 of 8 |
+| Scope | 1 of 1 | 1 of 1 |
+| Package decisions | 2 of 2, for the wrong reason | 2 of 2, for the right reason: ranking withheld because Western United's price covers alternative product sets and Rexel's price is stated two ways |
+
+What changed (general rules, none keyed to these vendors): invoice price labels (bid amount, grand total, net amount,
+amount due, also when the PDF puts the number before its label); validity written "Valid From ... To ...",
+"Expiration Date", "valid until 3/20/26" and "valid for 24 hours"; distributor price-change wording; freight codes
+("prepaid & allow", "PPD NO CHG", "pre-paid and add") used only when no Incoterm is stated; per-line lead times; a
+price stated two ways now withholds the ranking; a new check for several product families quoted in the same sizes.
+Long underscore runs are no longer read as blanks. The re-run also exposed a crash (a need-by date with zero months
+of escalation to simulate), now fixed with a test.
+
+Still missed: Rexel's three product sets, because its own pages name them only by catalog number (A060A2H, 65122R1).
+All development and held-out scores were re-checked after these changes and are unchanged.
+Files: results_firstrun_rules.json (blind), results_afterfix_rules.json (not blind).

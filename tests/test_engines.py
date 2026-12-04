@@ -150,3 +150,12 @@ def test_history_share_counts_real_periods():
     h = history_share_above(s, 12, 10.0, years=2)
     assert h["periods"] == 13 and h["above"] == 13  # every 12-month rise is 12% or more of a base at most 112
     assert history_share_above(s, 12, 50.0, years=2)["above"] == 0
+
+
+def test_scenarios_with_no_months_ahead_still_report_history():
+    from fineprint.engines.escalation import scenario_range_pct
+    from fineprint.indices.data import Series
+    months = [f"2025-{m:02d}" for m in range(1, 13)]
+    s = Series("X", "x", "", "", {m: 100 + i for i, m in enumerate(months)})
+    r = scenario_range_pct(s, 0, return_samples=True)
+    assert r["p50"] == 0.0 and r["history_from"] == "2025-01" and r["samples"] == [0.0]

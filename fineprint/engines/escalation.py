@@ -79,7 +79,8 @@ def scenario_range_pct(series: Series, months_ahead: int, n: int = 4000, seed: i
     if len(rets) < 6:
         raise ValueError("need at least 6 months of history for a scenario range")
     if months_ahead <= 0:
-        return {"p10": 0.0, "p50": 0.0, "p90": 0.0, "history_months": len(rets), "months_ahead": 0}
+        return {"p10": 0.0, "p50": 0.0, "p90": 0.0, "history_months": len(rets), "months_ahead": 0,
+                "history_from": months[0], "history_to": months[-1], **({"samples": [0.0]} if return_samples else {})}
     rng = random.Random(seed)
     sims = sorted((math.exp(sum(rng.choice(rets) for _ in range(months_ahead))) - 1) * 100 for _ in range(n))
     q = lambda p: round(sims[int(p * (n - 1))], 2)  # noqa: E731

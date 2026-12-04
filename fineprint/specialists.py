@@ -65,12 +65,27 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
                 message=f"{c['type'].replace('_', ' ')}: the proposal says '{k.summary}' ({where(k)}); the attached standard terms say "
                         f"'{o.summary}' ({where(o)}) but apply only unless the offer says otherwise. Using the proposal; confirm it in the order.",
                 sources=[k.source, o.source]))
+        elif c["type"] == "bid_price":
+            a, b = k.value["amount"], o.value["amount"]
+            findings.append(Finding(code="conflicting_terms", severity="critical", money_usd=round(abs(a - b), 2),
+                message=f"The price is stated two ways: '{k.summary}' ({where(k)}) and '{o.summary}' ({where(o)}). The amounts "
+                        f"differ by ${abs(a - b):,.2f}, so the bid form amount does not match the quote's own total. Neither is used "
+                        f"to rank: ask the vendor which price is binding and what it covers.",
+                sources=[k.source, o.source]))
         else:
             findings.append(Finding(code="conflicting_terms", severity="warning",
                 message=f"The document states {c['type'].replace('_', ' ')} two ways: '{k.summary}' ({where(k)}) and '{o.summary}' ({where(o)}). "
                         f"Neither is assumed: get the vendor to confirm in writing.",
                 sources=[k.source, o.source]))
             reasons.append(f"Contradiction in the document: {c['type'].replace('_', ' ')}")
+    alt = r.get("alternate_sets")
+    if alt:
+        fams = ", ".join(f"{f} ({'/'.join(str(n) for n in v)})" for f, v in alt.items())
+        findings.append(Finding(code="alternate_product_sets", severity="warning",
+                                message=f"The quote lists several product families in the same sizes: {fams}. These look like alternative "
+                                        f"products for the same positions. If its total adds them up, it is not like-for-like with a bid "
+                                        f"that offers one set: confirm which set is offered and its price before comparing."))
+        reasons.append("Alternative product sets may be summed in one total")
     for h in r.get("placeholders", []):
         findings.append(Finding(code="unfilled_placeholder", severity="warning",
                                 message=f"Unfilled template text on p.{h['page']}: \"{h['text'][:100]}\". Ask the vendor to complete it.",
@@ -524,6 +539,12 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         if not price_t:
             reasons.append(f"{bid['vendor']}: no bid price found")
             continue
+        two_prices = [f for f in env.findings if f.code == "conflicting_terms" and f.message.startswith("The price is stated two ways")]
+        alt_sets = any(f.code == "alternate_product_sets" for f in env.findings)
+        if alt_sets:
+            reasons.append(f"{bid['vendor']}: quotes alternative product sets; not ranked until it is clear which set its price covers")
+        if two_prices:
+            reasons.append(f"{bid['vendor']}: price stated two ways; not ranked until the vendor confirms which is binding")
         price = price_t.value["amount"]
         row = {"vendor": bid["vendor"], "bid_price": price, "lines": [f"bid price ${price:,.0f}"]}
         sources.append(price_t.source)
@@ -563,6 +584,10 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                                  er.get("months_ahead", 0), er.get("_lookback"))
         sources += er.get("sources", [])
         row["unpriced"] = [f"excluded {x.replace('_', ' ')}" for x in unpriced]
+        if two_prices:
+            row["unpriced"].insert(0, "which price is binding")
+        if alt_sets:
+            row["unpriced"].insert(0, "which product set the price covers")
         if er.get("p50") is None:
             reasons.append(f"{bid['vendor']}: escalation not priced ({er['note']})")
             row["unpriced"].append("price escalation")

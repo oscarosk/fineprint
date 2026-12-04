@@ -1,0 +1,508 @@
+{
+ "tally": {
+  "correct": 22,
+  "wrong": 0,
+  "missed": 0,
+  "false alarm": 0,
+  "abstained": 22
+ },
+ "flags": [
+  7,
+  8
+ ],
+ "scope": [
+  true
+ ],
+ "decisions": [
+  true,
+  true
+ ],
+ "rows": [
+  {
+   "doc": "border_states",
+   "field": "bid_price_usd",
+   "expected": [
+    110121.42,
+    109846.81
+   ],
+   "got": 110121.42,
+   "outcome": "correct"
+  },
+  {
+   "doc": "border_states",
+   "field": "quote_expires",
+   "expected": "2026-03-04",
+   "got": "2026-03-04",
+   "outcome": "correct"
+  },
+  {
+   "doc": "border_states",
+   "field": "price_can_move",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "border_states",
+   "field": "tariff_pass_through",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "border_states",
+   "field": "freight_extra",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "border_states",
+   "field": "lead_time",
+   "expected": [
+    31,
+    31
+   ],
+   "got": [
+    31.0,
+    31.0,
+    "not stated"
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "border_states",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "field": "taxes_excluded",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "flag": "unfilled placeholder",
+   "raised": true,
+   "message": "Unfilled template text on p.1: \"- FUSE SIZE AND SPEED TBD\". Ask the vendor to complete it."
+  },
+  {
+   "doc": "rexel",
+   "field": "bid_price_usd",
+   "expected": [
+    336822.73,
+    336882.73
+   ],
+   "got": 336882.73,
+   "outcome": "correct"
+  },
+  {
+   "doc": "rexel",
+   "field": "quote_expires",
+   "expected": "2026-03-28",
+   "got": "2026-03-28",
+   "outcome": "correct"
+  },
+  {
+   "doc": "rexel",
+   "field": "price_can_move",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "rexel",
+   "field": "tariff_pass_through",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "rexel",
+   "field": "freight_extra",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "rexel",
+   "field": "lead_time",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "taxes_excluded",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "flag": "validity conflict",
+   "raised": true,
+   "message": "quote validity: the proposal says 'Quote valid until 2026-03-28' (p.5); the attached standard terms say 'Quote valid 48 hours' (p.7 (standard terms)) but apply only unless the offer says otherwise. Using the proposal; confirm it in the order."
+  },
+  {
+   "doc": "rexel",
+   "flag": "bid amount mismatch",
+   "raised": true,
+   "message": "The price is stated two ways: 'Bid form amount USD 336,882.73' (p.1) and 'Grand total USD 336,822.73' (p.6). The amounts differ by $60.00, so the bid form amount does not match the quote's own total. Neither is used to rank: ask the vendor which price is binding and what it covers."
+  },
+  {
+   "doc": "rexel",
+   "flag": "alternates summed",
+   "raised": false,
+   "message": null
+  },
+  {
+   "doc": "wesco",
+   "field": "bid_price_usd",
+   "expected": [
+    80988.0
+   ],
+   "got": 80988.0,
+   "outcome": "correct"
+  },
+  {
+   "doc": "wesco",
+   "field": "quote_expires",
+   "expected": "2026-03-20",
+   "got": "2026-03-20",
+   "outcome": "correct"
+  },
+  {
+   "doc": "wesco",
+   "field": "price_can_move",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "wesco",
+   "field": "tariff_pass_through",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "wesco",
+   "field": "freight_extra",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "wesco",
+   "field": "lead_time",
+   "expected": [
+    32,
+    34
+   ],
+   "got": [
+    32.0,
+    34.0,
+    "not stated"
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "wesco",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "field": "taxes_excluded",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "flag": "validity conflict",
+   "raised": true,
+   "message": "quote validity: the proposal says 'Quote valid until 2026-03-20' (p.1); the attached standard terms say 'Quote valid 24 hours' (p.1) but apply only unless the offer says otherwise. Using the proposal; confirm it in the order."
+  },
+  {
+   "doc": "western_united",
+   "field": "bid_price_usd",
+   "expected": [
+    254626.58,
+    75763.61
+   ],
+   "got": 254626.58,
+   "outcome": "correct"
+  },
+  {
+   "doc": "western_united",
+   "field": "quote_expires",
+   "expected": "2026-03-13",
+   "got": "2026-03-13",
+   "outcome": "correct"
+  },
+  {
+   "doc": "western_united",
+   "field": "price_can_move",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "western_united",
+   "field": "tariff_pass_through",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "western_united",
+   "field": "freight_extra",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "lead_time",
+   "expected": [
+    [
+     24,
+     28
+    ],
+    [
+     28,
+     32
+    ],
+    [
+     32,
+     34
+    ]
+   ],
+   "got": [
+    24.0,
+    28.0,
+    "not stated"
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "western_united",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "taxes_excluded",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "flag": "unfilled placeholder",
+   "raised": true,
+   "message": "Unfilled template text on p.1: \"1.0 1.0SPEED AND SIZE TBD\". Ask the vendor to complete it."
+  },
+  {
+   "doc": "western_united",
+   "flag": "bid amount mismatch",
+   "raised": true,
+   "message": "The price is stated two ways: 'Amount due USD 254,626.58' (p.2) and 'Bid form amount USD 75,763.61' (p.3). The amounts differ by $178,862.97, so the bid form amount does not match the quote's own total. Neither is used to rank: ask the vendor which price is binding and what it covers."
+  },
+  {
+   "doc": "western_united",
+   "flag": "alternates summed",
+   "raised": true,
+   "message": "The quote lists several product families in the same sizes: AIS (6/9/11), PME (6/9/11), PSE (6/9/11). These look like alternative products for the same positions. If its total adds them up, it is not like-for-like with a bid that offers one set: confirm which set is offered and its price before comparing."
+  },
+  {
+   "package_run": "A_minimal",
+   "recommended": null,
+   "pass": true,
+   "first_finding": "Not ranked: some costs that could change the order are not priced yet (Wesco: price escalation; Border States: price escalation; Western United: which product set the price covers, which price is binding, price escalation; Rexel: which price is binding, excluded freight, price escalation). The figures below are lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide.",
+   "ranking": [
+    [
+     "Wesco",
+     80988.0,
+     {
+      "p10": 80988.0,
+      "p50": 80988.0,
+      "p90": 80988.0
+     }
+    ],
+    [
+     "Border States",
+     110121.42,
+     {
+      "p10": 110121.0,
+      "p50": 110121.0,
+      "p90": 110121.0
+     }
+    ],
+    [
+     "Western United",
+     254626.58,
+     {
+      "p10": 254627.0,
+      "p50": 254627.0,
+      "p90": 254627.0
+     }
+    ],
+    [
+     "Rexel",
+     336882.73,
+     {
+      "p10": 336883.0,
+      "p50": 336883.0,
+      "p90": 336883.0
+     }
+    ]
+   ]
+  },
+  {
+   "package_run": "B_with_need_by",
+   "recommended": null,
+   "pass": true,
+   "first_finding": "Not ranked: some costs that could change the order are not priced yet (Western United: which product set the price covers, which price is binding; Rexel: which price is binding, excluded freight). The figures below are lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide.",
+   "ranking": [
+    [
+     "Wesco",
+     80988.0,
+     {
+      "p10": 80988.0,
+      "p50": 80988.0,
+      "p90": 80988.0
+     }
+    ],
+    [
+     "Border States",
+     110121.42,
+     {
+      "p10": 110121.0,
+      "p50": 110121.0,
+      "p90": 110121.0
+     }
+    ],
+    [
+     "Western United",
+     254626.58,
+     {
+      "p10": 254627.0,
+      "p50": 254627.0,
+      "p90": 254627.0
+     }
+    ],
+    [
+     "Rexel",
+     336882.73,
+     {
+      "p10": 336883.0,
+      "p50": 336883.0,
+      "p90": 336883.0
+     }
+    ]
+   ]
+  }
+ ]
+}
