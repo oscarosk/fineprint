@@ -840,6 +840,26 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                     review_reasons=reasons + ["An award is always approved by a person"])
 
 
+# ---------------------------------------------------------------- 6. negotiation_brief
+def negotiation_brief(project_path: str, package_id: str, use_llm: bool | None = None) -> Envelope:
+    """What to ask each vendor for before signing, what each ask is worth, which concession changes the award, draft
+    letters and an action calendar. Built on level_true_cost."""
+    from fineprint import negotiate as ng
+    base = Path(project_path).parent
+    proj = json.loads(Path(project_path).read_text())
+    pkg = next(p for p in proj["packages"] if p["id"] == package_id)
+    lv = level_true_cost(project_path, package_id, use_llm=use_llm)
+    terms = {b["vendor"]: [t for t in (Term(**x) for x in read_terms(str(base / b["file"]), use_llm=use_llm).result["terms"])
+                           if t.extracted_by != "llm"] for b in pkg["bids"]}
+    award = _d(pkg["award_date"]) if pkg.get("award_date") else None
+    need = _d(pkg["need_on_site"]) if pkg.get("need_on_site") else None
+    env = ng.brief(lv, terms, award, need)
+    env.result["calendar_ics"] = ng.calendar(lv, award, need, proj.get("project") or proj.get("name") or "Bid award")
+    env.result["level"] = {"recommended": lv.result.get("recommended"), "provisional": lv.result.get("provisional"),
+                           "ranking_withheld": lv.result.get("ranking_withheld")}
+    return env
+
+
 # ---------------------------------------------------------------- 5. check_scope
 STATUS_WORDS = {"excluded": "excluded", "priced_separately": "excluded, priced separately", "buyer_task": "buyer's responsibility",
                 "not_needed": "not offered (vendor says not needed)", "included": "included", "not_mentioned": "not mentioned"}

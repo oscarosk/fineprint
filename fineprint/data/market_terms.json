@@ -1,0 +1,151 @@
+{
+ "about": "Standard terms of sale of seven electrical equipment manufacturers, as labelled by hand in Fine Print's evaluation (eval/realdocs/answer_key.json, checked against the public documents). A seller's standard terms are its opening position, not a market average: use them to tell an unusual clause from a usual one.",
+ "values": "ABSENT = the document does not state the term; null = stated but not in a form the label records",
+ "documents": [
+  {
+   "id": "eaton_sp25000",
+   "name": "Eaton, Selling Policy 25-000",
+   "url": "https://www.eaton.com/content/dam/eaton/company/partnering-with-eaton/selling-policies/eaton-selling-policy-sp03000001e.pdf",
+   "terms": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "seller_revisable"
+    ],
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liquidated_damages_present": false,
+    "tariff_pass_through": "ABSENT",
+    "hold_limit_months": 6,
+    "liability_cap": true
+   }
+  },
+  {
+   "id": "abb_ep_us_2026",
+   "name": "ABB Electrification Products US, terms of sale 2026",
+   "url": "https://electrification.us.abb.com/terms-sale",
+   "terms": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "seller_revisable"
+    ],
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liquidated_damages_present": false,
+    "tariff_pass_through": true,
+    "hold_limit_months": "ABSENT",
+    "liability_cap": true
+   }
+  },
+  {
+   "id": "siemens_products_v11",
+   "name": "Siemens, terms and conditions for products v11",
+   "url": "https://assets.new.siemens.com/siemens/assets/api/uuid:724addae-8c21-46fe-b7d9-f03c63e14a12/siemens-tc-sale-products-dec-12-14-2015.pdf",
+   "terms": {
+    "quote_validity_days": "ABSENT",
+    "price_basis": null,
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liquidated_damages_present": false,
+    "tariff_pass_through": true,
+    "hold_limit_months": "ABSENT",
+    "liability_cap": true
+   }
+  },
+  {
+   "id": "schneider_na_2025",
+   "name": "Schneider Electric North America, terms of sale 2025",
+   "url": "https://download.se.com/files?p_Doc_Ref=Standard_Terms_Conditions_Sale&p_File_Name=SE_NA_Standard_Terms_and_Conditions_of_Sale_2025.pdf&p_enDocType=Terms+and+Conditions",
+   "terms": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "price_at_shipment",
+     "seller_revisable"
+    ],
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liquidated_damages_present": null,
+    "tariff_pass_through": true,
+    "hold_limit_months": "ABSENT",
+    "liability_cap": true
+   }
+  },
+  {
+   "id": "gevernova_em104",
+   "name": "GE Vernova, terms of sale EM104",
+   "url": "https://www.gevernova.com/electrification/sites/default/files/2025-04/multilin.pdf",
+   "terms": {
+    "quote_validity_days": 30,
+    "price_basis": "ABSENT",
+    "warranty": {
+     "from_install_months": 12,
+     "from_shipment_months": 18,
+     "whichever": "first"
+    },
+    "payment_net_days": 30,
+    "liquidated_damages_present": "ABSENT",
+    "tariff_pass_through": true,
+    "hold_limit_months": "ABSENT",
+    "liability_cap": true
+   }
+  },
+  {
+   "id": "iem_gtc_rev09",
+   "name": "Industrial Electric Mfg., general terms rev 09",
+   "url": "https://www.iemfg.com/system/uploads/fae/file/asset/105/IEM_General_Terms_and_Conditions_of_Sale.pdf",
+   "terms": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "seller_revisable"
+    ],
+    "warranty": {
+     "from_install_months": "ABSENT",
+     "from_shipment_months": 12,
+     "whichever": null
+    },
+    "payment_net_days": 30,
+    "liquidated_damages_present": false,
+    "tariff_pass_through": true,
+    "hold_limit_months": "ABSENT",
+    "liability_cap": true
+   }
+  },
+  {
+   "id": "hubbell_hus",
+   "name": "Hubbell Utility Solutions, terms of sale",
+   "url": "https://hubbellcdn.com/termsandconditions/HUS_TERMS.pdf",
+   "terms": {
+    "quote_validity_days": 30,
+    "price_basis": [
+     "price_at_shipment",
+     "seller_revisable"
+    ],
+    "warranty": {
+     "from_install_months": "ABSENT",
+     "from_shipment_months": "ABSENT",
+     "whichever": null
+    },
+    "payment_net_days": 30,
+    "liquidated_damages_present": "ABSENT",
+    "tariff_pass_through": true,
+    "hold_limit_months": "ABSENT",
+    "liability_cap": true
+   }
+  }
+ ]
+}

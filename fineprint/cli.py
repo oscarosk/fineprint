@@ -7,6 +7,8 @@
       --index SERIES_ID        official price index, e.g. WPU1175 (default: chosen from the equipment named)
       --allowance item=value   your estimate for excluded scope, e.g. freight=1.5% rigging=18000 (repeatable)
       --delay-cost 50000       what each week of late arrival after the need-by date costs you (prices lateness)
+      --letters DIR            write a draft letter to each vendor (never sent): what to confirm or negotiate
+      --calendar FILE.ics      every date to act on (quote expiries, arrivals, award) as a calendar file
       --rfq rfq.pdf            read the scope list from the RFQ (known items: freight, start-up, training ...)
       --scope "a,b,c"          your scope list: each item is marked left out / extra cost / included / not said per bid
       --vendors "A,B,C"        vendor names (default: file names)
@@ -51,7 +53,7 @@ def _allowance(spec: str) -> tuple[str, float]:
 def _compare(args: list[str], use_llm: bool) -> int:
     from fineprint.docs import SUPPORTED, load
     opts = {"--need-by": None, "--award-by": None, "--energize": None, "--index": None, "--vendors": None, "--as-of": None,
-            "--scope": None, "--delay-cost": None, "--rfq": None}
+            "--scope": None, "--delay-cost": None, "--rfq": None, "--letters": None, "--calendar": None}
     files, allowances, as_json, i = [], {}, False, 0
     while i < len(args):
         x = args[i]
@@ -115,6 +117,19 @@ def _compare(args: list[str], use_llm: bool) -> int:
         _dump(sp.level_true_cost(proj, pkg, use_llm=use_llm))
     else:
         print(report.deal_sheet(proj, pkg, use_llm=use_llm))
+    if opts["--letters"] or opts["--calendar"]:
+        nb = sp.negotiation_brief(proj, pkg, use_llm=use_llm)
+        if opts["--letters"]:
+            out = Path(opts["--letters"])
+            out.mkdir(parents=True, exist_ok=True)
+            for vendor, text in nb.result["letters"].items():
+                if text:
+                    f = out / (re.sub(r"[^A-Za-z0-9]+", "_", vendor).strip("_") + "_letter.txt")
+                    f.write_text(text, encoding="utf-8")
+                    print(f"draft letter (not sent): {f}", file=sys.stderr)
+        if opts["--calendar"]:
+            Path(opts["--calendar"]).write_text(nb.result["calendar_ics"], encoding="utf-8")
+            print(f"calendar: {opts['--calendar']}", file=sys.stderr)
     return 0
 
 

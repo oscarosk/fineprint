@@ -26,4 +26,4 @@ build-backend = "setuptools.build_meta"
 include = ["fineprint*"]
 
 [tool.setuptools.package-data]
-fineprint = ["indices/snapshots/*.csv", "indices/snapshots/*.json"]
+fineprint = ["indices/snapshots/*.csv", "indices/snapshots/*.json", "data/*.json"]

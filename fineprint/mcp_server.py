@@ -152,6 +152,22 @@ def compare_quotes(document_paths: list[str], need_by: str | None = None, award_
     return out
 
 
+@mcp.tool()
+def negotiation_brief(document_paths: list[str], need_by: str | None = None, award_by: str | None = None,
+                      allowances: dict[str, float] | None = None, vendors: list[str] | None = None,
+                      delay_cost_per_week: float | None = None, use_llm: bool = False) -> dict:
+    """What to ask each vendor for before signing, ranked by the money at stake (median and P90 from the official index),
+    the smallest concession that would change the award, how each term compares with seven manufacturers' standard
+    terms, a draft letter per vendor (never sent; it quotes only the vendor's own words) and an .ics calendar of every
+    date to act on."""
+    problems = _check_files(document_paths)
+    if problems:
+        return _refusal("negotiation_brief", problems)
+    proj, pkg = sp.quick_project(document_paths, need_by=need_by, award_by=award_by, allowances=allowances, vendors=vendors,
+                                 delay_cost_per_week=delay_cost_per_week)
+    return _logged("negotiation_brief", sp.negotiation_brief, project_path=proj, package_id=pkg, use_llm=use_llm)
+
+
 def main() -> None:
     mcp.run()
 

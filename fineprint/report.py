@@ -42,6 +42,26 @@ def scope_table(project_path: str, package_id: str) -> list[str]:
     return out
 
 
+def negotiation_section(project_path: str, package_id: str, use_llm: bool | None = None) -> list[str]:
+    """'Negotiate before you sign': the concession that changes the award, and the asks worth the most."""
+    nb = sp.negotiation_brief(project_path, package_id, use_llm=use_llm)
+    out = ["## Negotiate before you sign", ""]
+    for f in nb.findings:
+        if f.code in ("concession_changes_award", "leader_holds_either_way"):
+            out.append(f"- {f.message}")
+    money = [a for a in nb.result["asks"] if a["value_usd"]][:6]
+    other = [a for a in nb.result["asks"] if not a["value_usd"]][:6]
+    if money:
+        out += ["", "| Ask | Of | Worth (median) | Up to | Market norm |", "|---|---|---|---|---|"]
+        for a in money:
+            out.append(f"| {a['ask']} | {a['vendor']} | {_m(a['value_usd'])} | {_m(a['value_high_usd']) if a['value_high_usd'] else ''} | {a['norm'] or ''} |")
+    if other:
+        out += ["", "Also ask (not priced): " + "; ".join(f"{a['vendor']}: {a['ask']}" + (f" ({a['norm']})" if a['norm'] else "") for a in other) + "."]
+    out += ["", f"Draft letters to each vendor: `--letters DIR`. Dates to act on: `--calendar FILE.ics`. Market norms: standard terms of "
+            f"{len(nb.result['market_baseline']['documents'])} manufacturers (a seller's opening position, not a market average).", ""]
+    return out
+
+
 def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) -> str:
     lv = sp.level_true_cost(project_path, package_id, use_llm=use_llm)
     rows = lv.result["ranking"]
@@ -83,6 +103,7 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
         out.append("")
     if len(rows) >= 2 or lv.result.get("ranking_withheld"):
         out += scope_table(project_path, package_id)
+        out += negotiation_section(project_path, package_id, use_llm)
     warn = [f for f in lv.findings if f.severity != "critical" and f.code not in ("too_close_to_call", "terms_tie_breaker", "breaking_point",
                                                                                  "provisional_award", "unknowns_cannot_change_award")]
     if warn:
