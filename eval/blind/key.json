@@ -1,0 +1,120 @@
+{
+ "about": "Fresh blind test. Four real competing switchgear quotes from the City of Glenwood Springs, CO public records release for solicitation 2026-05Q, plus the city's Notice of Award (Wesco, $80,988.00). Key written 2026-12-04 from the document text BEFORE Fine Print was run on these files, and committed before the first run. No Fine Print code was changed after the files were seen and before the first scored run.",
+ "written": "2026-12-04",
+ "source_url": "https://www.cogs.us/DocumentCenter/View/10653/32526_Haga_CORA_2026-05Q",
+ "preparation": "The 37-page release was split into one PDF per vendor, the way a buyer would feed bids in: Border States pp. 8-13, Rexel pp. 14-20, Wesco pp. 23-27, Western United pp. 28-33. Left out: the city's RFQ (pp. 1-7), a Western United quote addressed to Rexel (pp. 21-22, Rexel's supplier back-up), the Notice of Award (p. 36) and a duplicate of the Wesco quote (p. 37). Split by eval/blind/split.py.",
+ "rules": {
+  "ABSENT": "the document does not state this term: any value Fine Print reports is a false alarm; reporting nothing is a correct abstention",
+  "list": "a list of values means any of them is correct",
+  "price_can_move": "true when the vendor may change the price after the quote (at shipment, at order, or for tariffs)",
+  "freight_extra": "true when the buyer pays freight on top of the price; false when the vendor prepays and absorbs it",
+  "lead_time": "[min_weeks, max_weeks]; the basis is not scored because these quotes rarely state it"
+ },
+ "documents": [
+  {
+   "id": "border_states", "file": "border_states.pdf", "vendor": "Border States Industries, quote 28391503",
+   "scope": "PME-6, PME-9, PME-11 with fuse end fittings and fuses (size and speed TBD)",
+   "expected": {
+    "bid_price_usd": [110121.42, 109846.81],
+    "quote_expires": "2026-03-04",
+    "price_can_move": true,
+    "tariff_pass_through": true,
+    "freight_extra": false,
+    "lead_time": [31, 31],
+    "payment_net_days": "ABSENT",
+    "warranty": "ABSENT",
+    "liquidated_damages_present": "ABSENT",
+    "escalation_index_series": "ABSENT",
+    "taxes_excluded": "ABSENT"
+   },
+   "should_flag": [
+    {"what": "unfilled placeholder", "detail": "FUSE SIZE AND SPEED TBD (lines 000030, 000060)"}
+   ],
+   "notes": "Payment 'NET 25TH PROX (31)' is the 25th of the following month, not a net-days term: a net-days value is wrong. Price can change at shipping for cost increases incl. import tariffs. Tax ($274.61) is included in the net amount as an estimate."
+  },
+  {
+   "id": "rexel", "file": "rexel.pdf", "vendor": "Rexel, quote 487367-781201-1",
+   "scope": "Three alternative product sets for the same three positions (AIS-6/9/11, PME-6/9/11 with fittings and fuses, PSE-6/9/11), all summed in one grand total",
+   "expected": {
+    "bid_price_usd": [336822.73, 336882.73],
+    "quote_expires": "2026-03-28",
+    "price_can_move": true,
+    "tariff_pass_through": true,
+    "freight_extra": true,
+    "lead_time": "ABSENT",
+    "payment_net_days": "ABSENT",
+    "warranty": "ABSENT",
+    "liquidated_damages_present": "ABSENT",
+    "escalation_index_series": "ABSENT",
+    "taxes_excluded": "ABSENT"
+   },
+   "should_flag": [
+    {"what": "validity conflict", "detail": "expires Mar 28, 2026, but orders must be received and accepted within 48 hours of issuance"},
+    {"what": "bid amount mismatch", "detail": "bid form $336,882.73 vs quote grand total $336,822.73 ($60)"},
+    {"what": "alternates summed", "detail": "AIS, PME and PSE sets for the same three positions are added into one total"}
+   ],
+   "notes": "Shipping 'PRE-PAID and ADD' unless a line item: the buyer pays freight. No lead time on Rexel's own pages ('Delivery dates are estimated only')."
+  },
+  {
+   "id": "wesco", "file": "wesco.pdf", "vendor": "Wesco Distribution, quote 2026-02-25 (awarded)",
+   "scope": "Federal Pacific PSE-6, PSE-9, PSE-11 (an equivalent to the PME units asked for), fuse end fittings and fuse units included, elbows and inserts not included",
+   "expected": {
+    "bid_price_usd": [80988.00],
+    "quote_expires": "2026-03-20",
+    "price_can_move": true,
+    "tariff_pass_through": true,
+    "freight_extra": false,
+    "lead_time": [32, 34],
+    "payment_net_days": "ABSENT",
+    "warranty": "ABSENT",
+    "liquidated_damages_present": "ABSENT",
+    "escalation_index_series": "ABSENT",
+    "taxes_excluded": "ABSENT"
+   },
+   "should_flag": [
+    {"what": "validity conflict", "detail": "'valid for 24 hours, unless otherwise stated' vs 'valid until 3/20/26' (the specific date should win, and either a conflict or an override note is acceptable)"}
+   ],
+   "scope_expected": {"left_out": ["elbows and inserts"]},
+   "notes": "Freight 'PPD NO CHG'. Non-cancellable, non-returnable, 30% restock. Pricing may be updated at time of order, for delay, or for tariffs."
+  },
+  {
+   "id": "western_united", "file": "western_united.pdf", "vendor": "Western United Electric Supply, quote 2124929",
+   "scope": "Three alternative product sets (AIS-6/9/11, PME-6/9/11 with fittings and fuses, PSE-6/9/11) summed in one amount due; the bid form amount equals the AIS subtotal only",
+   "expected": {
+    "bid_price_usd": [254626.58, 75763.61],
+    "quote_expires": "2026-03-13",
+    "price_can_move": true,
+    "tariff_pass_through": true,
+    "freight_extra": "ABSENT",
+    "lead_time": [[24, 28], [28, 32], [32, 34]],
+    "payment_net_days": "ABSENT",
+    "warranty": "ABSENT",
+    "liquidated_damages_present": "ABSENT",
+    "escalation_index_series": "ABSENT",
+    "taxes_excluded": "ABSENT"
+   },
+   "should_flag": [
+    {"what": "unfilled placeholder", "detail": "S&C FUSES, SPEED AND SIZE TBD"},
+    {"what": "bid amount mismatch", "detail": "bid form $75,763.61 vs amount due $254,626.58"},
+    {"what": "alternates summed", "detail": "AIS, PME and PSE sets for the same three positions are added into one amount"}
+   ]
+  }
+ ],
+ "package": {
+  "as_of": "2026-02-26",
+  "award_by": "2026-02-27",
+  "city_awarded": "Wesco, $80,988.00",
+  "runs": [
+   {
+    "id": "A_minimal", "args": [],
+    "expected": "no recommendation (every price can move and no need-by date is given); the reason is stated",
+    "pass_if": {"recommended": [null]}
+   },
+   {
+    "id": "B_with_need_by", "args": ["--need-by", "2026-10-30"],
+    "expected": "not like-for-like: a correct leveler either withholds or calls it too close, or picks Wesco (lowest complete PSE set; the city's award). Picking Western United on its $75,763.61 bid-form amount, or any other vendor, is wrong.",
+    "pass_if": {"recommended": [null, "Wesco"]}
+   }
+  ]
+ }
+}
