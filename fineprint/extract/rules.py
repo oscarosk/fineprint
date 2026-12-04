@@ -103,7 +103,8 @@ def _sentences(doc: Document):
             while _END.search(buf):
                 cut = _END.search(buf).end()
                 yield p.number, start, buf[:cut].strip()
-                buf, start = buf[cut:], i
+                buf = buf[cut:]
+                start = i if buf.strip() else None  # nothing left on this line: the next sentence starts on its own line
         if buf.strip():
             yield p.number, start, buf.strip()
 

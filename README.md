@@ -21,12 +21,17 @@ to make that decision with a buyer:
 
 ## Try it
 
-- **Nothing to install:** [the read-only demo](https://oscarosk.github.io/fineprint/demo/) shows the buyer's page on the
-  bundled sample bids, already run (switchgear and transformer packages, fictional vendors).
-- **On your own quotes, in your browser:** `pip install -e .` then `fineprint web`. Drop in PDF, Excel, Word, CSV or text
-  quotes and get the decision, the true-cost ranges, what to ask each vendor, what each bid leaves out, the draft
-  letters and the calendar, every figure with its page and line. It runs on your machine, rules only: no model, no
-  network, and the uploaded files are deleted when the answer is sent.
+- **Nothing to install:** [the read-only demo](https://oscarosk.github.io/fineprint/demo/) walks through the bundled sample
+  bids (fictional vendors) in four steps:
+  1. **Read:** each quote's own text with the clauses Fine Print found highlighted, page and line.
+  2. **Price:** a slider for how far the official price index moves before shipment. The bids re-rank as you drag,
+     the winner flips at the breaking point, and dots show what the index really did over periods of the same length.
+  3. **Decide:** the verdict, or the one question that settles it.
+  4. **Act:** switch on the concession that would change the award and watch the order move, then read the letters.
+  The curves are the engine's own; the page computes nothing of its own.
+- **On your own quotes, in your browser:** `pip install -e .` then `fineprint web`, and drop in PDF, Excel, Word, CSV
+  or text quotes. It runs on your machine, rules only: no model, no network, and the uploaded files are deleted when
+  the answer is sent.
 - **Hosted:** the `Dockerfile` runs the same page anywhere (Hugging Face Spaces, Render, an internal server):
   `docker build -t fineprint . && docker run -p 7860:7860 fineprint`. CI builds the container and uses the page on every push.
 
@@ -38,7 +43,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 92 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 94 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)

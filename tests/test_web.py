@@ -77,3 +77,22 @@ def test_static_demo_is_built_from_this_page():
     demo = Path(__file__).resolve().parent.parent / "docs" / "demo" / "index.html"
     html = demo.read_text(encoding="utf-8")
     assert '"live": false' in html and "SWGR-1" in html and "Compare the quotes" in html
+
+
+def test_what_if_curves_agree_with_the_breaking_point():
+    """The page's slider uses the engine's own curves: they cross where the engine says, and the history is the same count."""
+    r = sp.level_true_cost(str(web.SAMPLE), "SWGR-1").result
+    w, bp = r["what_if"], r["breaking_point"]
+    a, b = (w["costs"][x["vendor"]] for x in r["ranking"][:2])
+    crossings = [(x0, x1) for x0, x1, p, q, p2, q2 in zip(w["x"], w["x"][1:], a, b, a[1:], b[1:]) if (p - q) * (p2 - q2) <= 0]
+    assert len(crossings) == 1 and crossings[0][0] <= bp["index_move_pct"] <= crossings[0][1]
+    assert sum(c > bp["index_move_pct"] for c in w["history"]["changes"]) == bp["history"]["above"]
+    assert len(w["history"]["changes"]) == bp["history"]["periods"]
+
+
+def test_documents_carry_their_own_lines():
+    d = web.sample("SWGR-1")
+    for doc in d["documents"]:
+        for t in doc["terms"]:
+            line = next(p for p in doc["pages"] if p["n"] == t["page"])["lines"][t["line"] - 1]
+            assert t["quote"].strip()[:20] in line or line.strip()[:20] in t["quote"]

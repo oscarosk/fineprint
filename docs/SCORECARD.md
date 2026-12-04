@@ -20,7 +20,7 @@ were left to a person, never guessed.
 
 | What a buyer gets | Command |
 |---|---|
-| **A page to use it**: drop in quotes, read the decision, download letters and dates; nothing to install for the [read-only demo](https://oscarosk.github.io/fineprint/demo/) | `fineprint web` |
+| **A page to use it**: read the quotes' highlighted clauses, move the market and watch the award flip, switch on a concession, take the letters; nothing to install for the [read-only demo](https://oscarosk.github.io/fineprint/demo/) | `fineprint web` |
 | The award, or a provisional one with **the one question that settles it** | `fineprint compare bids/ --rfq rfq.pdf` |
 | What each bid leaves out, side by side, with the bid's own prices for extras | same deal sheet |
 | True cost as a range, and the index rise at which the winner changes, in plain money | same deal sheet |
@@ -43,7 +43,7 @@ were left to a person, never guessed.
 
 ## Build quality (10%): "Easy to run, cost and speed per run, code quality"
 
-- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 92 tests.
+- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 94 tests.
 - Rules mode: $0, offline, about 3 s for four real quotes. With the model: about $0.001 per short quote and 6 to 13 s;
   about $0.006 and 40 s for a 29-page proposal. Each file is read by the model once; a re-run is free.
 - The buyer's page runs locally (`fineprint web`) or in the container (`Dockerfile`), which CI builds and uses on every push.

@@ -24,11 +24,12 @@ from pathlib import Path
 
 from fineprint import report
 from fineprint import specialists as sp
+from fineprint.docs import load
 
 PAGE = Path(__file__).resolve().parent / "static" / "index.html"
 SAMPLE = Path(__file__).resolve().parent.parent / "data" / "sample" / "project.json"
 SAMPLES = {"SWGR-1": "Switchgear: three bids (sample, fictional vendors)", "XFMR-1": "Transformer: two bids (sample, fictional vendors)"}
-MAX_FILES, MAX_BYTES = 12, 30 * 1024 * 1024
+MAX_FILES, MAX_BYTES, MAX_LINES = 12, 30 * 1024 * 1024, 1500
 
 
 def payload(project_path: str, package_id: str, use_llm: bool = False, hide: str | None = None) -> dict:
@@ -42,11 +43,27 @@ def payload(project_path: str, package_id: str, use_llm: bool = False, hide: str
     sc = sp.check_scope([str(base / b["file"]) for b in pkg["bids"]], checklist=pkg.get("scope_checklist"),
                         vendors=[b["vendor"] for b in pkg["bids"]])
     sheet = report.deal_sheet(project_path, package_id, use_llm=use_llm)
+    docs = []
+    for b in pkg["bids"]:  # what the "Read" step shows: the bid's own text and what was found in it, line by line
+        path = str(base / b["file"])
+        env = sp.read_terms(path, use_llm=use_llm)
+        pages, budget = [], MAX_LINES
+        for pg in load(path).pages:
+            lines = pg.lines[:budget]
+            budget -= len(lines)
+            pages.append({"n": pg.number, "lines": [ln[:300] for ln in lines]})
+            if budget <= 0:
+                break
+        docs.append({"vendor": b["vendor"], "file": Path(b["file"]).name, "pages": pages, "truncated": budget <= 0,
+                     "terms": [{"type": t["type"], "summary": t["summary"], "page": t["source"]["page"], "line": t["source"]["line"],
+                                "quote": t["source"]["quote"], "by": t["extracted_by"], "standard_terms": t.get("standard_terms")}
+                               for t in env.result["terms"]],
+                     "flags": [f.model_dump(mode="json") for f in env.findings]})
     brief = nb.model_dump(mode="json")
     brief["result"].pop("level", None)  # already in "level"
     out = {"package": package_id, "vendors": [b["vendor"] for b in pkg["bids"]],
            "files": [Path(b["file"]).name for b in pkg["bids"]],
-           "level": lv.model_dump(mode="json"), "brief": brief, "scope": sc.model_dump(mode="json"), "sheet_md": sheet,
+           "documents": docs, "level": lv.model_dump(mode="json"), "brief": brief, "scope": sc.model_dump(mode="json"), "sheet_md": sheet,
            "mode": "rules + model" if use_llm else "rules only", "seconds": round(time.time() - t0, 2)}
     text = json.dumps(out, default=str)
     if hide:  # never show the server's temporary folder

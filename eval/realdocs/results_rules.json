@@ -1,7 +1,7 @@
 {
   "mode": "rules",
   "cost_usd": 0.0,
-  "seconds": 4.45,
+  "seconds": 4.81,
   "missing_documents": [],
   "documents": [
     {
@@ -132,7 +132,7 @@
       "outcome": "correct",
       "cited": {
         "page": 2,
-        "line": 15
+        "line": 16
       }
     },
     {
@@ -177,7 +177,7 @@
       "outcome": "correct",
       "cited": {
         "page": 3,
-        "line": 24
+        "line": 25
       }
     },
     {
@@ -246,7 +246,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 39
+        "line": 40
       }
     },
     {
@@ -258,7 +258,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 29
+        "line": 30
       }
     },
     {
@@ -272,7 +272,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 31
+        "line": 32
       }
     },
     {
@@ -284,7 +284,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 85
+        "line": 86
       }
     },
     {
@@ -317,7 +317,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 50
+        "line": 51
       }
     },
     {
@@ -329,7 +329,7 @@
       "outcome": "correct",
       "cited": {
         "page": 2,
-        "line": 29
+        "line": 30
       }
     },
     {
@@ -341,7 +341,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 90
+        "line": 91
       }
     },
     {
@@ -362,7 +362,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -374,7 +374,7 @@
       "outcome": "correct",
       "cited": {
         "page": 2,
-        "line": 45
+        "line": 46
       }
     },
     {
@@ -386,7 +386,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 31
+        "line": 32
       }
     },
     {
@@ -953,7 +953,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 19
+        "line": 20
       }
     },
     {
@@ -965,7 +965,7 @@
       "outcome": "correct",
       "cited": {
         "page": 2,
-        "line": 3
+        "line": 4
       }
     },
     {
@@ -1023,7 +1023,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 38
+        "line": 39
       }
     },
     {
@@ -1044,7 +1044,7 @@
       "outcome": "correct",
       "cited": {
         "page": 1,
-        "line": 7
+        "line": 8
       }
     },
     {

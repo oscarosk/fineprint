@@ -502,6 +502,33 @@ def _breaking_point(top: list[dict], curves: dict) -> dict | None:
     return out
 
 
+def _what_if(rows: list[dict], curves: dict) -> dict | None:
+    """Each bid's true cost across possible index moves, from the same curves as the breaking point, plus the real
+    moves the official index has made over periods of the same length. Lets a person move the market and see the order
+    change, without the page computing anything of its own."""
+    sids = [c[3] for c in curves.values() if c and c[3]]
+    if not sids or len(rows) < 2:
+        return None
+    sid = sids[0]
+    xs = [round(-10 + i * 0.25, 2) for i in range(0, 141)]  # -10% .. +25%
+    costs = {}
+    for r in rows:
+        c = curves.get(r["vendor"])
+        costs[r["vendor"]] = None if not c or c[2] is None else [round(c[0] + c[1] * c[2](x) / 100, 0) for x in xs]
+    s = load_series(sid)
+    lead = [curves[r["vendor"]] for r in rows[:2] if curves.get(r["vendor"])]
+    ahead = max((c[4] or 0) for c in lead) if lead else 0
+    window = next((c[5] for c in lead if c[5]), None)
+    months = s.months[-(10 * 12 + 1):]
+    changes = [round((s.values[months[i + ahead]] / s.values[months[i]] - 1) * 100, 2) for i in range(len(months) - ahead)] if ahead else []
+    rng = esc.scenario_range_pct(s, ahead, window=window) if ahead else {"p10": 0.0, "p50": 0.0, "p90": 0.0}
+    return {"series": sid, "what": PLAIN_INDEX.get(sid, f"prices on the {sid} index"), "from_month": s.months[-1],
+            "months_ahead": ahead, "x": xs, "costs": costs,
+            "estimated_exclusions_usd": {r["vendor"]: r.get("estimated_exclusions_usd") or 0.0 for r in rows},
+            "history": {"changes": changes, "from": months[0] if months else None, "to": months[-1] if months else None},
+            "scenario_pct": {k: rng[k] for k in ("p10", "p50", "p90")}, "source_url": s.source_url}
+
+
 PLAIN_INDEX = {"WPU1175": "switchgear prices", "PCU335311335311": "transformer prices", "WPU1174": "transformer prices"}
 
 
@@ -761,6 +788,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         row["true_cost"] = {k: round(fixed + (er.get(k) or 0.0), 0) for k in ("p10", "p50", "p90")}
         rows.append(row)
     rows.sort(key=lambda r: r["true_cost"]["p50"])
+    what_if = _what_if(rows, curves)
     incomplete = [r for r in rows if r.get("unpriced")]
     if incomplete and len(rows) >= 2:
         prov = _provisional(rows, no_price, pkg.get("award_date"))
@@ -779,6 +807,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
             return Envelope(specialist="level_true_cost",
                             result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows, "breaking_point": None,
                                     "recommended": None, "provisional": prov, "too_close_to_call": False, "ranking_withheld": True,
+                                    "what_if": what_if,
                                     "not_compared": no_price,
                                     "assumptions": pkg.get("assumptions", []), "requires_approval": True},
                             findings=findings, sources=sources, confidence=0.4, needs_human=True, run=run_info,
@@ -855,6 +884,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                             "single_quote": len(rows) == 1,
                             "not_compared": no_price,
                             "too_close_to_call": too_close,
+                            "what_if": what_if,
                             "assumptions": pkg.get("assumptions", []),
                             "requires_approval": True},
                     findings=findings, sources=sources, confidence=conf, needs_human=bool(reasons) or True, run=run_info,
