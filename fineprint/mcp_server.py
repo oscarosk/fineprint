@@ -125,10 +125,11 @@ def check_scope(document_paths: list[str], scope_checklist: list[str] | None = N
 def compare_quotes(document_paths: list[str], need_by: str | None = None, award_by: str | None = None,
                    energize: str | None = None, allowances: dict[str, float] | None = None,
                    scope_checklist: list[str] | None = None, vendors: list[str] | None = None,
-                   index_series: str | None = None, use_llm: bool = False) -> dict:
+                   index_series: str | None = None, delay_cost_per_week: float | None = None, use_llm: bool = False) -> dict:
     """The whole suite in one call, from raw quote files: reads every bid's terms, what each leaves out, its deadlines
     and escalation risk, then ranks bids by true cost (or withholds the ranking and says what is missing).
     allowances: your estimates for excluded scope, e.g. {"freight_pct": 1.5, "rigging_usd": 18000}.
+    delay_cost_per_week: what each week of late arrival after need_by costs you; lateness is then priced into the ranking.
     Returns the leveling result plus the scope matrix. Anything not given is not invented; it is listed under assumptions."""
     t0 = time.time()
     problems = _check_files(document_paths)
@@ -137,7 +138,7 @@ def compare_quotes(document_paths: list[str], need_by: str | None = None, award_
     if problems:
         return _refusal("compare_quotes", problems)
     proj, pkg = sp.quick_project(document_paths, need_by=need_by, award_by=award_by, energize=energize, index=index_series,
-                                 allowances=allowances, vendors=vendors, scope=scope_checklist)
+                                 allowances=allowances, vendors=vendors, scope=scope_checklist, delay_cost_per_week=delay_cost_per_week)
     out = _logged("compare_quotes", sp.level_true_cost, project_path=proj, package_id=pkg, use_llm=use_llm)
     names = [b["vendor"] for b in json.loads(Path(proj).read_text())["packages"][0]["bids"]]
     scope = sp.check_scope(document_paths, checklist=scope_checklist, vendors=names).model_dump(mode="json")

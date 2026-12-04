@@ -499,7 +499,8 @@ EQUIPMENT_INDEX = [  # (words in the quotes, official index, what it measures)
 
 def quick_project(files: list[str], need_by: str | None = None, award_by: str | None = None, energize: str | None = None,
                   index: str | None = None, allowances: dict | None = None, as_of: str | None = None,
-                  vendors: list[str] | None = None, workdir: str | None = None, scope: list[str] | None = None) -> tuple[str, str]:
+                  vendors: list[str] | None = None, workdir: str | None = None, scope: list[str] | None = None,
+                  delay_cost_per_week: float | None = None) -> tuple[str, str]:
     """Build a one-package project from quote files so a buyer can level bids with one command.
 
     Anything not given is NOT invented: it is either left out (that check is skipped and reported) or set to a
@@ -536,6 +537,9 @@ def quick_project(files: list[str], need_by: str | None = None, award_by: str | 
             assumptions.append(f"Escalation benchmarked on {hit[1]}, chosen because the quotes mention that equipment. Use --index to change.")
         else:
             assumptions.append("No official price index matched the equipment: escalation is not priced. Use --index SERIES_ID.")
+    if delay_cost_per_week:
+        pkg["delay_cost_per_week"] = float(delay_cost_per_week)
+        assumptions.append(f"Each week of late arrival after the need-by date costs you ${float(delay_cost_per_week):,.0f} (your figure).")
     if scope:
         pkg["scope_checklist"] = scope
         assumptions.append(f"Scope checked against your list: {', '.join(scope)}.")

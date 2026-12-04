@@ -6,6 +6,7 @@
       --energize YYYY-MM-DD    energization date, for warranty cover
       --index SERIES_ID        official price index, e.g. WPU1175 (default: chosen from the equipment named)
       --allowance item=value   your estimate for excluded scope, e.g. freight=1.5% rigging=18000 (repeatable)
+      --delay-cost 50000       what each week of late arrival after the need-by date costs you (prices lateness)
       --scope "a,b,c"          your scope list: each item is marked left out / extra cost / included / not said per bid
       --vendors "A,B,C"        vendor names (default: file names)
       --json                   structured output instead of the deal sheet
@@ -49,7 +50,7 @@ def _allowance(spec: str) -> tuple[str, float]:
 def _compare(args: list[str], use_llm: bool) -> int:
     from fineprint.docs import load
     opts = {"--need-by": None, "--award-by": None, "--energize": None, "--index": None, "--vendors": None, "--as-of": None,
-            "--scope": None}
+            "--scope": None, "--delay-cost": None}
     files, allowances, as_json, i = [], {}, False, 0
     while i < len(args):
         x = args[i]
@@ -91,7 +92,8 @@ def _compare(args: list[str], use_llm: bool) -> int:
         return 2
     proj, pkg = sp.quick_project(files, need_by=opts["--need-by"], award_by=opts["--award-by"], energize=opts["--energize"],
                                  index=opts["--index"], allowances=allowances or None, as_of=opts["--as-of"], vendors=vendors,
-                                 scope=[x.strip() for x in opts["--scope"].split(",") if x.strip()] if opts["--scope"] else None)
+                                 scope=[x.strip() for x in opts["--scope"].split(",") if x.strip()] if opts["--scope"] else None,
+                                 delay_cost_per_week=float(opts["--delay-cost"].replace(",", "").replace("$", "")) if opts["--delay-cost"] else None)
     if as_json:
         _dump(sp.level_true_cost(proj, pkg, use_llm=use_llm))
     else:
