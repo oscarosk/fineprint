@@ -21,7 +21,7 @@ one leave out?"**, with every number traced to the bid's own words, an official 
 pip install -e .            # Python 3.10+
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 60 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 69 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -115,7 +115,13 @@ Every call is logged to `runs/log.jsonl`. "MCP" here always means the Model Cont
 | Real terms of sale, development | ABB, Eaton, Siemens, Schneider Electric | 100% precision, 100% recall |
 | Real terms of sale, held out | GE Vernova, IEM, Hubbell | 100% precision, 96% recall, 0 false alarms |
 | Real vendor proposals, judge simulation | VTC to City of Holland; GE to Greencove (24 fields) | 24/24, contradictions flagged 4/4 |
-| Fresh blind test | City of Glenwood Springs 2026-05Q: 4 competing switchgear quotes | _key committed first; result to be added_ |
+| **Fresh blind test**, first run | City of Glenwood Springs 2026-05Q: 4 real competing distributor quotes | **recall 23%**, precision 100%, 0 false alarms, flags 2/8 (with the model: recall 59%, precision 100%, flags 2/8, $0.005 for all four) |
+| Same quotes after fixes (not blind) | as above | 22/22 terms, 0 false alarms, flags 7/8, ranking withheld for the right reasons |
+
+**What the blind test taught us.** The first real distributor quotes, in invoice layout, beat the rules: prices under
+"Bid Amount" or "AMOUNT DUE", validity as "Valid From ... To ...", freight as codes like "PPD NO CHG". Fine Print still
+reported nothing that was not there, and it withheld the ranking. The fixes are general rules, and every earlier score
+was re-checked after them. Full write-up: `eval/blind/RESULTS.md` (key committed before the first run).
 
 **Honest notes.** The held-out set and the judge-simulation proposals were used while fixing the rules, so those numbers
 are no longer blind. The first blind runs were 88% precision / 61% recall (held-out terms) and 13/24 with 0/4
