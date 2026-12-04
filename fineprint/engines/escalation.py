@@ -88,3 +88,17 @@ def scenario_range_pct(series: Series, months_ahead: int, n: int = 4000, seed: i
     if return_samples:
         out["samples"] = sims
     return out
+
+
+def history_share_above(series: Series, months_ahead: int, threshold_pct: float, years: int = 10) -> dict:
+    """How often the index really rose more than threshold_pct over any months_ahead-long period in the last `years`.
+
+    Counts actual published history (overlapping windows), not simulations, so a buyer can check it by hand.
+    """
+    months = series.months[-(years * 12 + 1):]
+    if months_ahead <= 0 or len(months) <= months_ahead:
+        return {"periods": 0, "above": 0, "from": months[0] if months else None, "to": months[-1] if months else None}
+    changes = [(series.values[months[i + months_ahead]] / series.values[months[i]] - 1) * 100
+               for i in range(len(months) - months_ahead)]
+    return {"periods": len(changes), "above": sum(c > threshold_pct for c in changes), "from": months[0], "to": months[-1],
+            "largest_pct": round(max(changes), 1), "smallest_pct": round(min(changes), 1)}

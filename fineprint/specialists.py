@@ -374,16 +374,39 @@ def _breaking_point(top: list[dict], curves: dict) -> dict | None:
     pa, pb = round(100 * share_a), round(100 * (1 - share_a))
     if cross is None:
         win = a["vendor"] if diff(0) > 0 else b["vendor"]
-        out["message"] = (f"Breaking point: none. {win} stays cheaper whatever the {sid} index does between -30% and +80% "
-                          f"before shipment.")
+        out["message"] = (f"Breaking point: none. {win} stays cheaper whatever {PLAIN_INDEX.get(sid, 'the ' + sid + ' index')} do "
+                          f"before shipment (tested from a 30% fall to an 80% rise).")
         return out
     above = a["vendor"] if diff(cross + 1) > 0 else b["vendor"]
     below = b["vendor"] if above == a["vendor"] else a["vendor"]
     out["cheaper_above"], out["cheaper_below"] = above, below
-    out["message"] = (f"Breaking point: if the official {sid} index rises more than {cross:.1f}% between {s.months[-1]} and shipment, "
-                      f"{above} is cheaper; below that, {below} is. Across {len(sims):,} scenarios from the index's own history, "
-                      f"{a['vendor']} is cheaper in {pa}% and {b['vendor']} in {pb}%.")
+    hist = esc.history_share_above(s, ahead, cross)
+    out["history"] = hist
+    what = PLAIN_INDEX.get(sid, f"prices on the {sid} index")
+    moves = f"rise more than {cross:.1f}%" if cross >= 0 else f"fall less than {abs(cross):.1f}%"
+    leader, other = a["vendor"], b["vendor"]
+    if above == leader:  # the leader needs prices to rise: it loses if they stay flat
+        head = f"{leader} is cheapest only if {what} {moves} before shipment; otherwise {other} is."
+    else:
+        head = f"{leader} stops being cheapest if {what} {moves} before shipment."
+    when = f"over the {ahead} months from {_mon(s.months[-1])} (latest published) to shipment"
+    real = ""
+    if hist["periods"]:
+        share = hist["above"] / hist["periods"]
+        real = (f" In the official record, {what} rose that much in {hist['above']} of {hist['periods']} real {ahead}-month periods "
+                f"since {_mon(hist['from'])} ({share:.0%}).")
+        out["history_share_above"] = round(share, 3)
+    out["message"] = (f"Breaking point: {head} That is {when}.{real} Simulated from the last {ca[5] or cb[5]} months of the index, "
+                      f"{leader} is cheaper in {pa}% of {len(sims):,} scenarios. (Index: {sid}, US Bureau of Labor Statistics.)")
     return out
+
+
+PLAIN_INDEX = {"WPU1175": "switchgear prices", "PCU335311335311": "transformer prices", "WPU1174": "transformer prices"}
+
+
+def _mon(ym: str) -> str:
+    y, m = ym.split("-")
+    return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][int(m) - 1] + " " + y
 
 
 EQUIPMENT_INDEX = [  # (words in the quotes, official index, what it measures)

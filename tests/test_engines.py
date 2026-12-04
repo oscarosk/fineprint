@@ -140,3 +140,13 @@ def test_pdf_split_words_in_warranty_and_payment():
 def test_late_payment_interest_is_not_read_as_payment_terms():
     t = "Past due invoices bear interest of 1.5% per month for each 30 days late."
     assert not [x for x in _rules.extract(_ft("i.txt", t)) if x.type == _T.PAYMENT_TERMS]
+
+
+def test_history_share_counts_real_periods():
+    from fineprint.engines.escalation import history_share_above
+    from fineprint.indices.data import Series
+    months = [f"{2020 + i // 12}-{i % 12 + 1:02d}" for i in range(25)]
+    s = Series("X", "x", "", "", {m: 100 + i for i, m in enumerate(months)})  # +1 point a month
+    h = history_share_above(s, 12, 10.0, years=2)
+    assert h["periods"] == 13 and h["above"] == 13  # every 12-month rise is 12% or more of a base at most 112
+    assert history_share_above(s, 12, 50.0, years=2)["above"] == 0

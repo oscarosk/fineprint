@@ -71,7 +71,8 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
         out.append(f"**{r['vendor']}**")
         out += [f"- {line}" for line in r["lines"]]
         if esc.get("p50") is not None and esc.get("pct"):
-            out.append(f"- escalation exposure P10/P50/P90: {_m(esc['p10'])} / {_m(esc['p50'])} / {_m(esc['p90'])} ({esc['note']})")
+            out.append(f"- price movement before shipment: most likely {_m(esc['p50'])}, between {_m(esc['p10'])} and {_m(esc['p90'])} "
+                       f"in 8 of 10 scenarios ({esc['note']})")
         out.append("")
     if len(rows) >= 2 or lv.result.get("ranking_withheld"):
         out += scope_table(project_path, package_id)
