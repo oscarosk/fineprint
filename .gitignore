@@ -6,3 +6,4 @@ runs/
 .pytest_cache/
 eval/realdocs/docs/
 eval/judge/docs/
+eval/blind/docs/

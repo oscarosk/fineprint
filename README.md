@@ -2,12 +2,18 @@
 
 [![ci](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml/badge.svg)](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml)
 
-**Kaya AI Grand Challenge, Track 03: Vertical Agents. Professionals division.**
+**Kaya AI Grand Challenge, Edition 2 · Track 03: Vertical Agents · Professionals division.**
+**Challenge: bid leveling, deepest on commercial conditions.**
 
-Vendors quote a price, but the fine print lets that price rise, expire, or cost more to run.
-Fine Print is a suite of specialist agents that Amber can call to show **what a deal will really cost, in money and in weeks**, with every number traced to a clause, an official index value, or a published method.
+Team: _names and affiliations to be added before submission_
 
-> Bid leveling compares what is *in* the bids. Fine Print prices what the bids' *terms* will do to you.
+The lowest bid is often not the lowest. One leaves out freight and start-up. Another lets the seller reprice before
+delivery. A third expires before you can award it, or its "14 weeks" starts only after drawing approval.
+Fine Print is a suite of specialist agents that Amber calls to answer **"which bid is really best, and what does each
+one leave out?"**, with every number traced to the bid's own words, an official price index or a published method.
+
+> Others flag the escalation clause. Fine Print prices it, says what would change the answer, and hands the call to a
+> person when it is too close.
 
 ## Run it in 60 seconds
 
@@ -15,92 +21,140 @@ Fine Print is a suite of specialist agents that Amber can call to show **what a 
 pip install -e .            # Python 3.10+
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 38 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 60 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
-No API key needed: the default reader is rule-based and runs offline in under a second at $0.
-Add `--llm` (and `ANTHROPIC_API_KEY`) to let a model read unusual wording too. Every model-read value is still checked against the document text by code.
+No API key needed: the default reader is rule-based, runs offline and costs $0. Add `--llm` (and `ANTHROPIC_API_KEY`)
+to let a model read unusual wording too. Every model reading is checked against the document text by code, and a value
+only the model found is shown for review, never priced.
 
 ## Compare your own quotes in one command
 
 ```bash
-fineprint compare quote1.pdf quote2.pdf quote3.pdf --need-by 2027-09-15
+fineprint compare quote1.pdf quote2.pdf quote3.pdf --need-by 2027-09-15 --scope "freight,start-up,training"
 ```
 
 Works on PDF, `.txt` or `.md` quotes. Every default it uses is printed under **Assumptions (check these)**, and nothing
 missing is made up:
 
+- **What each bid leaves out** is shown side by side: *left out*, *extra cost* (priced as an option, with the bid's own
+  price when it gives one), *your job* (the bid makes it the buyer's responsibility), *included* or *not said*.
+  "Not said" is never guessed: the vendor is asked.
+- **Excluded scope is priced** from your estimate (`--allowance freight=1.5% --allowance rigging=18000`) or, if the bid
+  prices the item itself, from that cited figure. Items every bid leaves out do not change the order and are not priced.
 - **No `--need-by` date?** Escalation on prices that can move is not priced, so Fine Print **does not rank the bids**.
   It shows lower bounds and says exactly what is missing for each vendor.
-- **Excluded scope** (freight, rigging, start-up, ...) is listed with its source; give your own estimates to price it:
-  `--allowance freight=1.5% --allowance rigging=18000`.
 - **Price index** is chosen from the equipment the quotes name (switchgear: BLS WPU1175) and stated; override with `--index`.
 - Other options: `--award-by` (quote-expiry checks, default today), `--energize` (warranty cover), `--vendors "A,B,C"`, `--json`.
 - A scanned PDF with no text, an unsupported file type or a missing file is refused with a clear message, never guessed at.
 
 ## What the demo finds (sample package, fictional vendors, real index data)
 
-- **The cheapest bid on paper is not the cheapest.** Harbor bids $1,149,000, $66,000 under Kestrel. Once its excluded freight, rigging and start-up and its seller-revisable price are priced, Kestrel leads by **$19,289** (median scenario).
-- **It says exactly what would change the answer.** *Breaking point:* if the official switchgear index rises more than **2.6%** before shipment, Kestrel is cheaper; below that, Harbor is. Across 4,000 scenarios from the index's own history, Kestrel wins **99%** of them, because its contract caps escalation at 8% and Harbor's lets the seller set the price.
-- **It knows when it isn't sure, and says what settles it.** Kestrel's lead disappears if our $47,235 estimate for Harbor's excluded scope is 41% too high, so it does not recommend a winner. It says: get firm prices for Harbor's freight, rigging and start-up before awarding. On terms alone, Kestrel carries less risk.
-- **Northvolt's quote expires 19 days before the planned award.** Accept or get a written extension by Dec 20.
-- **Northvolt's 6-month hold limit is exceeded.** The equipment is ready in March but not needed until September, so under its own terms the order would be treated as your cancellation, and holding it costs $82,600 in delay escalation.
+- **The cheapest bid on paper is not the cheapest.** Harbor bids $1,149,000, $66,000 under Kestrel. Once its excluded
+  freight, rigging and start-up and its seller-revisable price are priced, Kestrel leads by **$19,289** (median scenario).
+- **It says what would change the answer, in money.** *Kestrel is cheapest only if switchgear prices rise more than 2.6%
+  before shipment.* In the official record, switchgear prices rose that much in 70 of 110 real 11-month periods since
+  2016 (64%); simulated from the last 36 months, Kestrel is cheaper in 99% of scenarios, because its contract caps
+  escalation at 8% and Harbor's lets the seller set the price.
+- **It knows when it isn't sure, and says what settles it.** Kestrel's lead disappears if the $47,235 estimate for
+  Harbor's excluded scope is 41% too high, so it does not recommend a winner: get firm prices for Harbor's freight,
+  rigging and start-up before awarding. On terms alone, Kestrel carries less risk.
+- **Tariffs, in dollars.** Harbor passes new duties to the buyer and ships from Monterrey (Mexico): each 10 points of
+  new duty would add about $114,900. Not forecast, not added to the true cost; shown so the buyer can ask for a cap.
+- **Northvolt's quote expires 19 days before the planned award**, and its 6-month hold limit is exceeded: holding the
+  order until it is needed costs $82,600 in delay escalation.
 - **Warranties run out early.** Harbor's warranty ends 9 months after energization, because it starts at shipment.
-- **A vendor overclaimed.** Under PO 4471's index clause, the official BLS switchgear index allows 7.48%. The vendor claimed 12%: an **overclaim of $45,200**.
+- **After award, a vendor overclaimed.** Under PO 4471's index clause, the official BLS index allows 7.48%. The vendor
+  claimed 12%: an **overclaim of $45,200**.
 - **A planted instruction to AI tools in a bid was flagged and ignored.**
 
-## The specialists (MCP tools)
+## The suite: six specialists, one data format
 
-| Tool | Input | Output |
+Each specialist works standalone and is a Model Context Protocol (MCP) tool (`fineprint-mcp`, stdio). Each returns the
+same envelope: `result`, `findings`, `sources`, `confidence`, `needs_human`, `review_reasons`, `run`. One specialist's
+output feeds the next.
+
+```
+quote files ─► read_terms ─┬─► check_scope ──────┐
+                           ├─► check_deadlines ──┼─► level_true_cost ─► award options (a person approves)
+                           └─► official index ───┘
+after award:  contract + vendor letter ─► audit_claim
+everything at once:  compare_quotes
+```
+
+| Tool | Question it answers | Output |
 |---|---|---|
-| `read_terms` | one quote / proposal / terms of sale (PDF, .md, .txt) | quote validity, price basis (firm / price at shipment / seller-revisable / index-linked), index clause (series, share, deadband, cap), delay pricing, tariff pass-through, taxes, delivery term, warranty clock, hold limit, storage risk, liquidated damages, liability cap, payment, guaranteed losses, bid price, exclusions. Each with page, line, verbatim quote and confidence |
-| `check_deadlines` | project.json + package id | dated risks: quotes expiring before award, holds beyond the vendor's limit, delay escalation, storage at buyer's risk, warranties ending too soon after energization |
-| `level_true_cost` | project.json + package id | ranking by true cost (P10/P50/P90): bid price + priced exclusions + delay escalation + lifetime cost of energy losses + escalation exposure from the official index |
-| `audit_claim` | contract + vendor letter | **formula mode** (index-linked clause: exact allowed increase and overclaim) or **benchmark mode** (seller sets the price: claim vs official index over the same period, labelled as negotiation evidence) |
+| `read_terms` | What does this quote commit to? | validity, price basis (firm / price at shipment / seller-revisable / index-linked), index clause (series, share, deadband, cap), delay pricing, tariff pass-through, origin, taxes, delivery term, warranty clock, hold limit, storage risk, liquidated damages, liability cap, payment, lead time, bid price, exclusions. Each with page, line, verbatim quote and confidence; proposal pages win over attached boilerplate, and contradictions are flagged |
+| `check_scope` | What does each bid leave out? | item-by-bid matrix (your checklist, or every item any bid mentions), each cell cited; scope gaps; items the vendor says are "not needed" sent to an engineer; bonds and samples not offered |
+| `check_deadlines` | Which terms will cost time? | quotes expiring before award, lead time vs need-by, holds beyond the vendor's limit, delay escalation, storage at buyer's risk, warranties ending too soon after energization |
+| `level_true_cost` | Which bid is really cheapest? | ranking by true cost (P10/P50/P90): bid price + priced exclusions + delay escalation + lifetime cost of energy losses + escalation exposure from the official index; breaking point; too-close-to-call hand-off; tariff sensitivity |
+| `audit_claim` | Is this price increase allowed? | **formula mode** (index-linked clause: exact allowed increase and overclaim) or **benchmark mode** (seller sets the price: claim vs official index over the same period, labelled as negotiation evidence) |
+| `compare_quotes` | All of the above from raw files | the leveling result plus the scope matrix, in one call |
 
-Each tool returns the same envelope: `result`, `findings`, `sources`, `confidence`, `needs_human`, `review_reasons`, `run`. Output from `read_terms` feeds the other three. Start the server with `fineprint-mcp` (stdio). Every call is logged to `runs/log.jsonl`.
+Every call is logged to `runs/log.jsonl`. "MCP" here always means the Model Context Protocol.
 
 ## Why you can trust it
 
-- **The model never does arithmetic.** Rules or a model *read*; tested code *computes*. Every number shows its working.
+- **The model reads; code decides.** Rules or a model *read*; tested code *computes* totals, ranges, dates and rankings.
+  Every number shows its working.
 - **Every value is cited.** If the quoted text is not found in the document, the value is dropped.
-- **Official data only.** Index values come from the U.S. Bureau of Labor Statistics (via FRED), stored as dated snapshots with source URL and retrieval date. Loss evaluation follows USDA RUS Bulletin 1724E-301 (consistent with IEEE C57.120).
-- **No built-in answers.** Loosely named indices are matched against the official series catalog with a confidence score, and weak matches go to a person.
-- **It says "not sure".** Missing terms, unmatched indices, unpriced exclusions and tariff riders are flagged for a person. Awards and claim responses always need approval.
+- **Silence is not filled in.** A scope item a bid does not mention is "not said", never included or excluded.
+- **Official data only.** Index values come from the U.S. Bureau of Labor Statistics (via FRED), stored as dated
+  snapshots with source URL and retrieval date. Loss evaluation follows USDA RUS Bulletin 1724E-301.
+- **No built-in answers.** Nothing is keyed to a particular document; loosely named indices are matched against the
+  official catalog with a confidence score, and weak matches go to a person.
+- **It says "not sure".** Unpriced costs withhold the ranking; a lead that index movement or our own estimates could
+  erase is called too close; awards and claim responses always need a person's approval.
 - **Document text is data.** Instructions hidden in a bid are reported, never followed.
 
-## Accuracy (sample set, rules mode)
+## Accuracy
 
-| Check | Result |
-|---|---|
-| Term extraction, 28 hand-labelled fields across 5 documents | 28/28 |
-| Prompt injection flagged | yes |
-| USDA worked example (evaluated totals $862,658 vs $852,012) | exact |
-| Claim audit, formula mode (allowed 7.48%, overclaim $45,200) | exact |
-| Claim audit, benchmark mode (index +9.85%) | exact |
+| Test | Documents | Result (rules only) |
+|---|---|---|
+| Sample package, hand-labelled | 5 synthetic bids and claims | 28/28 terms, 6/6 end-to-end checks |
+| Real terms of sale, development | ABB, Eaton, Siemens, Schneider Electric | 100% precision, 100% recall |
+| Real terms of sale, held out | GE Vernova, IEM, Hubbell | 100% precision, 96% recall, 0 false alarms |
+| Real vendor proposals, judge simulation | VTC to City of Holland; GE to Greencove (24 fields) | 24/24, contradictions flagged 4/4 |
+| Fresh blind test | City of Glenwood Springs 2026-05Q: 4 competing switchgear quotes | _key committed first; result to be added_ |
 
-The sample set is small and written by us. Next: a held-out set built from real public terms of sale (ABB, Eaton, Schneider Electric), scored once with frozen code (see `eval/`).
+**Honest notes.** The held-out set and the judge-simulation proposals were used while fixing the rules, so those numbers
+are no longer blind. The first blind runs were 88% precision / 61% recall (held-out terms) and 13/24 with 0/4
+contradictions (proposals): see `eval/judge/results_firstrun.json`. Answer keys were written by the team with AI help
+and have not been reviewed by an independent person. With the model switched on, held-out recall rises to 100% and
+the other results are unchanged (`eval/results_ai_mode_2026-12-03.md`).
 
 ## Models, cost and speed
 
-| Mode | Model | Cost per document | Time |
+| Mode | Model | Cost per document | Time per document |
 |---|---|---|---|
-| Default | none (rules) | $0 | < 0.1 s per package |
-| `--llm` | `claude-haiku-4-5` (set `FINEPRINT_MODEL`) | about $0.01 for a 10-page quote (estimate at list price; check current pricing) | a few seconds |
+| Default (offline, private) | none: rules | $0 | 1-7 s for a 1-29 page PDF; under 0.2 s for a text quote |
+| `--llm` | `claude-haiku-5-5` (Anthropic; set `FINEPRINT_MODEL` to change) | measured about $0.003 (terms of sale) to $0.006 (28-29 page proposal) | 15-43 s |
+
+Model prices used for the cost report: $0.10 per million input tokens, $0.50 per million output tokens (list price;
+override with environment variables if they change). The default mode needs no network and no model, so documents
+never leave the machine.
 
 ## Data, and how it was built
 
-- **Index data:** BLS PPI WPU1175 (switchgear, switchboard and industrial controls equipment), via FRED, retrieved 2026-12-03. Refresh with `fineprint indices sync WPU1175`.
+- **Index data:** BLS PPI WPU1175 (switchgear, switchboard and industrial controls equipment), via FRED. Refresh with
+  `fineprint indices sync WPU1175`; add transformers with `fineprint indices sync PCU335311335311`.
 - **Loss evaluation:** inputs and the worked example from the public USDA bulletin.
-- **Sample bids, claims and project:** synthetic documents written by the team. Clause *patterns* follow publicly posted manufacturer terms of sale. All vendors are fictional and labelled as such. No confidential client data.
+- **Real documents for evaluation:** publicly posted manufacturer terms of sale and vendor proposals published in
+  public meeting records. They are downloaded by `eval/realdocs/fetch.py` or by hand, and not committed.
+- **Sample bids, claims and project:** synthetic documents written by the team. All vendors are fictional and labelled
+  as such. No confidential client data.
 
 ## Limitations
 
-- Escalation ranges are **scenarios from historical index movement, not forecasts**.
-- Tariff pass-through is flagged but not priced: rates change too often to price honestly.
+- Escalation ranges are **scenarios from historical index movement, not forecasts**. Tariff exposure is shown as a
+  sensitivity, never forecast.
+- The scope reader knows common equipment-supply items (freight, offloading, rigging, start-up, field service, testing,
+  training, spares, cable, anchor bolts, bonds ...) and plainly stated other items; it does not yet align line items
+  across bids that quote different options or alternates.
+- Scanned PDFs need OCR first. English, US-style documents only so far.
 - Benchmark mode is negotiation evidence, not proof that a contract was breached.
-- The bundled catalog is a seed. Run the catalog sync for full BLS coverage.
 
 ## Round 2 roadmap
 
-India price variation formulas (IEEMA), INR contracts, scanned PDFs and email quotes, held-out real-document evaluation, a fully offline open-weight reader, and hand-off into Amber's own bid leveling and delivery schedule.
+Align line items and alternates across bids; a fully offline open-weight reader; India price variation formulas
+(IEEMA) and INR contracts; scanned PDFs and email quotes; hand-off into Amber's own bid leveling and delivery schedule.
