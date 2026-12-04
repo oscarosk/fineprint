@@ -83,6 +83,12 @@ Fixed after this run: (1) a model value is kept only if its own quote states tha
 percentages), so "NET 25TH PROX (31)" is no longer net 31; (2) a file already read with the same prompt and model is not
 sent again, within a run and across runs; (3) the cost line includes the package runs. Re-run with the model pending.
 
+## After the model fixes, rules + model (2026-12-05, NOT blind; run by the team on commit 1e70e9f)
+
+22 of 22 terms, **0 false alarms** (precision 100%, recall 100%), 22 correct abstentions; flags 7 of 8 (Rexel's
+alternates still missed); scope 1 of 1; package decisions 2 of 2, provisional award Wesco. 43.9 s (was 102 s: each quote
+is now read by the model once) and $0.0049 for everything, package runs included.
+
 ## Provisional award (2026-12-04, NOT blind: added after these quotes were seen)
 
 With no need-by date and no allowances, Fine Print now gives a provisional award instead of only "not ranked": **Wesco,

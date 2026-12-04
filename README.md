@@ -180,10 +180,11 @@ and matched the 3–4 December runs exactly.
 |---|---|---|
 | Real terms of sale, held out | 100% precision, 96% recall | 100% precision, 100% recall |
 | Real proposals, judge simulation | 24 of 24, contradictions 4 of 4 | 24 of 24, contradictions 4 of 4 |
-| Glenwood quotes, after fixes (not blind) | 22 of 22 terms, 0 false alarms | 22 of 22 terms, 1 false alarm (shown for review, never priced)\* |
+| Glenwood quotes, after fixes (not blind) | 22 of 22 terms, 0 false alarms | 22 of 22 terms, 0 false alarms\* |
 
-\* The model read "NET 25TH PROX (31)" as net 31 days. Since then, a model value is kept only if its own quote states that
-number (net days, payment percentages); the re-run with the model is pending.
+\* Until 5 December the model read "NET 25TH PROX (31)" as net 31 days (1 false alarm, shown for review and never priced).
+Now a model value is kept only if its own quote states that number (net days, payment percentages); re-run on commit
+1e70e9f: 0 false alarms, 44 s and $0.0049 for the four quotes, package runs included.
 
 Measured on our cloud test machine and on a Windows laptop: rules mode reads and levels four real quotes in about 3 s.
 A locally served open-weight model (in place of the cloud model) is on the Round 2 list.
