@@ -1,0 +1,57 @@
+# Fine Print against the judging criteria
+
+Each criterion of the Kaya AI Grand Challenge, Track 03, with the evidence a judge can check and the gaps we know of.
+It gives no score: that is for the judges.
+
+## Accuracy (40%): "Does it get the job right on realistic examples?"
+
+| Evidence | Where | Result |
+|---|---|---|
+| Real manufacturer terms of sale, held out (GE Vernova, IEM, Hubbell) | `python eval/realdocs/run.py` | 100% precision, 96% recall, 0 false alarms |
+| Real vendor proposals from public meeting records (VTC, GE) | `python eval/judge/run.py` | 24 of 24 fields, contradictions 4 of 4 |
+| **Blind test**: four real competing distributor quotes and the city's actual award (Glenwood Springs 2026-05Q); key committed before the first run | `python eval/blind/run.py`, `eval/blind/RESULTS.md` | first run 23% recall, 0 wrong values; after general fixes (not blind) 22 of 22, 7 of 8 warnings; provisional award **Wesco = the city's award** |
+| Sample package, hand-labelled | `python eval/run_eval.py` | 28 of 28 terms, 6 of 6 checks |
+| Eight bids in four formats (PDF, Excel, Word, text) | `pytest tests/test_formats.py` | every bid shown, no silent drop |
+
+Across 106 values reported on real documents by today's code: **0 wrong, 0 invented**. Terms the rules could not read
+were left to a person, never guessed.
+
+## Customer value (30%): "Would a procurement manager use it tomorrow, as a product?"
+
+| What a buyer gets | Command |
+|---|---|
+| The award, or a provisional one with **the one question that settles it** | `fineprint compare bids/ --rfq rfq.pdf` |
+| What each bid leaves out, side by side, with the bid's own prices for extras | same deal sheet |
+| True cost as a range, and the index rise at which the winner changes, in plain money | same deal sheet |
+| Arrival date per bid, lateness priced with your cost of delay | `--need-by 2027-09-15 --delay-cost 50000` |
+| **What to negotiate**, ranked by money, and the smallest concession that changes the award | "Negotiate before you sign" section |
+| A draft letter per vendor (quotes only its own words) and a calendar of action dates | `--letters out/ --calendar dates.ics` |
+| Works on the files buyers actually have: PDF, Excel, CSV, Word, a folder, an RFQ | `fineprint compare bids/` |
+
+## Trustworthiness (20%): "Sources cited, sensible confidence scores, nothing made up"
+
+- Every value carries the page, line and exact quote; a quote not found in the document drops the value.
+- The model reads; tested code computes every total, range, date and ranking. A value only the model found is shown for
+  review and never priced.
+- Silence is never filled in: an item a bid does not mention is "not said".
+- It withholds a final ranking when an open cost could change it, says which one, and asks the right vendor.
+- Letters never reveal the buyer's estimates or another bidder's terms, and are never sent by Fine Print.
+- A bad input over MCP (missing file, scan with no text) returns a structured hand-off, never a crash.
+- Confidence: on today's evaluation sets every reported value was right at every confidence level, so these sets cannot
+  yet show that lower confidence means less reliable. More blind sets are the Round 2 way to test that.
+
+## Build quality (10%): "Easy to run, cost and speed per run, code quality"
+
+- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 81 tests.
+- Rules mode: $0, offline, about 3 s for four real quotes. With the model: about $0.001 per quote, 6 to 12 s each.
+- Seven MCP tools with one shared envelope; `python scripts/amber_demo.py` shows them called as Amber would.
+
+## Why a judge might rank another entry higher
+
+- **Breadth.** Fine Print is deep on one decision. It does not check submittals against specs, discover vendors or
+  forecast lead times from delivery history, as some suites do.
+- **The blind first run was weak** (23% recall) on a quote layout the rules had not seen. The fixes are general, but
+  the later scores on those quotes are not blind.
+- **Alternatives named only by catalog number** (Rexel's quote) are still not recognised as alternative product sets.
+- **No clickable web app**: the product is a command, an MCP server and a Markdown deal sheet.
+- **Answer keys are our own**, written with AI help and checked against the documents, not reviewed by an independent person.

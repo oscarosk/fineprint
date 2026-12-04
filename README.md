@@ -3,15 +3,21 @@
 [![ci](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml/badge.svg)](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml)
 
 **Kaya AI Grand Challenge, Edition 2 · Track 03: Vertical Agents · Professionals division.**
-**Challenge: bid leveling, deepest on commercial conditions.**
+**Challenge: bid leveling, deepest on the commercial conditions that decide the award.**
 
-The lowest bid is often not the lowest. One leaves out freight and start-up. Another lets the seller reprice before
-delivery. A third expires before you can award it, or its "14 weeks" starts only after drawing approval.
-Fine Print is a suite of specialist agents that Amber calls to answer **"which bid is really best, and what does each
-one leave out?"**, with every number traced to the bid's own words, an official price index or a published method.
+Bids are in. Which one do you award, and what do you do before you sign? The lowest bid is often not the lowest: one
+leaves out freight and start-up, another lets the seller reprice before delivery, a third expires before you can award
+it, or its "14 weeks" starts only after drawing approval. Fine Print is a suite of specialist agents that Amber calls
+to make that decision with a buyer:
 
-> Others flag the escalation clause. Fine Print prices it, says what would change the answer, and hands the call to a
-> person when it is too close.
+1. **Read** every bid's terms and scope, each value cited to the bid's own page and line.
+2. **Price** what the fine print does to cost and arrival: exclusions, escalation from the official index, tariffs, delay.
+3. **Decide**: an award, or a provisional one with **the one question that settles it**, and a hand-off when it is close.
+4. **Act**: what to ask each vendor for, ranked by the money at stake; the smallest concession that would change the
+   award; a draft letter per vendor; and a calendar of every date to act on.
+
+> Other agents say "negotiate before award". Fine Print says what to negotiate, what each ask is worth, and which
+> concession would change the winner.
 
 ## Run it in 60 seconds
 
@@ -19,7 +25,7 @@ one leave out?"**, with every number traced to the bid's own words, an official 
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 76 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 81 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -57,6 +63,9 @@ default it uses is printed under **Assumptions (check these)**, and nothing miss
 
 ## What the demo finds (sample package, fictional vendors, real index data)
 
+- **It says what to negotiate.** If Harbor agrees to include its freight, rigging and start-up at no extra charge, it
+  becomes cheapest: worth about $47,235 against a $19,289 gap. That is the smallest concession that changes the award.
+  Each vendor gets a draft letter that quotes its own clauses, never the buyer's estimates.
 - **The cheapest bid on paper is not the cheapest.** Harbor bids $1,149,000, $66,000 under Kestrel. Once its excluded
   freight, rigging and start-up and its seller-revisable price are priced, Kestrel leads by **$19,289** (median scenario).
 - **It says what would change the answer, in money.** *Kestrel is cheapest only if switchgear prices rise more than 2.6%
@@ -75,18 +84,18 @@ default it uses is printed under **Assumptions (check these)**, and nothing miss
   claimed 12%: an **overclaim of $45,200**.
 - **A planted instruction to AI tools in a bid was flagged and ignored.**
 
-## The suite: six specialists, one data format
+## The suite: seven specialists, one data format
 
 Each specialist works standalone and is a Model Context Protocol (MCP) tool (`fineprint-mcp`, stdio). Each returns the
 same envelope: `result`, `findings`, `sources`, `confidence`, `needs_human`, `review_reasons`, `run`. One specialist's
 output feeds the next.
 
 ```
+            read                 price                     decide                       act
 quote files ─► read_terms ─┬─► check_scope ──────┐
-                           ├─► check_deadlines ──┼─► level_true_cost ─► award options (a person approves)
-                           └─► official index ───┘
-after award:  contract + vendor letter ─► audit_claim
-everything at once:  compare_quotes
+                           ├─► check_deadlines ──┼─► level_true_cost ─► negotiation_brief ─► letters, calendar
+                           └─► official index ───┘    (award, or provisional + the question that settles it)
+everything at once: compare_quotes          after award, the same engine: audit_claim
 ```
 
 | Tool | Question it answers | Output |
@@ -96,7 +105,11 @@ everything at once:  compare_quotes
 | `check_deadlines` | Which terms will cost time? | quotes expiring before award, lead time vs need-by, holds beyond the vendor's limit, delay escalation, storage at buyer's risk, warranties ending too soon after energization |
 | `level_true_cost` | Which bid is really cheapest? | ranking by true cost (P10/P50/P90): bid price + priced exclusions + delay escalation + lifetime cost of energy losses + escalation exposure from the official index; breaking point; too-close-to-call hand-off; tariff sensitivity |
 | `audit_claim` | Is this price increase allowed? | **formula mode** (index-linked clause: exact allowed increase and overclaim) or **benchmark mode** (seller sets the price: claim vs official index over the same period, labelled as negotiation evidence) |
+| `negotiation_brief` | What do we ask for before signing? | every ask ranked by the money at stake (median and P90), the smallest concession that would change the award, each term against seven manufacturers' standard terms, a draft letter per vendor that quotes only its own words (never sent), and an `.ics` calendar of every date to act on |
 | `compare_quotes` | All of the above from raw files | the leveling result plus the scope matrix, in one call |
+
+**See it as Amber would:** `python scripts/amber_demo.py` connects to the server over MCP like an outside agent and runs
+one decision step by step (compare, then negotiate), printing every hand-off.
 
 Give file paths in full. A file the server cannot use (missing, unsupported, a scan with no text) comes back as the same
 envelope with `needs_human: true` and the reason, never as an error. Every call is logged to `~/.fineprint/log.jsonl`
@@ -155,6 +168,20 @@ contradictions (proposals): see `eval/judge/results_firstrun.json`. Answer keys 
 and have not been reviewed by an independent person. With the model switched on, held-out recall rises to 100% and
 the other results are unchanged (`eval/results_ai_mode_2026-12-03.md`).
 
+## Private deployment
+
+The default mode is the private one: rules only, **no model, no network, no data leaves the machine**, $0 per run, one
+command to install. Its accuracy on real documents next to the cloud model mode:
+
+| Test | Rules only (offline) | Rules + Claude Haiku 5.5 |
+|---|---|---|
+| Real terms of sale, held out | 100% precision, 96% recall | 100% precision, 100% recall |
+| Real proposals, judge simulation | 24 of 24, contradictions 4 of 4 | 24 of 24, contradictions 4 of 4 |
+| Glenwood quotes, after fixes (not blind) | 22 of 22 terms, 0 false alarms | 22 of 22 terms, 1 false alarm (shown for review, never priced) |
+
+Measured on our cloud test machine and on a Windows laptop: rules mode reads and levels four real quotes in about 3 s.
+A locally served open-weight model (in place of the cloud model) is on the Round 2 list.
+
 ## Models, cost and speed
 
 | Mode | Model | Cost per document | Time per document |
@@ -188,5 +215,6 @@ never leave the machine.
 
 ## Round 2 roadmap
 
-Align line items and alternates across bids; a fully offline open-weight reader; India price variation formulas
+Align line items and alternates across bids (the one warning the blind test still misses); a locally served open-weight
+reader; lead-time forecasting from delivery history; the claim audit as its own product; India price variation formulas
 (IEEMA) and INR contracts; scanned PDFs and email quotes; hand-off into Amber's own bid leveling and delivery schedule.
