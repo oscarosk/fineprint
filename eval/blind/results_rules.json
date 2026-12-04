@@ -1,0 +1,426 @@
+{
+ "tally": {
+  "correct": 5,
+  "wrong": 0,
+  "missed": 17,
+  "false alarm": 0,
+  "abstained": 22
+ },
+ "flags": [
+  2,
+  8
+ ],
+ "scope": [
+  true
+ ],
+ "decisions": [
+  true,
+  true
+ ],
+ "rows": [
+  {
+   "doc": "border_states",
+   "field": "bid_price_usd",
+   "expected": [
+    110121.42,
+    109846.81
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "border_states",
+   "field": "quote_expires",
+   "expected": "2026-03-04",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "border_states",
+   "field": "price_can_move",
+   "expected": true,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "border_states",
+   "field": "tariff_pass_through",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "border_states",
+   "field": "freight_extra",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "border_states",
+   "field": "lead_time",
+   "expected": [
+    31,
+    31
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "border_states",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "field": "taxes_excluded",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "border_states",
+   "flag": "unfilled placeholder",
+   "raised": true,
+   "message": "Unfilled template text on p.1: \"____________________________________________________________________________________________________\". Ask the vendor to complete it."
+  },
+  {
+   "doc": "rexel",
+   "field": "bid_price_usd",
+   "expected": [
+    336822.73,
+    336882.73
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "rexel",
+   "field": "quote_expires",
+   "expected": "2026-03-28",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "rexel",
+   "field": "price_can_move",
+   "expected": true,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "rexel",
+   "field": "tariff_pass_through",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "rexel",
+   "field": "freight_extra",
+   "expected": true,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "rexel",
+   "field": "lead_time",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "field": "taxes_excluded",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "rexel",
+   "flag": "validity conflict",
+   "raised": false,
+   "message": null
+  },
+  {
+   "doc": "rexel",
+   "flag": "bid amount mismatch",
+   "raised": false,
+   "message": null
+  },
+  {
+   "doc": "rexel",
+   "flag": "alternates summed",
+   "raised": false,
+   "message": null
+  },
+  {
+   "doc": "wesco",
+   "field": "bid_price_usd",
+   "expected": [
+    80988.0
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "wesco",
+   "field": "quote_expires",
+   "expected": "2026-03-20",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "wesco",
+   "field": "price_can_move",
+   "expected": true,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "wesco",
+   "field": "tariff_pass_through",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "wesco",
+   "field": "freight_extra",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "wesco",
+   "field": "lead_time",
+   "expected": [
+    32,
+    34
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "wesco",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "field": "taxes_excluded",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "wesco",
+   "flag": "validity conflict",
+   "raised": false,
+   "message": null
+  },
+  {
+   "doc": "western_united",
+   "field": "bid_price_usd",
+   "expected": [
+    254626.58,
+    75763.61
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "western_united",
+   "field": "quote_expires",
+   "expected": "2026-03-13",
+   "got": "2026-03-13",
+   "outcome": "correct"
+  },
+  {
+   "doc": "western_united",
+   "field": "price_can_move",
+   "expected": true,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "western_united",
+   "field": "tariff_pass_through",
+   "expected": true,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "western_united",
+   "field": "freight_extra",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "lead_time",
+   "expected": [
+    [
+     24,
+     28
+    ],
+    [
+     28,
+     32
+    ],
+    [
+     32,
+     34
+    ]
+   ],
+   "got": [
+    24.0,
+    28.0,
+    "order"
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "western_united",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "field": "taxes_excluded",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "western_united",
+   "flag": "unfilled placeholder",
+   "raised": true,
+   "message": "Unfilled template text on p.1: \"1.0 1.0SPEED AND SIZE TBD\". Ask the vendor to complete it."
+  },
+  {
+   "doc": "western_united",
+   "flag": "bid amount mismatch",
+   "raised": false,
+   "message": null
+  },
+  {
+   "doc": "western_united",
+   "flag": "alternates summed",
+   "raised": false,
+   "message": null
+  },
+  {
+   "package_run": "A_minimal",
+   "recommended": null,
+   "pass": true,
+   "first_finding": "Unfilled template text on p.1: \"____________________________________________________________________________________________________\". Ask the vendor to complete it.",
+   "ranking": []
+  },
+  {
+   "package_run": "B_with_need_by",
+   "recommended": null,
+   "pass": true,
+   "first_finding": "Unfilled template text on p.1: \"____________________________________________________________________________________________________\". Ask the vendor to complete it.",
+   "ranking": []
+  }
+ ]
+}
