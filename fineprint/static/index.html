@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine Print: bid leveling on the commercial fine print</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213D'/%3E%3Crect x='8' y='9' width='16' height='3' rx='1.5' fill='%23E0A526'/%3E%3Crect x='8' y='15' width='12' height='2' rx='1' fill='%23F7F5EF'/%3E%3Crect x='8' y='20' width='9' height='2' rx='1' fill='%23F7F5EF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213D;--ink2:#3b4660;--mute:#6b7385;--paper:#F7F5EF;--card:#fff;--line:#e4e0d6;--soft:#efece4;--amber:#E0A526;--amberbg:#fbf1da;
+--red:#b42318;--redbg:#fde8e6;--green:#17703f;--greenbg:#e3f2e8;--blue:#1d4f91;--bluebg:#e6eef9}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,.display{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.01em}
+a{color:var(--blue)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.9em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{background:var(--ink);color:var(--paper)}
+header.top .wrap{display:flex;align-items:center;gap:16px;padding-top:18px;padding-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk";font-weight:700;font-size:20px}
+.logo i{display:inline-block;width:26px;height:26px;border-radius:6px;background:var(--amber);position:relative}
+.logo i:after{content:"";position:absolute;left:6px;right:6px;top:11px;height:3px;border-radius:2px;background:var(--ink)}
+.tag{color:#c9cdd8;font-size:14px}
+header.top .right{margin-left:auto;font-size:13px;color:#c9cdd8}
+.hero{padding:34px 0 10px}
+.hero h1{font-size:34px;line-height:1.15;margin:0 0 8px;max-width:820px}
+.hero p{color:var(--ink2);max-width:780px;margin:0}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.steps span{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;color:var(--ink2)}
+.steps b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:18px 0}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:8px 14px;border-radius:9px;font:inherit;font-weight:500;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.drop{border:2px dashed #cfc9ba;border-radius:12px;padding:26px;text-align:center;background:#fcfbf8;cursor:pointer;transition:.15s}
+.drop.over{border-color:var(--amber);background:var(--amberbg)}
+.drop strong{display:block;font-size:16px;margin-bottom:4px}
+.drop small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}
+.chip button{border:0;background:none;color:var(--mute);cursor:pointer;margin-left:4px;font-size:14px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+label small{font-weight:400;color:var(--mute)}
+input[type=text],input[type=date],input[type=number],textarea{width:100%;padding:9px 11px;border:1px solid #d6d1c4;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:40px;resize:vertical}
+.actions{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap}
+.btn{background:var(--amber);color:var(--ink);border:0;border-radius:9px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;border:1px solid var(--ink);padding:8px 14px;font-weight:500}
+.note{color:var(--mute);font-size:13px}
+select{max-width:100%;padding:9px 11px;border:1px solid #d6d1c4;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+.err{background:var(--redbg);color:var(--red);border-radius:10px;padding:12px 14px;margin-top:14px}
+.err ul{margin:6px 0 0 18px;padding:0}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* result */
+.decision{border-radius:14px;padding:22px 24px;margin:18px 0;background:var(--ink);color:var(--paper)}
+.decision .eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--amber);font-weight:600}
+.decision h2{font-size:26px;margin:6px 0 8px;line-height:1.2}
+.decision p{margin:6px 0;color:#dfe2ea;max-width:900px}
+.question{margin-top:14px;background:rgba(224,165,38,.14);border-left:4px solid var(--amber);border-radius:8px;padding:12px 14px;color:#fff}
+.question b{color:var(--amber)}
+.sec h3{font-size:19px;margin:0 0 4px}
+.sec .sub{color:var(--mute);font-size:13.5px;margin:0 0 14px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:18px;height:8px;border-radius:4px;background:#c9d4e8}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.st{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.st.excluded{background:var(--redbg);color:var(--red)}
+.st.priced_separately{background:var(--amberbg);color:#8a5a00}
+.st.buyer_task{background:var(--bluebg);color:var(--blue)}
+.st.included{background:var(--greenbg);color:var(--green)}
+.st.not_needed{background:var(--soft);color:var(--mute)}
+.st.not_mentioned{background:#fff;color:var(--mute);border:1px dashed #cfc9ba}
+.cell-quote{display:block;color:var(--mute);font-size:12px;margin-top:3px;max-width:260px}
+.find{border-top:1px solid var(--line);padding:12px 0}
+.find:first-of-type{border-top:0}
+.sev{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:2px 7px;margin-right:8px;vertical-align:1px}
+.sev.critical{background:var(--redbg);color:var(--red)}
+.sev.warning{background:var(--amberbg);color:#8a5a00}
+.sev.info{background:var(--bluebg);color:var(--blue)}
+.src{display:block;margin-top:6px;font-size:12.5px;color:var(--ink2);background:#faf8f3;border:1px solid var(--line);border-radius:7px;padding:6px 9px}
+.src b{font-weight:600;color:var(--ink)}
+.money{font-weight:600;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:820px){.two{grid-template-columns:1fr}.hero h1{font-size:27px}}
+.conc{background:var(--amberbg);border-radius:10px;padding:12px 14px;margin:10px 0}
+.letter{white-space:pre-wrap;background:#faf8f3;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;max-height:280px;overflow:auto;margin:8px 0}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600}
+.md h1{font-size:22px}.md h2{font-size:18px;margin-top:22px}
+.md table{margin:8px 0 14px}
+.md ul{padding-left:20px}
+.foot{color:var(--mute);font-size:13px;padding:26px 0 40px}
+.pill{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:12.5px;margin:2px 4px 2px 0}
+.static-note{background:var(--amberbg);border:1px solid #efd9a6;border-radius:10px;padding:12px 14px;font-size:14px}
+.downloads{display:flex;flex-wrap:wrap;gap:8px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="logo"><i></i>Fine Print</div>
+  <div class="tag">bid leveling on the commercial fine print</div>
+  <div class="right" id="modeLabel">rules only · offline · nothing kept</div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Which bid is really cheapest, and what to ask before you sign.</h1>
+    <p>Drop in the quotes. Fine Print reads the terms (price basis, escalation, validity, freight, exclusions, lead time),
+      prices what the paper price leaves out, and tells you the award, or the one question that settles it. Every figure
+      points to the page and line it came from.</p>
+    <div class="steps"><span><b>Read</b> the terms</span><span><b>Price</b> what moves</span><span><b>Decide</b> or hand off</span><span><b>Act</b>: asks, letters, dates</span></div>
+  </section>
+
+  <section class="card" id="inputCard">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabOwn" aria-selected="true">Your quotes</button>
+      <button role="tab" id="tabSample" aria-selected="false">Sample bids</button>
+    </div>
+
+    <div id="panelOwn">
+      <div id="staticNote" class="static-note hidden">This is a read-only copy: it shows the bundled sample bids, already run.
+        To compare your own quotes, run it on your machine in one command, <code>pip install -e . &amp;&amp; fineprint web</code>.
+        Nothing leaves the machine.</div>
+      <div id="ownForm">
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add quote files">
+          <strong>Drop quote files here, or click to choose</strong>
+          <small>PDF, Excel, Word, CSV or text · one file per bid · up to 12 files</small>
+          <div class="chips" id="fileChips"></div>
+        </div>
+        <input type="file" id="fileInput" multiple accept=".pdf,.xlsx,.xlsm,.csv,.docx,.txt,.md" class="hidden">
+        <div class="grid">
+          <div><label for="need_by">Needed on site <small>(optional)</small></label><input type="date" id="need_by"></div>
+          <div><label for="award_by">Award date <small>(default today)</small></label><input type="date" id="award_by"></div>
+          <div><label for="delay_cost">Cost of a week late <small>(USD, optional)</small></label><input type="text" id="delay_cost" placeholder="50000" inputmode="numeric"></div>
+          <div><label for="vendors">Vendor names <small>(in file order; default: file names)</small></label><input type="text" id="vendors" placeholder="Acme, Beta, Gamma"></div>
+        </div>
+        <details>
+          <summary>More: scope list, allowances, RFQ</summary>
+          <div class="grid">
+            <div><label for="scope">Your scope list <small>(comma separated)</small></label><input type="text" id="scope" placeholder="freight, start-up, training, spare parts"></div>
+            <div><label for="allowances">Your allowances for excluded items</label><input type="text" id="allowances" placeholder="freight=1.5%, rigging=18000"></div>
+            <div><label for="rfq">RFQ <small>(reads the scope list from it)</small></label><input type="file" id="rfq" accept=".pdf,.xlsx,.csv,.docx,.txt,.md"></div>
+          </div>
+        </details>
+        <div class="actions">
+          <button class="btn" id="go" disabled>Compare the quotes</button>
+          <span class="note" id="privacy">Read by rules on this machine: no model, no network. Files are deleted when the answer is sent.</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="panelSample" class="hidden">
+      <p style="margin-top:0">Fictional vendors, written the way real quotes are: price-at-shipment clauses, an index formula,
+        excluded freight and start-up, a quote about to expire, and a line aimed at AI tools hidden in one bid.</p>
+      <div class="actions" style="margin-top:8px">
+        <select id="sampleSel"></select>
+        <button class="btn" id="goSample">Show the result</button>
+      </div>
+    </div>
+    <div id="err"></div>
+  </section>
+
+  <div id="result"></div>
+
+  <footer class="foot">
+    Fine Print is a suite of seven specialists, also callable by an agent as MCP tools (<code>fineprint-mcp</code>).
+    An award is always approved by a person. Price ranges use the official US producer price index (BLS, via FRED).
+    <span id="runInfo"></span>
+  </footer>
+</main>
+
+<script>
+/*FINEPRINT_CONFIG*/
+const CFG = window.FP_CONFIG || {live:false, samples:{}, data:{}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = x => x == null ? "–" : (x < 0 ? "−$" : "$") + Math.round(Math.abs(x)).toLocaleString("en-US");
+const short = v => String(v).replace(/\s*\(fictional\)/i, "");
+let files = [];
+
+// ---------- input
+function setTab(own){
+  $("tabOwn").setAttribute("aria-selected", own); $("tabSample").setAttribute("aria-selected", !own);
+  $("panelOwn").classList.toggle("hidden", !own); $("panelSample").classList.toggle("hidden", own);
+}
+$("tabOwn").onclick = () => setTab(true);
+$("tabSample").onclick = () => setTab(false);
+for (const [k, v] of Object.entries(CFG.samples || {})) $("sampleSel").insertAdjacentHTML("beforeend", `<option value="${esc(k)}">${esc(v)}</option>`);
+if (!CFG.live){
+  $("staticNote").classList.remove("hidden"); $("ownForm").classList.add("hidden");
+  $("modeLabel").textContent = "read-only copy · sample bids";
+  window.addEventListener("DOMContentLoaded", () => { setTab(false); const k = Object.keys(CFG.data || {})[0]; if (k) render(CFG.data[k], true); });
+} else if (CFG.model){
+  $("modeLabel").textContent = "rules + model · documents are sent to the model";
+  $("privacy").textContent = "The model reading is on: documents are sent to the model. Model-only readings are shown for checking and never priced.";
+}
+function showFiles(){
+  $("fileChips").innerHTML = files.map((f, i) => `<span class="chip">${esc(f.name)}<button aria-label="remove" data-i="${i}">×</button></span>`).join("");
+  $("fileChips").querySelectorAll("button").forEach(b => b.onclick = e => { e.stopPropagation(); files.splice(+b.dataset.i, 1); showFiles(); });
+  $("go").disabled = !files.length;
+}
+function addFiles(list){ for (const f of list) if (!files.some(g => g.name === f.name && g.size === f.size)) files.push(f); showFiles(); }
+$("drop").onclick = () => $("fileInput").click();
+$("drop").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileInput").click(); } };
+$("fileInput").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+["dragenter","dragover"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave","drop"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+function busy(on, label){
+  $("go").disabled = on || !files.length; $("goSample").disabled = on;
+  if (on) { $("result").innerHTML = ""; $("runInfo").textContent = ""; }
+  $("err").innerHTML = on ? `<p class="note"><span class="spinner"></span> ${esc(label)}</p>` : "";
+}
+function fail(d){
+  $("err").innerHTML = `<div class="err"><b>${esc(d.error || "Something went wrong.")}</b>${d.problems ? "<ul>" + d.problems.map(p => `<li>${esc(p)}</li>`).join("") + "</ul>" : ""}</div>`;
+}
+$("go").onclick = async () => {
+  const fd = new FormData();
+  files.forEach(f => fd.append("quotes", f, f.name));
+  if ($("rfq").files[0]) fd.append("rfq_file", $("rfq").files[0], $("rfq").files[0].name);
+  ["need_by","award_by","delay_cost","vendors","scope","allowances"].forEach(k => fd.append(k, $(k).value));
+  busy(true, CFG.model ? "Reading the quotes (the model takes 10–40 s per quote)…" : "Reading the quotes…");
+  try {
+    const r = await fetch("api/compare", {method: "POST", body: fd});
+    const d = await r.json(); busy(false);
+    d.error ? fail(d) : render(d);
+  } catch (e) { busy(false); fail({error: "The server did not answer. Is fineprint web still running?"}); }
+};
+$("goSample").onclick = async () => {
+  const k = $("sampleSel").value;
+  if (!CFG.live) { render(CFG.data[k]); return; }
+  busy(true, "Running the sample…");
+  try { const d = await (await fetch("api/sample?package=" + encodeURIComponent(k))).json(); busy(false); d.error ? fail(d) : render(d); }
+  catch (e) { busy(false); fail({error: "The server did not answer."}); }
+};
+
+// ---------- pieces
+function srcHtml(s){
+  if (!s) return "";
+  if (s.kind === "document") return `<span class="src"><b>${esc(s.ref)}${s.page ? ` p.${s.page}` : ""}${s.line ? ` l.${s.line}` : ""}</b>${s.quote ? `: “${esc(s.quote.slice(0, 220))}”` : ""}</span>`;
+  if (s.kind === "index") return `<span class="src"><b>Official index ${esc(s.ref)}</b>${s.detail ? ": " + esc(s.detail) : ""}${s.url ? ` · <a href="${esc(s.url)}" target="_blank" rel="noopener">source</a>` : ""}</span>`;
+  return `<span class="src"><b>${esc(s.ref)}</b>${s.detail ? ": " + esc(s.detail) : ""}</span>`;
+}
+function findHtml(f){
+  return `<div class="find"><span class="sev ${esc(f.severity)}">${esc(f.severity)}</span>${esc(f.message)}${f.money_usd ? ` <span class="money">(${money(f.money_usd)})</span>` : ""}${(f.sources || []).slice(0, 2).map(srcHtml).join("")}</div>`;
+}
+function download(name, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type: type || "text/plain"})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function rangeChart(rows, withheld){
+  const vals = rows.flatMap(r => [r.bid_price, r.true_cost.p10, r.true_cost.p90]).filter(v => v != null);
+  if (!vals.length) return "";
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || hi * 0.02; lo -= pad; hi += pad;
+  const raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const W = 1000, L = 230, R = 30, rowH = 46, top = 30, H = top + rows.length * rowH + 16;
+  const x = v => L + (v - lo) / (hi - lo) * (W - L - R);
+  let g = "";
+  for (let v = lo; v <= hi + step / 2; v += step){ const X = x(v);
+    g += `<line x1="${X}" y1="${top - 8}" x2="${X}" y2="${H - 10}" stroke="#ece8de"/><text x="${X}" y="${top - 14}" font-size="12" fill="#6b7385" text-anchor="middle">${money(v)}</text>`; }
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + rowH / 2, t = r.true_cost;
+    g += `<text x="${L - 14}" y="${y + 4}" font-size="14" fill="#14213D" text-anchor="end" font-weight="600">${esc(short(r.vendor)).slice(0, 30)}</text>`;
+    if (!withheld && t.p10 != null && t.p90 != null) g += `<rect x="${x(t.p10)}" y="${y - 9}" width="${Math.max(3, x(t.p90) - x(t.p10))}" height="18" rx="9" fill="${i === 0 ? "#E0A526" : "#c9d4e8"}" opacity="${i === 0 ? .85 : 1}"/>`;
+    if (t.p50 != null) g += `<line x1="${x(t.p50)}" y1="${y - 13}" x2="${x(t.p50)}" y2="${y + 13}" stroke="#14213D" stroke-width="3" stroke-linecap="round"/>`;
+    if (withheld && t.p50 != null) g += `<line x1="${x(t.p50)}" y1="${y}" x2="${W - R}" y2="${y}" stroke="#14213D" stroke-dasharray="3 5" opacity=".45"/>`;
+    g += `<rect x="${x(r.bid_price) - 5}" y="${y - 5}" width="10" height="10" transform="rotate(45 ${x(r.bid_price)} ${y})" fill="#fff" stroke="#14213D" stroke-width="2"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="True cost range by bid">${g}</svg>`;
+}
+function md(src){
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])_(.+?)_(?=[\s.,)]|$)/g, "$1<i>$2</i>").replace(/`(.+?)`/g, "<code>$1</code>");
+  const out = []; const lines = src.split("\n"); let i = 0;
+  while (i < lines.length){
+    const l = lines[i];
+    if (/^\|/.test(l)){
+      const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const body = rows.filter((r, k) => k !== 1 || !/^\|[\s:|-]+\|$/.test(r));
+      out.push(`<div class="tablewrap"><table><thead><tr>${cells(body[0]).map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${body.slice(1).map(r => `<tr>${cells(r).map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      continue;
+    }
+    if (/^- /.test(l)){ const it = []; while (i < lines.length && /^- /.test(lines[i])) it.push(lines[i++].slice(2)); out.push(`<ul>${it.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`); continue; }
+    const h = l.match(/^(#{1,3}) (.*)/); if (h){ out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
+    if (l.trim()) out.push(`<p>${inline(l)}</p>`); i++;
+  }
+  return out.join("\n");
+}
+const STATUS = {excluded: "left out", priced_separately: "extra cost", buyer_task: "your task", not_needed: "not needed", included: "included", not_mentioned: "not said"};
+
+// ---------- result
+function render(d, quiet){
+  const lv = d.level, R = lv.result, rows = R.ranking || [], F = lv.findings || [], nb = d.brief.result, sc = d.scope.result;
+  const withheld = !!R.ranking_withheld, prov = R.provisional || {};
+  const decisive = ["too_close_to_call", "provisional_award", "unknowns_cannot_change_award"];
+  let eyebrow, title, body = "", q = "";
+  if (R.recommended){ eyebrow = "Recommended · needs approval"; title = short(R.recommended);
+    if (rows.length > 1){ const a = rows[0].true_cost, n = rows[1].true_cost;
+      body = `Cheapest once the terms are priced: ${money(n.p50 - a.p50)} below ${short(rows[1].vendor)} at the most likely cost`
+        + (a.p90 != null && n.p10 != null && a.p90 < n.p10 ? ", and lower across the whole 80% range." : "."); }
+    const paper = F.find(f => f.code === "cheapest_on_paper_is_not_cheapest");
+    if (paper) body = paper.message + (body.endsWith("range.") ? " It is lower across the whole 80% range too." : "");
+    const bp = F.find(f => f.code === "breaking_point"); if (bp) q = bp.message; }
+  else if (withheld && prov.leader){ eyebrow = "Provisional award · not final"; title = short(prov.leader);
+    const m = prov.message || ""; const k = m.indexOf("The one question that settles it");
+    body = k > 0 ? m.slice(0, k) : m; q = k > 0 ? m.slice(k) : ""; }
+  else if (withheld){ eyebrow = "Not ranked yet"; title = "Costs that could change the order are missing";
+    body = (F.find(f => f.code === "cannot_rank_yet") || {}).message || ""; }
+  else if (R.single_quote){ eyebrow = "One quote reviewed"; title = short(rows[0] ? rows[0].vendor : "");
+    body = "Nothing to compare it with, so no recommendation: the terms and risks are below."; }
+  else { eyebrow = "Too close to call on cost alone"; title = rows.length ? `${short(rows[0].vendor)} leads, but not by enough` : "";
+    body = (F.find(f => f.code === "too_close_to_call") || {}).message || "";
+    const bp = F.find(f => f.code === "breaking_point"); if (bp) q = bp.message; }
+  const tie = F.find(f => f.code === "terms_tie_breaker");
+  let h = `<section class="decision"><div class="eyebrow">${esc(eyebrow)}</div><h2>${esc(title)}</h2><p>${esc(body)}</p>
+    ${tie && !R.recommended ? `<p>${esc(tie.message)}</p>` : ""}${q ? `<div class="question">${esc(q).replace(/^(The one question that settles it|Breaking point)/, "<b>$1</b>")}</div>` : ""}</section>`;
+
+  // ranking
+  h += `<section class="card sec"><h3>${withheld ? "Cost so far: lower bounds, not a ranking" : "True cost by bid"}</h3>
+    <p class="sub">${withheld ? "Each figure is at least what the bid will cost; the items not priced yet are named." : "Bid price plus priced exclusions, delay charges and price movement before shipment, from the official index (80% range)."}</p>
+    ${rangeChart(rows, withheld)}
+    <div class="legend"><span><i class="sw" style="background:#E0A526"></i>leader: 80% range</span><span><i class="sw"></i>80% range</span><span><b style="font-size:16px">|</b> most likely</span><span>◇ price on paper</span></div>
+    <div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Vendor</th><th class="num">Bid price</th><th class="num">${withheld ? "At least" : "Most likely"}</th>${withheld ? "<th>Not priced yet</th>" : '<th class="num">80% range</th>'}<th>Price basis</th><th>Arrives</th><th>Quote expires</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${esc(short(r.vendor))}</b><span class="cell-quote">${esc((r.lines || []).join(" · "))}</span></td><td class="num">${money(r.bid_price)}</td><td class="num money">${money(r.true_cost.p50)}</td>
+      ${withheld ? `<td>${esc((r.unpriced || []).join(", ") || "none")}</td>` : `<td class="num">${money(r.true_cost.p10)} – ${money(r.true_cost.p90)}</td>`}
+      <td>${esc((r.escalation.basis || "").replace(/_/g, " "))}</td><td>${esc((r.arrival || {}).latest || "not stated")}${(r.arrival || {}).days_late ? ` <span class="st excluded">${r.arrival.days_late} days late</span>` : ""}</td><td>${esc(r.quote_expires || "not stated")}</td></tr>`).join("")}
+    ${(R.not_compared || []).map(v => `<tr><td><b>${esc(short(v))}</b></td><td class="num">not found</td><td colspan="5">not compared: no price found in the bid</td></tr>`).join("")}
+    </tbody></table></div></section>`;
+
+  // act now
+  const crit = F.filter(f => f.severity === "critical" && !decisive.includes(f.code) && f.code !== "cannot_rank_yet");
+  const warn = F.filter(f => f.severity !== "critical" && !decisive.includes(f.code) && !["breaking_point", "terms_tie_breaker", "cheapest_on_paper_is_not_cheapest"].includes(f.code));
+  if (crit.length) h += `<section class="card sec"><h3>Act now</h3><p class="sub">Each with the words in the quote that cause it.</p>${crit.map(findHtml).join("")}</section>`;
+
+  // negotiation
+  const asks = (nb.asks || []).filter(a => a.kind === "money" || a.value_usd);
+  const conc = nb.concessions_that_change_the_award || [];
+  h += `<section class="card sec"><h3>What to ask before you sign</h3><p class="sub">Ranked by what each ask is worth. The market column compares the term with seven manufacturers' standard terms.</p>`;
+  if (conc.length) h += conc.slice(0, 2).map(c => `<div class="conc"><b>Changes the award:</b> ${esc(c.message)}</div>`).join("");
+  else { const w = (d.brief.findings || []).find(f => ["concessions_wait_for_leader", "leader_holds_either_way"].includes(f.code)); if (w) h += `<div class="conc">${esc(w.message)}</div>`; }
+  h += `<div class="tablewrap"><table><thead><tr><th>Vendor</th><th>Ask for</th><th class="num">Worth about</th><th>Why</th><th>Market</th></tr></thead><tbody>
+    ${(nb.asks || []).slice(0, 10).map(a => `<tr><td><b>${esc(short(a.vendor))}</b></td><td>${esc(a.ask)}</td><td class="num money">${a.value_usd ? money(a.value_usd) + (a.value_high_usd ? `<br><span class="note">up to ${money(a.value_high_usd)}</span>` : "") : "–"}</td><td>${esc(a.why)}${(a.sources || []).slice(0, 1).map(srcHtml).join("")}</td><td class="note">${esc(a.norm || "")}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  const letters = Object.entries(nb.letters || {}).filter(([, t]) => t);
+  h += `<details><summary>Draft letters to each vendor (never sent; your words to approve)</summary>${letters.map(([v, t]) => `<div class="letter">${esc(t)}</div>`).join("")}</details>
+    <div class="downloads" style="margin-top:12px">${letters.map(([v], i) => `<button class="btn ghost" data-letter="${i}">Letter: ${esc(short(v))}</button>`).join("")}
+    ${nb.calendar_ics ? `<button class="btn ghost" id="dlCal">Calendar of dates (.ics)</button>` : ""}</div></section>`;
+
+  // scope
+  const vendors = d.vendors, matrix = sc.matrix || [];
+  if (matrix.length) h += `<section class="card sec"><h3>What each bid leaves out</h3><p class="sub">“Not said” is never filled in: the bid is silent, so ask the vendor.</p>
+    <div class="tablewrap"><table><thead><tr><th>Item</th>${vendors.map(v => `<th>${esc(short(v))}</th>`).join("")}</tr></thead><tbody>
+    ${matrix.map(r => `<tr><td><b>${esc(r.item)}</b></td>${vendors.map(v => { const c = (r.bids || {})[v] || {status: "not_mentioned"};
+      return `<td><span class="st ${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>${c.quote ? `<span class="cell-quote">p.${c.page} l.${c.line}: “${esc(c.quote.slice(0, 120))}”</span>` : ""}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div></section>`;
+
+  if (warn.length) h += `<section class="card sec"><h3>Also watch</h3>${warn.map(findHtml).join("")}</section>`;
+  if ((R.assumptions || []).length) h += `<section class="card sec"><h3>Assumptions (check these)</h3><ul>${R.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></section>`;
+  h += `<section class="card sec"><h3>Full deal sheet</h3><p class="sub">The same report as <code>fineprint compare</code>, with every source.</p>
+    <div class="downloads"><button class="btn ghost" id="dlMd">Deal sheet (.md)</button><button class="btn ghost" id="dlJson">All results (.json)</button></div>
+    <details><summary>Show it here</summary><div class="md">${md(d.sheet_md || "")}</div></details>
+    <p class="note" style="margin-top:12px">Needs a person: ${esc((lv.review_reasons || []).join("; "))}</p></section>`;
+
+  $("result").innerHTML = h;
+  letters.forEach(([v, t], i) => { const b = document.querySelector(`[data-letter="${i}"]`); if (b) b.onclick = () => download(short(v).replace(/[^A-Za-z0-9]+/g, "_") + "_letter.txt", t); });
+  if ($("dlCal")) $("dlCal").onclick = () => download("fineprint_dates.ics", nb.calendar_ics, "text/calendar");
+  $("dlMd").onclick = () => download("deal_sheet.md", d.sheet_md, "text/markdown");
+  $("dlJson").onclick = () => download("fineprint_results.json", JSON.stringify(d, null, 1), "application/json");
+  $("runInfo").textContent = ` This run: ${d.mode}, ${d.seconds} s${d.level.run && d.level.run.cost_usd ? `, model cost $${d.level.run.cost_usd.toFixed(4)}` : ", $0"}.`;
+  if (!quiet) $("result").scrollIntoView({behavior: "smooth", block: "start"});
+}
+</script>
+</body>
+</html>

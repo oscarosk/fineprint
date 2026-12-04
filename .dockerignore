@@ -1,0 +1,7 @@
+.git
+.venv
+**/__pycache__
+eval/blind/docs
+eval/judge/docs
+eval/realdocs/docs
+*.pyc

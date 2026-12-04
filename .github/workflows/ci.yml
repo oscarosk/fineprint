@@ -25,3 +25,18 @@ jobs:
         run: python eval/run_eval.py
       - name: Demo runs end to end
         run: fineprint demo
+
+  hosted-page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container
+        run: docker build -t fineprint-web .
+      - name: Run it and use it like a visitor
+        run: |
+          docker run -d -p 7860:7860 --name fpw fineprint-web
+          for i in $(seq 1 30); do curl -sf localhost:7860/healthz && break; sleep 1; done
+          curl -sf localhost:7860/ | grep -q "Compare the quotes"
+          curl -sf "localhost:7860/api/sample?package=SWGR-1" | grep -q '"ranking"'
+          curl -sf -F quotes=@data/sample/bids/xfmr_a.md -F quotes=@data/sample/bids/xfmr_b.md localhost:7860/api/compare | grep -q '"recommended"'
+          docker logs fpw

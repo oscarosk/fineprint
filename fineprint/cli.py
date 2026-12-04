@@ -20,6 +20,7 @@
   fineprint claim <contract> <letter>              audit a price-increase claim
   fineprint indices sync <SERIES_ID>               refresh an official index snapshot (needs internet)
   fineprint demo                                   run everything on the bundled sample project
+  fineprint web [--port 8765] [--no-browser]       the buyer's page in your browser: drop in quotes, get the deal sheet
 Add --llm to use the optional model reader (needs ANTHROPIC_API_KEY).
 """
 from __future__ import annotations
@@ -143,6 +144,9 @@ def main(argv: list[str] | None = None) -> int:
     cmd = a[0]
     if cmd == "compare":
         return _compare(a[1:], use_llm)
+    if cmd == "web":
+        from fineprint import web
+        return web.main(a[1:], use_llm)
     if cmd == "terms":
         _dump(sp.read_terms(a[1], use_llm=use_llm))
     elif cmd == "deadlines":

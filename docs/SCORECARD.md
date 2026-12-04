@@ -20,6 +20,7 @@ were left to a person, never guessed.
 
 | What a buyer gets | Command |
 |---|---|
+| **A page to use it**: drop in quotes, read the decision, download letters and dates; nothing to install for the [read-only demo](https://oscarosk.github.io/fineprint/demo/) | `fineprint web` |
 | The award, or a provisional one with **the one question that settles it** | `fineprint compare bids/ --rfq rfq.pdf` |
 | What each bid leaves out, side by side, with the bid's own prices for extras | same deal sheet |
 | True cost as a range, and the index rise at which the winner changes, in plain money | same deal sheet |
@@ -42,8 +43,10 @@ were left to a person, never guessed.
 
 ## Build quality (10%): "Easy to run, cost and speed per run, code quality"
 
-- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 86 tests.
-- Rules mode: $0, offline, about 3 s for four real quotes. With the model: about $0.001 per quote, 6 to 14 s each.
+- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 92 tests.
+- Rules mode: $0, offline, about 3 s for four real quotes. With the model: about $0.001 per short quote and 6 to 13 s;
+  about $0.006 and 40 s for a 29-page proposal. Each file is read by the model once; a re-run is free.
+- The buyer's page runs locally (`fineprint web`) or in the container (`Dockerfile`), which CI builds and uses on every push.
 - Seven MCP tools with one shared envelope; `python scripts/amber_demo.py` shows them called as Amber would.
 
 ## Why a judge might rank another entry higher
@@ -53,5 +56,6 @@ were left to a person, never guessed.
 - **The blind first run was weak** (23% recall) on a quote layout the rules had not seen. The fixes are general, but
   the later scores on those quotes are not blind.
 - **Alternatives named only by catalog number** (Rexel's quote) are still not recognised as alternative product sets.
-- **No clickable web app**: the product is a command, an MCP server and a Markdown deal sheet.
+- **The web page is deliberately simple**: one comparison at a time, no accounts or saved projects. The read-only demo
+  shows the bundled sample bids, not the real distributor quotes we tested on (those are not ours to republish).
 - **Answer keys are our own**, written with AI help and checked against the documents, not reviewed by an independent person.
