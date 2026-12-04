@@ -1,4 +1,5 @@
-"""Fine Print as an MCP server, so Amber (or any agent) can call each specialist directly.
+"""Fine Print as a Model Context Protocol (MCP) server, so Amber (or any agent) can call each specialist directly,
+or the whole chain at once with compare_quotes.
 
 Run:  fineprint-mcp           (stdio transport)
 Every call is appended to runs/log.jsonl.

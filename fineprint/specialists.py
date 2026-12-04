@@ -1,9 +1,13 @@
-"""The four Fine Print specialists. Each returns an Envelope (see schema.py).
+"""The Fine Print specialists. Each returns an Envelope (see schema.py), so one specialist's output feeds the next.
 
-read_terms      -> what each quote commits to, every value cited to page and line
-check_deadlines -> which terms will cost time: expiring quotes, held-order limits, warranty clocks
-level_true_cost -> which bid is really cheapest once the fine print is priced (as a range)
-audit_claim     -> is a vendor's price increase what the contract (or the official index) supports
+read_terms      -> what each quote commits to (price basis, escalation clause, validity, payment, warranty, LDs, tariffs,
+                   origin, lead time ...), every value cited to page and line
+check_scope     -> what each bid leaves out, side by side: excluded, priced separately, buyer's job, included, not said
+check_deadlines -> which terms will cost time: expiring quotes, lead time vs need-by, hold limits, warranty clocks
+level_true_cost -> which bid is really cheapest once the fine print is priced (a range, with the breaking point);
+                   uses read_terms + check_scope + check_deadlines + the official price index
+audit_claim     -> after award: is a vendor's price increase what the contract (or the official index) supports
+compare_quotes  -> (MCP) the whole chain in one call from raw quote files
 """
 from __future__ import annotations
 
