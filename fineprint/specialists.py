@@ -170,6 +170,11 @@ def deadlines_for_bid(pkg: dict, bid: dict, terms: list[Term]) -> dict:
                         f"{c['days_late']} days after the need-by date {pkg['need_on_site']}" +
                         (" (and later still once drawing approval time is added)" if lt.value.get("from") == "drawing approval" else "") + ".",
                 sources=[lt.source, Source(kind="user_input", ref="need_on_site", detail=str(pkg["need_on_site"]))]))
+    sdt = _first(terms, TermType.SHIP_DATE)
+    if not lt and not sdt and not bid.get("vendor_ready") and pkg.get("need_on_site"):
+        findings.append(Finding(code="arrival_unknown", severity="warning",
+            message=f"{bid['vendor']}: no lead time or delivery date found, so its arrival cannot be checked against the need-by date "
+                    f"{pkg['need_on_site']}. Ask for a firm delivery date before comparing on schedule."))
     if bid.get("vendor_ready") and pkg.get("need_on_site"):
         ship = _ship_date(pkg, bid)
         result["planned_ship"] = ship.isoformat()
@@ -331,28 +336,31 @@ def _provisional(rows: list[dict], no_price: list[str] | None = None, award_date
     lb = sorted(placeable, key=lambda r: r["true_cost"]["p50"])
     lead = lb[0]
     flips, asks = [], []
-    lead_items = [name(x) for x in lead.get("unpriced", []) if x != "price escalation"]
+    lead_late = any(x.startswith("lateness") for x in lead.get("unpriced", []))
+    lead_items = [name(x) for x in lead.get("unpriced", []) if x != "price escalation" and not x.startswith("lateness")]
     lead_moves = "price escalation" in lead.get("unpriced", [])
-    what_lead = _and(lead_items + (["price movement before shipment"] if lead_moves else []))
+    what_lead = _and(lead_items + (["price movement before shipment"] if lead_moves else []) + (["late delivery"] if lead_late else []))
     for r in lb[1:]:
         gap = r["true_cost"]["p50"] - lead["true_cost"]["p50"]
         if "price escalation" in r.get("unpriced", []) and r["bid_price"]:
             flips.append((gap, f"{r['vendor']} overtakes only if its price falls more than {gap / r['bid_price']:.1%} before shipment"))
-        if lead_items or lead_moves:
-            flips.append((gap, f"{lead['vendor']}'s {what_lead} add more than ${gap:,.0f}, which puts {r['vendor']} first"))
+        if (lead_items or lead_moves or lead_late) and r is lb[1]:  # only the closest rival matters: passing it changes the award
+            flips.append((gap, f"{lead['vendor']}'s {what_lead} could add more than ${gap:,.0f}, which puts {r['vendor']} first"))
     for r in unplaced:
         asks.append(f"{r['vendor']} cannot be placed until it confirms which price is binding and what it covers")
     for v in no_price or []:
         asks.append(f"{v} cannot be compared: no price was found in its bid")
     if award_date and lead.get("quote_expires") and lead["quote_expires"] < str(award_date):
         asks.insert(0, f"{lead['vendor']}'s quote expires on {lead['quote_expires']}, before the award date: get a written extension first")
-    if lead_items or lead_moves:
-        parts = ([f"firm prices for its {_and(lead_items)}"] if lead_items else []) + (["a firm price, or a cap on increases"] if lead_moves else [])
-        asks.insert(0, f"The one question that settles it: ask {lead['vendor']} for {' and '.join(parts)}. "
-                       f"{'Those are' if len(lead_items) + lead_moves > 1 else 'That is'} the only open costs that can change the award")
+    if lead_items or lead_moves or lead_late:
+        parts = (([f"firm prices for its {_and(lead_items)}"] if lead_items else []) + (["a firm price, or a cap on increases"] if lead_moves else [])
+                 + (["a firm delivery date"] if lead_late else []))
+        asks.insert(0, f"The one question that settles it: ask {lead['vendor']} for {_and(parts)}. "
+                       + ("Those are the only open costs that can change the award" if len(lead_items) + lead_moves + lead_late > 1
+                          else "That is the only open cost that can change the award"))
     margin = lb[1]["true_cost"]["p50"] - lead["true_cost"]["p50"] if len(lb) > 1 else None
     lapsed = bool(award_date and lead.get("quote_expires") and lead["quote_expires"] < str(award_date))
-    settled = (not lead_items and not lead_moves and not unplaced and not no_price and not lapsed
+    settled = (not lead_items and not lead_moves and not lead_late and not unplaced and not no_price and not lapsed
                and not any("falls more than" in f[1] for f in flips))
     head = (f"Provisional award: {lead['vendor']}. It leads on every cost that can be priced"
             + (f", by ${margin:,.0f} over {lb[1]['vendor']}" if margin is not None else "") + ".")
@@ -549,6 +557,11 @@ def quick_project(files: list[str], need_by: str | None = None, award_by: str | 
             assumptions.append(f"Escalation benchmarked on {hit[1]}, chosen because the quotes mention that equipment. Use --index to change.")
         else:
             assumptions.append("No official price index matched the equipment: escalation is not priced. Use --index SERIES_ID.")
+    today = _d(as_of) if as_of else date.today()
+    if need_by and _d(need_by) < today:
+        assumptions.append(f"CHECK: the need-by date {need_by} is before {today}: every quoted lead time will look late.")
+    if award_by and _d(award_by) < today:
+        assumptions.append(f"CHECK: the award date {award_by} is before {today}: quote-expiry checks use that past date.")
     if delay_cost_per_week:
         pkg["delay_cost_per_week"] = float(delay_cost_per_week)
         assumptions.append(f"Each week of late arrival after the need-by date costs you ${float(delay_cost_per_week):,.0f} (your figure).")
@@ -702,6 +715,8 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                     row["ship_assumed"] = f"shipment taken from the bid's own date: {sdt.summary}"
             else:
                 row["arrival"] = None
+                if pkg.get("need_on_site") and pkg.get("delay_cost_per_week") and not bid.get("vendor_ready"):
+                    row.setdefault("open_costs", []).append("lateness (no delivery date stated)")
         row["delay_escalation_usd"] = delay
         er = _escalation_range(terms, price, pkg.get("index_series"), as_of, ship,
                                lookback=int(pkg.get("escalation_lookback_months", DEFAULT_LOOKBACK)))
@@ -709,7 +724,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         curves[bid["vendor"]] = (price + ex + loss_total + delay, price, er.get("_curve"), er.get("series"),
                                  er.get("months_ahead", 0), er.get("_lookback"))
         sources += er.get("sources", [])
-        row["unpriced"] = [f"excluded {ITEM_NAME.get(x, x.replace('_', ' '))}" for x in unpriced]
+        row["unpriced"] = [f"excluded {ITEM_NAME.get(x, x.replace('_', ' '))}" for x in unpriced] + row.pop("open_costs", [])
         if two_prices:
             row["unpriced"].insert(0, "which price is binding")
         if alt_sets:

@@ -42,7 +42,7 @@ were left to a person, never guessed.
 
 ## Build quality (10%): "Easy to run, cost and speed per run, code quality"
 
-- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 81 tests.
+- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 82 tests.
 - Rules mode: $0, offline, about 3 s for four real quotes. With the model: about $0.001 per quote, 6 to 14 s each.
 - Seven MCP tools with one shared envelope; `python scripts/amber_demo.py` shows them called as Amber would.
 

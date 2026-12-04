@@ -34,6 +34,15 @@ def market() -> dict:
             "names": [d["name"] for d in docs]}
 
 
+def _validity_norm(mk: dict) -> str | None:
+    """'30 days in 6 of 7 manufacturers' terms': the most common stated validity and how many share it."""
+    from collections import Counter
+    if not mk["validity_days"]:
+        return None
+    days, n = Counter(mk["validity_days"]).most_common(1)[0]
+    return f"{n} of {mk['n']} manufacturers' standard terms hold a quote {days:g} days"
+
+
 def _src(url_name: str) -> Source:
     return Source(kind="method", ref="market_terms.json", detail=url_name)
 
@@ -116,8 +125,7 @@ def brief(level_env: Envelope, terms_by_vendor: dict[str, list[Term]], award_dat
             ext = (award_date + timedelta(days=30)).isoformat()
             asks.append(_ask(v, f"quote validity extended to {ext}", f"the quote expires {r['quote_expires']}, before the award on {award_date}.",
                              None, None, kind="keeps the price", strength="easy", to_vendor=f"Please extend your quotation's validity to {ext}.",
-                             norm=f"standard validity is {max(mk['validity_days'])} days in {len(mk['validity_days'])} of {mk['n']} manufacturers' terms"
-                             if mk["validity_days"] else None))
+                             norm=_validity_norm(mk)))
         w = first(TermType.WARRANTY)
         if w:
             wi, ws_ = w.value.get("from_install_months"), w.value.get("from_shipment_months")
@@ -142,6 +150,8 @@ def brief(level_env: Envelope, terms_by_vendor: dict[str, list[Term]], award_dat
     leader_open = bool(leader and leader.get("unpriced"))
     if len(rows) >= 2 and not leader_open:
         for r in ordered[1:]:
+            if r.get("unpriced"):
+                continue  # its own open costs would only add to it: a concession on a lower bound could promise a win it cannot have
             gap = r["true_cost"]["p50"] - leader["true_cost"]["p50"]
             options = []
             if (r.get("escalation") or {}).get("p50"):

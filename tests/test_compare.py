@@ -57,3 +57,14 @@ def test_quick_project_states_every_default(tmp_path):
     proj, pkg = sp.quick_project(QUOTES, as_of="2026-12-03", workdir=str(tmp_path))
     a = json.loads(Path(proj).read_text())["packages"][0]["assumptions"]
     assert len(a) >= 4 and any("file names" in x for x in a) and any("allowances" in x for x in a)
+
+
+def test_a_bid_with_no_delivery_date_does_not_escape_lateness(tmp_path, capsys):
+    a = tmp_path / "a.md"
+    a.write_text("Quotation\n\nTotal price: $100,000\n\nPrice is firm.\n", encoding="utf-8")
+    e = tmp_path / "e.md"
+    e.write_text("Quotation\n\nTotal price: $95,000\n\nPrice is firm.\n\nLead time: 60 weeks ARO\n", encoding="utf-8")
+    out = _json([str(a), str(e), "--as-of", "2026-12-03", "--need-by", "2026-06-01", "--delay-cost", "10000"], capsys)
+    prov = out["result"]["provisional"]
+    assert prov["leader"] == "A" and "a firm delivery date" in prov["ask"]  # A's unknown arrival is the open question
+    assert any(x.startswith("CHECK: the need-by date") for x in out["result"]["assumptions"])

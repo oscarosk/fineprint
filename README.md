@@ -25,7 +25,7 @@ to make that decision with a buyer:
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 81 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 82 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -172,6 +172,8 @@ the other results are unchanged (`eval/results_ai_mode_2026-12-03.md`).
 
 The default mode is the private one: rules only, **no model, no network, no data leaves the machine**, $0 per run, one
 command to install. Its accuracy on real documents next to the cloud model mode:
+
+Rules-only figures are re-run on the current code; the model-mode figures were measured on 3 and 4 December 2026.
 
 | Test | Rules only (offline) | Rules + Claude Haiku 5.5 |
 |---|---|---|
