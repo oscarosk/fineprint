@@ -1,12 +1,13 @@
 """Command line: fineprint <command> ...
 
-  fineprint compare <quote> <quote> [...] [options] compare your own quotes in one step (PDF, .txt or .md)
+  fineprint compare <quote|folder> [...] [options]  compare your own quotes in one step (PDF, Excel, CSV, Word, .txt, .md)
       --need-by YYYY-MM-DD     date the equipment is needed on site (prices escalation, holds, storage)
       --award-by YYYY-MM-DD    planned award date (default: today) for quote-expiry checks
       --energize YYYY-MM-DD    energization date, for warranty cover
       --index SERIES_ID        official price index, e.g. WPU1175 (default: chosen from the equipment named)
       --allowance item=value   your estimate for excluded scope, e.g. freight=1.5% rigging=18000 (repeatable)
       --delay-cost 50000       what each week of late arrival after the need-by date costs you (prices lateness)
+      --rfq rfq.pdf            read the scope list from the RFQ (known items: freight, start-up, training ...)
       --scope "a,b,c"          your scope list: each item is marked left out / extra cost / included / not said per bid
       --vendors "A,B,C"        vendor names (default: file names)
       --json                   structured output instead of the deal sheet
@@ -48,9 +49,9 @@ def _allowance(spec: str) -> tuple[str, float]:
 
 
 def _compare(args: list[str], use_llm: bool) -> int:
-    from fineprint.docs import load
+    from fineprint.docs import SUPPORTED, load
     opts = {"--need-by": None, "--award-by": None, "--energize": None, "--index": None, "--vendors": None, "--as-of": None,
-            "--scope": None, "--delay-cost": None}
+            "--scope": None, "--delay-cost": None, "--rfq": None}
     files, allowances, as_json, i = [], {}, False, 0
     while i < len(args):
         x = args[i]
@@ -66,13 +67,29 @@ def _compare(args: list[str], use_llm: bool) -> int:
         else:
             files.append(x)
             i += 1
+    expanded = []
+    for f in files:  # a folder stands for every quote in it
+        p = Path(f)
+        if p.is_dir():
+            expanded += sorted(str(x) for x in p.iterdir() if x.suffix.lower() in SUPPORTED and not x.name.startswith(("~", ".")))
+        else:
+            expanded.append(f)
+    files = expanded
+    scope = [x.strip() for x in opts["--scope"].split(",") if x.strip()] if opts["--scope"] else []
+    if opts["--rfq"]:
+        from fineprint.extract.scope import rfq_checklist
+        if not Path(opts["--rfq"]).exists():
+            print(f"--rfq {opts['--rfq']}: file not found")
+            return 2
+        files = [f for f in files if Path(f).resolve() != Path(opts["--rfq"]).resolve()]  # the RFQ is not a bid
+        scope = list(dict.fromkeys(scope + rfq_checklist(load(opts["--rfq"]))))
     problems = []
     for f in files:
         p = Path(f)
         if not p.exists():
             problems.append(f"{f}: file not found")
-        elif p.suffix.lower() not in (".pdf", ".txt", ".md"):
-            problems.append(f"{f}: {p.suffix or 'this'} files are not supported yet; save it as PDF or text")
+        elif p.suffix.lower() not in SUPPORTED:
+            problems.append(f"{f}: {p.suffix or 'this'} files are not supported yet; save it as PDF, Excel, Word or text")
         else:
             try:
                 d = load(p)
@@ -92,7 +109,7 @@ def _compare(args: list[str], use_llm: bool) -> int:
         return 2
     proj, pkg = sp.quick_project(files, need_by=opts["--need-by"], award_by=opts["--award-by"], energize=opts["--energize"],
                                  index=opts["--index"], allowances=allowances or None, as_of=opts["--as-of"], vendors=vendors,
-                                 scope=[x.strip() for x in opts["--scope"].split(",") if x.strip()] if opts["--scope"] else None,
+                                 scope=scope or None,
                                  delay_cost_per_week=float(opts["--delay-cost"].replace(",", "").replace("$", "")) if opts["--delay-cost"] else None)
     if as_json:
         _dump(sp.level_true_cost(proj, pkg, use_llm=use_llm))

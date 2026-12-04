@@ -74,7 +74,13 @@ def _src(doc: Document, page: int, line: int, text: str) -> Source:
 
 
 def _sentences(doc: Document):
-    """Yield (page, line, sentence) with sentences that may wrap across lines within a page."""
+    """Yield (page, line, sentence) with sentences that may wrap across lines within a page. Spreadsheet rows stand alone."""
+    if getattr(doc, "kind", "text") == "table":
+        for p in doc.pages:
+            for i, line in enumerate(p.lines, start=1):
+                if line.strip():
+                    yield p.number, i, line.strip()
+        return
     for p in doc.pages:
         buf, start = "", None
         for i, line in enumerate(p.lines, start=1):
@@ -461,8 +467,11 @@ def extract(doc: Document) -> list[Term]:
                 f"Bid price {cur} {m.group(1)}", page, line, s, 0.9)
         # Invoice-style quotes and bid forms: "Bid Amount: $80,988.00", "Grand Total $336,822.73", "Net Amount $ 110,121.42",
         # "AMOUNT DUE: 254,626.58". A plain "Total" or "Subtotal" is skipped: it is often before tax.
-        labelled = [(m.group(1), m.group(2)) for m in re.finditer(
-            r"\b(bid amount|grand total|net amount|amount due|total amount|quote total)\s*[:\-]?\s*(?:US\$|USD\s?|\$)?\s?(\d[\d,]*\.\d{2})\b", s, re.I)]
+        # an amount counts if it looks like money: cents, a $ sign or thousands separators ("1,188,000"), never a bare "12"
+        labelled = [(m.group(1), m.group(3)) for m in re.finditer(
+            r"\b(bid amount|grand total|net amount|amount due|total amount|quote total)\s*[:\-]?\s*(US\$|USD\s?|\$)?\s?"
+            r"(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+\.\d{2})\b", s, re.I)
+            if m.group(2) or "," in m.group(3) or "." in m.group(3)]
         if not labelled:  # table cells extracted out of order: "254,626.58AMOUNT DUE:"
             labelled = [(m.group(2), m.group(1)) for m in re.finditer(r"(\d[\d,]*\.\d{2})\s{0,2}(amount due|grand total|net amount)\s*:", s, re.I)]
         for label_txt, amount in labelled:

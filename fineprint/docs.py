@@ -20,6 +20,7 @@ class Page:
 class Document:
     name: str
     pages: list[Page] = field(default_factory=list)
+    kind: str = "text"  # "table" for spreadsheets: every row is read on its own, and cited by its row number
 
     @property
     def text(self) -> str:
@@ -31,17 +32,84 @@ class Document:
                 yield p.number, i, line
 
 
+SUPPORTED = (".pdf", ".txt", ".md", ".xlsx", ".xlsm", ".csv", ".docx")
+
+
 def load(path: str | Path) -> Document:
-    """Load a PDF, .txt or .md file. Markdown/text files may mark pages with a line '--- page N ---'."""
+    """Load a quote: PDF, Excel (.xlsx), CSV, Word (.docx), .txt or .md.
+
+    Pages and lines are what a citation points to: a PDF page, an Excel sheet (one line per row, cells separated by two
+    spaces), a CSV file (one page), or a Word document (one page; paragraphs and table rows are lines). Text files may
+    mark pages with a line '--- page N ---'.
+    """
     path = Path(path)
-    if path.suffix.lower() == ".pdf":
+    suf = path.suffix.lower()
+    if suf == ".pdf":
         from pypdf import PdfReader
 
         reader = PdfReader(str(path))
         pages = [Page(i + 1, (pg.extract_text() or "").splitlines()) for i, pg in enumerate(reader.pages)]
         return Document(path.name, pages)
+    if suf in (".xlsx", ".xlsm"):
+        from openpyxl import load_workbook
+
+        wb = load_workbook(str(path), data_only=True, read_only=True)
+        pages = []
+        for i, ws in enumerate(wb.worksheets, start=1):
+            lines = []
+            for row in ws.iter_rows():
+                cells = [_cell_text(c) for c in row]
+                lines.append("  ".join(c for c in cells if c))
+            pages.append(Page(i, lines))
+        return Document(path.name, pages, kind="table")
+    if suf == ".csv":
+        import csv
+
+        with open(path, newline="", encoding="utf-8-sig", errors="replace") as f:
+            lines = ["  ".join(c.strip() for c in row if c.strip()) for row in csv.reader(f)]
+        return Document(path.name, [Page(1, lines)], kind="table")
+    if suf == ".docx":
+        return Document(path.name, [Page(1, _docx_lines(path))])
     raw = path.read_text(encoding="utf-8", errors="replace")
     return from_text(path.name, raw)
+
+
+def _cell_text(c) -> str:
+    v = c.value
+    if v is None:
+        return ""
+    if isinstance(v, float) or (isinstance(v, int) and not isinstance(v, bool)):
+        fmt = (getattr(c, "number_format", "") or "")
+        if "$" in fmt or "0.00" in fmt or isinstance(v, float):
+            return ("$" if "$" in fmt else "") + f"{v:,.2f}"   # money in a sheet: always two decimals, as printed
+        return f"{v:,}" if abs(v) >= 1000 else str(v)
+    if hasattr(v, "isoformat"):
+        return v.date().isoformat() if hasattr(v, "date") else v.isoformat()
+    return str(v).strip()
+
+
+def _docx_lines(path: Path) -> list[str]:
+    """Paragraphs and table rows of a Word file, in document order, read straight from its XML (no extra library)."""
+    import zipfile
+    from xml.etree import ElementTree as ET
+
+    w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    with zipfile.ZipFile(path) as z:
+        root = ET.fromstring(z.read("word/document.xml"))
+    body = root.find(f"{w}body")
+    out: list[str] = []
+
+    def text(el) -> str:
+        return "".join(t.text or "" for t in el.iter(f"{w}t"))
+
+    for el in list(body) if body is not None else []:
+        if el.tag == f"{w}p":
+            out.append(text(el))
+        elif el.tag == f"{w}tbl":
+            for tr in el.iter(f"{w}tr"):  # each table row is its own unit: a blank line after it ends the sentence
+                out.append("  ".join(x for x in (text(tc).strip() for tc in tr.iter(f"{w}tc")) if x))
+                out.append("")
+    return out
 
 
 def from_text(name: str, raw: str) -> Document:

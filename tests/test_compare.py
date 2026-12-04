@@ -45,10 +45,12 @@ def test_unreadable_or_unsupported_files_are_refused_clearly(tmp_path, capsys):
     blank = tmp_path / "scan.txt"
     blank.write_text("   ", encoding="utf-8")
     sheet = tmp_path / "bids.xlsx"
-    sheet.write_bytes(b"PK\x03\x04")
-    assert cli.main(["compare", str(blank), str(sheet), str(tmp_path / "missing.pdf")]) == 2
+    sheet.write_bytes(b"PK\x03\x04")  # a broken Excel file
+    other = tmp_path / "bid.pages"
+    other.write_bytes(b"x")
+    assert cli.main(["compare", str(blank), str(sheet), str(other), str(tmp_path / "missing.pdf")]) == 2
     msg = capsys.readouterr().out
-    assert "no readable text" in msg and "not supported" in msg and "not found" in msg
+    assert "no readable text" in msg and "could not be read" in msg and "not supported" in msg and "not found" in msg
 
 
 def test_quick_project_states_every_default(tmp_path):

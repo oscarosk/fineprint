@@ -146,9 +146,13 @@ def deadlines_for_bid(pkg: dict, bid: dict, terms: list[Term]) -> dict:
             if as_of:
                 left = (q["expires"] - as_of).days
                 when = (f"today ({q['expires']})" if left == 0 else f"in {left} days ({q['expires']})" if left > 0
-                        else f"{-left} days ago ({q['expires']}); it has already lapsed")
+                        else None)
+            msg = (f"{bid['vendor']}: quote lapsed on {q['expires']}, {-left} days ago. Ask for a fresh quote or a written extension "
+                   f"before relying on this price." if when is None else
+                   f"{bid['vendor']}: quote expires {when}, {q['days_after_expiry']} days before the planned award on {pkg['award_date']}. "
+                   f"Price and slot can be withdrawn; accept or get a written extension before it lapses.")
             findings.append(Finding(code="quote_expires_before_award", severity="critical", due=q["expires"], days=q["days_after_expiry"],
-                                    message=f"{bid['vendor']}: quote expires {when}, {q['days_after_expiry']} days before the planned award on {pkg['award_date']}. Price and slot can be withdrawn; accept or get a written extension before it lapses.",
+                                    message=msg,
                                     sources=[x.source for x in (qd, qv) if x] + [Source(kind="user_input", ref="award_date", detail=str(pkg["award_date"]))]))
     elif pkg.get("award_date"):
         msg = (f"{bid['vendor']}: the quote is valid {qv.value['days']} days, but the date it counts from was not found, so the expiry "
@@ -232,6 +236,8 @@ def check_deadlines(project_path: str, package_id: str, use_llm: bool | None = N
 
 
 # ---------------------------------------------------------------- 3. level_true_cost
+ITEM_NAME = {"startup_commissioning": "start-up", "field_service": "field service", "spare_parts": "spare parts",
+             "anchor_bolts": "anchor bolts", "oil_gas": "oil fill"}
 CORE_KEYS = ("freight", "offloading", "rigging", "startup_commissioning")  # needed to land and start any equipment
 LEVEL_KEYS = {"freight", "offloading", "rigging", "startup_commissioning", "field_service", "installation", "testing", "training",
               "cable", "anchor_bolts", "oil_gas", "storage", "permits"}  # scope a buyer must pay for to land working equipment
@@ -306,7 +312,7 @@ def _exclusion_allowances(items: dict[str, dict], price: float, allow: dict, ski
     return total, est, lines, srcs, unpriced
 
 
-def _provisional(rows: list[dict]) -> dict:
+def _provisional(rows: list[dict], no_price: list[str] | None = None, award_date=None) -> dict:
     """Who leads on every cost that can be priced, and which unknowns could still change that.
 
     An unknown is decision-critical only if it could close the gap. An unpriced extra on a bid that already trails can only
@@ -320,7 +326,7 @@ def _provisional(rows: list[dict]) -> dict:
     if not placeable:
         return {"settled": False, "leader": None, "message": "No bid can be placed yet: every price is in doubt. "
                 + " ".join(f"Ask {r['vendor']} which price is binding and what it covers." for r in unplaced), "ask": None}
-    nice = {"startup commissioning": "start-up", "offloading": "offloading", "field service": "field service"}
+    nice = {"startup commissioning": "start-up"}
     name = lambda x: nice.get(x.replace("excluded ", "").replace("_", " "), x.replace("excluded ", "").replace("_", " "))  # noqa: E731
     lb = sorted(placeable, key=lambda r: r["true_cost"]["p50"])
     lead = lb[0]
@@ -336,12 +342,18 @@ def _provisional(rows: list[dict]) -> dict:
             flips.append((gap, f"{lead['vendor']}'s {what_lead} add more than ${gap:,.0f}, which puts {r['vendor']} first"))
     for r in unplaced:
         asks.append(f"{r['vendor']} cannot be placed until it confirms which price is binding and what it covers")
+    for v in no_price or []:
+        asks.append(f"{v} cannot be compared: no price was found in its bid")
+    if award_date and lead.get("quote_expires") and lead["quote_expires"] < str(award_date):
+        asks.insert(0, f"{lead['vendor']}'s quote expires on {lead['quote_expires']}, before the award date: get a written extension first")
     if lead_items or lead_moves:
         parts = ([f"firm prices for its {_and(lead_items)}"] if lead_items else []) + (["a firm price, or a cap on increases"] if lead_moves else [])
         asks.insert(0, f"The one question that settles it: ask {lead['vendor']} for {' and '.join(parts)}. "
                        f"{'Those are' if len(lead_items) + lead_moves > 1 else 'That is'} the only open costs that can change the award")
     margin = lb[1]["true_cost"]["p50"] - lead["true_cost"]["p50"] if len(lb) > 1 else None
-    settled = not lead_items and not lead_moves and not unplaced and not any("falls more than" in f[1] for f in flips)
+    lapsed = bool(award_date and lead.get("quote_expires") and lead["quote_expires"] < str(award_date))
+    settled = (not lead_items and not lead_moves and not unplaced and not no_price and not lapsed
+               and not any("falls more than" in f[1] for f in flips))
     head = (f"Provisional award: {lead['vendor']}. It leads on every cost that can be priced"
             + (f", by ${margin:,.0f} over {lb[1]['vendor']}" if margin is not None else "") + ".")
     if settled:
@@ -565,6 +577,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
     as_of = _d(proj.get("as_of", date.today().isoformat()))
     pkg["_as_of"] = as_of.isoformat()
     rows, findings, reasons, sources = [], [], [], []
+    no_price: list[str] = []
     curves: dict = {}
     read_cache = {}
     for bid in pkg["bids"]:  # read every bid first: items that every bid leaves out cannot change the order
@@ -606,12 +619,18 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         for f in env.findings:
             if f.code == "instruction_in_document":
                 f.message = f"{bid['vendor']}: quote d" + f.message[1:]
+            elif not f.message.startswith(bid["vendor"]):
+                f.message = f"{bid['vendor']}: " + f.message[0].lower() + f.message[1:]  # eight bids: every line names its vendor
         findings += env.findings
         price_t = _first(terms, TermType.BID_PRICE)
         if not price_t:
             reasons.append(f"{bid['vendor']}: no bid price found")
+            no_price.append(bid["vendor"])
+            findings.append(Finding(code="no_bid_price", severity="critical",
+                                    message=f"{bid['vendor']}: no price found in the bid, so it cannot be compared. Check the file, "
+                                            f"or ask the vendor for its total price."))
             continue
-        two_prices = [f for f in env.findings if f.code == "conflicting_terms" and f.message.startswith("The price is stated two ways")]
+        two_prices = [f for f in env.findings if f.code == "conflicting_terms" and "price is stated two ways" in f.message]
         alt_sets = any(f.code == "alternate_product_sets" for f in env.findings)
         if alt_sets:
             reasons.append(f"{bid['vendor']}: quotes alternative product sets; not ranked until it is clear which set its price covers")
@@ -642,6 +661,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         ship = None
         d = deadlines_for_bid(pkg, bid, terms)
         findings += d["findings"]
+        row["quote_expires"] = d["result"].get("quote_expires")
         if d["result"].get("planned_ship"):
             ship = _d(d["result"]["planned_ship"])
             delay = d["result"].get("delay_escalation_usd", 0.0)
@@ -689,7 +709,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         curves[bid["vendor"]] = (price + ex + loss_total + delay, price, er.get("_curve"), er.get("series"),
                                  er.get("months_ahead", 0), er.get("_lookback"))
         sources += er.get("sources", [])
-        row["unpriced"] = [f"excluded {x.replace('_', ' ')}" for x in unpriced]
+        row["unpriced"] = [f"excluded {ITEM_NAME.get(x, x.replace('_', ' '))}" for x in unpriced]
         if two_prices:
             row["unpriced"].insert(0, "which price is binding")
         if alt_sets:
@@ -722,7 +742,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
     rows.sort(key=lambda r: r["true_cost"]["p50"])
     incomplete = [r for r in rows if r.get("unpriced")]
     if incomplete and len(rows) >= 2:
-        prov = _provisional(rows)
+        prov = _provisional(rows, no_price, pkg.get("award_date"))
         what = "; ".join(f"{r['vendor']}: {', '.join(r['unpriced'])}" for r in incomplete)
         if prov["settled"]:
             # Every unknown can only add cost to bids that already trail: the order cannot change. Say so, and go on to rank.
@@ -738,6 +758,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
             return Envelope(specialist="level_true_cost",
                             result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows, "breaking_point": None,
                                     "recommended": None, "provisional": prov, "too_close_to_call": False, "ranking_withheld": True,
+                                    "not_compared": no_price,
                                     "assumptions": pkg.get("assumptions", []), "requires_approval": True},
                             findings=findings, sources=sources, confidence=0.4, needs_human=True,
                             review_reasons=reasons + ["An award is always approved by a person"])
@@ -811,6 +832,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                             "breaking_point": {k: v for k, v in (bp or {}).items() if k != "message"} or None,
                             "recommended": rows[0]["vendor"] if len(rows) >= 2 and not too_close else None,
                             "single_quote": len(rows) == 1,
+                            "not_compared": no_price,
                             "too_close_to_call": too_close,
                             "assumptions": pkg.get("assumptions", []),
                             "requires_approval": True},

@@ -7,6 +7,7 @@ dependencies = [
   "pydantic>=2.6",
   "pypdf>=7.2",  # 7.2+ extracts real vendor PDFs noticeably more cleanly; results are measured with it
   "mcp>=1.2",
+  "openpyxl>=3.1",  # Excel price sheets and bid forms
 ]
 
 [project.optional-dependencies]

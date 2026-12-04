@@ -24,7 +24,7 @@ mcp = _Server("fineprint")
 # The call log lives in the user's home folder (or FINEPRINT_LOG): an MCP client may start the server in a folder it
 # cannot write to, and a log must never break a call.
 LOG = Path(os.getenv("FINEPRINT_LOG") or (Path.home() / ".fineprint" / "log.jsonl"))
-SUPPORTED = (".pdf", ".txt", ".md")
+from fineprint.docs import SUPPORTED  # noqa: E402
 
 
 def _check_files(paths: list[str]) -> list[str]:
@@ -38,7 +38,7 @@ def _check_files(paths: list[str]) -> list[str]:
         elif not p.exists():
             out.append(f"{f}: file not found")
         elif p.suffix.lower() not in SUPPORTED:
-            out.append(f"{f}: {p.suffix or 'this'} files are not supported yet; save it as PDF or text")
+            out.append(f"{f}: {p.suffix or 'this'} files are not supported yet; save it as PDF, Excel, Word or text")
         else:
             try:
                 if len(load(p).text.strip()) < 40:

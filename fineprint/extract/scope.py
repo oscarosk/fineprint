@@ -103,6 +103,12 @@ def _logical_lines(doc: Document, stop: int | None):
     Proposal pages are lists and tables more than prose, so lines are joined only when one clearly continues the last
     (no bullet or clause number, previous line not finished). Each unit is then split into sentences.
     """
+    if getattr(doc, "kind", "text") == "table":
+        for p in doc.pages:
+            for i, line in enumerate(p.lines, start=1):
+                if line.strip():
+                    yield p.number, i, line.strip(), line.strip()
+        return
     for p in doc.pages:
         if stop and p.number >= stop:
             return
@@ -331,3 +337,17 @@ def match_checklist(items: list[dict], doc: Document, checklist: list[str]) -> l
             rows.append({"item": want, "status": "not_mentioned", "page": None, "line": None, "quote": None,
                          "note": "the bid does not say; ask the vendor before comparing"})
     return rows
+
+
+def rfq_checklist(doc: Document) -> list[str]:
+    """The scope items an RFQ names, as a checklist for leveling: every known item it mentions, in order of first mention.
+
+    Only items from the known vocabulary are taken, so a long RFQ never becomes a list of sentences. Items the RFQ asks
+    for but this vocabulary does not know still need the buyer's --scope list.
+    """
+    seen: list[str] = []
+    for _, _, line in doc.iter_lines():
+        for k, lab, rx, _cost in _CAT:
+            if rx.search(line) and lab not in seen:
+                seen.append(lab)
+    return seen

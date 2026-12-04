@@ -63,11 +63,15 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
         out += ["## Cost so far (lower bounds, not a ranking)", "", "| Vendor | Bid price | Priced so far | Not priced yet | Price basis |", "|---|---|---|---|---|"]
         for r in rows:
             out.append(f"| {r['vendor']} | {_m(r['bid_price'])} | at least {_m(r['true_cost']['p50'])} | {', '.join(r.get('unpriced', [])) or 'none'} | {r['escalation']['basis'].replace('_',' ')} |")
+        for v in lv.result.get("not_compared", []):
+            out.append(f"| {v} | not found | not compared | its price: check the file or ask the vendor | n/a |")
     else:
         out += ["## True cost by bid", "", "| Rank | Vendor | Bid price | True cost P10 | P50 | P90 | Price basis |", "|---|---|---|---|---|---|---|"]
         for i, r in enumerate(rows, 1):
             tc = r["true_cost"]
             out.append(f"| {i} | {r['vendor']} | {_m(r['bid_price'])} | {_m(tc['p10'])} | {_m(tc['p50'])} | {_m(tc['p90'])} | {r['escalation']['basis'].replace('_',' ')} |")
+        for v in lv.result.get("not_compared", []):
+            out.append(f"| – | {v} | not found | | | | not compared: no price in the bid |")
     out += ["", "## What makes up each true cost", ""]
     for r in rows:
         esc = r["escalation"]

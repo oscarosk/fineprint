@@ -19,7 +19,7 @@ one leave out?"**, with every number traced to the bid's own words, an official 
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 71 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 76 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -29,19 +29,28 @@ only the model found is shown for review, never priced.
 ## Compare your own quotes in one command
 
 ```bash
-fineprint compare quote1.pdf quote2.pdf quote3.pdf --need-by 2027-09-15 --scope "freight,start-up,training"
+fineprint compare bids/ --rfq rfq.pdf --need-by 2027-09-15          # a folder of quotes, scope list read from the RFQ
+fineprint compare a.pdf b.xlsx c.docx --scope "freight,start-up,training" --delay-cost 50000
 ```
 
-Works on PDF, `.txt` or `.md` quotes. Every default it uses is printed under **Assumptions (check these)**, and nothing
-missing is made up:
+Works on PDF, Excel (`.xlsx`), CSV, Word (`.docx`), `.txt` or `.md` quotes, given one by one or as a folder. Every
+default it uses is printed under **Assumptions (check these)**, and nothing missing is made up:
+
+- **It always answers.** When costs are still unknown it gives a **provisional award**: the bid that leads on every
+  cost that can be priced, what could still change that, and **the one question that settles it**. An open cost on a
+  bid that already trails can only make it costlier, so only the leader's own open costs, a price that could still
+  fall, or a bid whose price is in doubt can change the award. When none can, it says so and ranks.
+- **Arrival is part of the decision.** Every bid gets an arrival date from its own lead time or ship date. With
+  `--need-by`, late arrivals are flagged; with `--delay-cost` (what a week of lateness costs you), they are priced.
 
 - **What each bid leaves out** is shown side by side: *left out*, *extra cost* (priced as an option, with the bid's own
   price when it gives one), *your job* (the bid makes it the buyer's responsibility), *included* or *not said*.
   "Not said" is never guessed: the vendor is asked.
-- **Excluded scope is priced** from your estimate (`--allowance freight=1.5% --allowance rigging=18000`) or, if the bid
-  prices the item itself, from that cited figure. Items every bid leaves out do not change the order and are not priced.
-- **No `--need-by` date?** Escalation on prices that can move is not priced, so Fine Print **does not rank the bids**.
-  It shows lower bounds and says exactly what is missing for each vendor.
+- **Excluded scope is priced** from your estimate (`--allowance freight=1.5% --allowance rigging=18000`), else from the
+  bid's own price for it, else from what the other bidders priced it at (an estimate, each cited). Items every bid
+  leaves out do not change the order and are not priced.
+- **No `--need-by` date?** Prices that can move are priced up to each vendor's own quoted shipment (award plus its
+  lead time, or a stated ship date). A bid with neither keeps its escalation open, and that is said.
 - **Price index** is chosen from the equipment the quotes name (switchgear: BLS WPU1175) and stated; override with `--index`.
 - Other options: `--award-by` (quote-expiry checks, default today), `--energize` (warranty cover), `--vendors "A,B,C"`, `--json`.
 - A scanned PDF with no text, an unsupported file type or a missing file is refused with a clear message, never guessed at.
