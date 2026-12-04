@@ -46,13 +46,16 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
     lv = sp.level_true_cost(project_path, package_id, use_llm=use_llm)
     rows = lv.result["ranking"]
     head = (f"As of {lv.result['as_of']}. Recommended (needs approval): **{lv.result['recommended']}**" if lv.result.get("recommended")
-            else f"As of {lv.result['as_of']}. **Not ranked yet**: costs that could change the order are missing; see below." if lv.result.get("ranking_withheld")
+            else (f"As of {lv.result['as_of']}. **{lv.result['provisional']['message'].split('. ')[0]}.** Not final: see the one question that settles it, below."
+                  if (lv.result.get("provisional") or {}).get("leader") else
+                  f"As of {lv.result['as_of']}. **Not ranked yet**: costs that could change the order are missing; see below.") if lv.result.get("ranking_withheld")
             else f"As of {lv.result['as_of']}. **One quote reviewed**: nothing to compare it with, so no recommendation." if lv.result.get("single_quote")
             else f"As of {lv.result['as_of']}. **Too close to call on cost alone**: see why, and what settles it, below.")
     out = [f"# Deal risk sheet: {package_id}", "", head, ""]
     if lv.result.get("assumptions"):
         out += ["## Assumptions (check these)", ""] + [f"- {a}" for a in lv.result["assumptions"]] + [""]
-    crit = [f for f in lv.findings if f.severity == "critical" or f.code in ("too_close_to_call", "terms_tie_breaker", "breaking_point")]
+    crit = [f for f in lv.findings if f.severity == "critical" or f.code in ("too_close_to_call", "terms_tie_breaker", "breaking_point",
+                                                                            "provisional_award", "unknowns_cannot_change_award")]
     withheld = lv.result.get("ranking_withheld")
     if crit:
         out += ["## Act now", ""] + [f"- {f.message}" for f in crit] + [""]
@@ -76,7 +79,8 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
         out.append("")
     if len(rows) >= 2 or lv.result.get("ranking_withheld"):
         out += scope_table(project_path, package_id)
-    warn = [f for f in lv.findings if f.severity != "critical" and f.code not in ("too_close_to_call", "terms_tie_breaker", "breaking_point")]
+    warn = [f for f in lv.findings if f.severity != "critical" and f.code not in ("too_close_to_call", "terms_tie_breaker", "breaking_point",
+                                                                                 "provisional_award", "unknowns_cannot_change_award")]
     if warn:
         out += ["## Also watch", ""] + [f"- {f.message}" for f in warn] + [""]
     out += ["## Sources", ""]

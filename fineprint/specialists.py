@@ -263,9 +263,10 @@ def excluded_scope(terms: list[Term], scope: list[dict] | None = None) -> dict[s
     return out
 
 
-def _exclusion_allowances(items: dict[str, dict], price: float, allow: dict, skip: set[str] = frozenset()
-                          ) -> tuple[float, float, list[str], list[Source], list[str]]:
-    """Price excluded scope: the buyer's allowance first, else the bid's own price for that item, else unpriced.
+def _exclusion_allowances(items: dict[str, dict], price: float, allow: dict, skip: set[str] = frozenset(),
+                          others: dict[str, list] | None = None) -> tuple[float, float, list[str], list[Source], list[str]]:
+    """Price excluded scope: the buyer's allowance first, else the bid's own price for that item, else what the other
+    bidders priced it at (their median, an estimate, each cited), else unpriced.
 
     Returns (total, of which buyer estimates, lines, sources, unpriced keys). Items in `skip` (left out by every bid)
     are not priced: they cannot change the order.
@@ -291,11 +292,67 @@ def _exclusion_allowances(items: dict[str, dict], price: float, allow: dict, ski
             srcs.append(src)
             if it["estimate"]:
                 est += v
+        elif others and others.get(key):
+            import statistics
+            got = others[key]
+            v = float(statistics.median(x[1] for x in got))
+            lines.append(f"{key} ${v:,.0f}, estimated from other bids: " + ", ".join(f"{n} ${x:,.0f} (p.{src.page})" for n, x, src in got))
+            srcs += [src for _, _, src in got]
+            est += v
         else:
             unpriced.append(key)
             continue
         total += v
     return total, est, lines, srcs, unpriced
+
+
+def _provisional(rows: list[dict]) -> dict:
+    """Who leads on every cost that can be priced, and which unknowns could still change that.
+
+    An unknown is decision-critical only if it could close the gap. An unpriced extra on a bid that already trails can only
+    make it costlier, so it can never overtake. What can flip the order: the leader's own unpriced items, a price that
+    could still fall (escalation not priced), or a bid whose price itself is in doubt (stated two ways, or covering
+    alternative product sets). This is the value-of-information question: which one answer would settle the award.
+    """
+    UNCERTAIN = ("which price is binding", "which product set the price covers")
+    placeable = [r for r in rows if not any(u in r.get("unpriced", []) for u in UNCERTAIN)]
+    unplaced = [r for r in rows if r not in placeable]
+    if not placeable:
+        return {"settled": False, "leader": None, "message": "No bid can be placed yet: every price is in doubt. "
+                + " ".join(f"Ask {r['vendor']} which price is binding and what it covers." for r in unplaced), "ask": None}
+    nice = {"startup commissioning": "start-up", "offloading": "offloading", "field service": "field service"}
+    name = lambda x: nice.get(x.replace("excluded ", "").replace("_", " "), x.replace("excluded ", "").replace("_", " "))  # noqa: E731
+    lb = sorted(placeable, key=lambda r: r["true_cost"]["p50"])
+    lead = lb[0]
+    flips, asks = [], []
+    lead_items = [name(x) for x in lead.get("unpriced", []) if x != "price escalation"]
+    lead_moves = "price escalation" in lead.get("unpriced", [])
+    what_lead = _and(lead_items + (["price movement before shipment"] if lead_moves else []))
+    for r in lb[1:]:
+        gap = r["true_cost"]["p50"] - lead["true_cost"]["p50"]
+        if "price escalation" in r.get("unpriced", []) and r["bid_price"]:
+            flips.append((gap, f"{r['vendor']} overtakes only if its price falls more than {gap / r['bid_price']:.1%} before shipment"))
+        if lead_items or lead_moves:
+            flips.append((gap, f"{lead['vendor']}'s {what_lead} add more than ${gap:,.0f}, which puts {r['vendor']} first"))
+    for r in unplaced:
+        asks.append(f"{r['vendor']} cannot be placed until it confirms which price is binding and what it covers")
+    if lead_items or lead_moves:
+        parts = ([f"firm prices for its {_and(lead_items)}"] if lead_items else []) + (["a firm price, or a cap on increases"] if lead_moves else [])
+        asks.insert(0, f"The one question that settles it: ask {lead['vendor']} for {' and '.join(parts)}. "
+                       f"{'Those are' if len(lead_items) + lead_moves > 1 else 'That is'} the only open costs that can change the award")
+    margin = lb[1]["true_cost"]["p50"] - lead["true_cost"]["p50"] if len(lb) > 1 else None
+    settled = not lead_items and not lead_moves and not unplaced and not any("falls more than" in f[1] for f in flips)
+    head = (f"Provisional award: {lead['vendor']}. It leads on every cost that can be priced"
+            + (f", by ${margin:,.0f} over {lb[1]['vendor']}" if margin is not None else "") + ".")
+    if settled:
+        msg = head.replace("Provisional award: ", "") + " The open costs belong to the other bids and can only widen the gap."
+    else:
+        crit = sorted(flips)[:2]
+        msg = head + (" It stays first unless: " + "; ".join(f for _, f in crit) + "." if crit else "") + \
+              (" " + ". ".join(asks) + "." if asks else "")
+    return {"settled": settled, "leader": lead["vendor"], "margin_usd": margin, "message": msg,
+            "could_change_it": [f for _, f in sorted(flips)], "ask": asks[0] if asks else None,
+            "not_placed": [r["vendor"] for r in unplaced]}
 
 
 DEFAULT_LOOKBACK = 36       # months of official index history used for scenario ranges (stated in every output)
@@ -463,8 +520,9 @@ def quick_project(files: list[str], need_by: str | None = None, award_by: str | 
         pkg["need_on_site"] = need_by
         assumptions.append(f"Equipment needed on site {need_by}; shipment assumed 14 days earlier.")
     else:
-        assumptions.append("No need-by date given: escalation on prices that can move is NOT priced, and hold limits, storage and "
-                           "warranty-versus-energization checks are skipped. Use --need-by YYYY-MM-DD.")
+        assumptions.append("No need-by date given: prices that can move are priced up to each vendor's own quoted shipment (award plus "
+                           "its lead time) where a lead time is stated; lateness, hold limits, storage and warranty-versus-energization "
+                           "checks are skipped. Use --need-by YYYY-MM-DD.")
     if energize:
         pkg["energization_date"] = energize
     if index:
@@ -532,6 +590,11 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                                 message=f"Every bid leaves out {_and(sorted(k.replace('_', ' ') for k in common))}. Assuming it costs about the same "
                                         f"whoever wins, it does not change the order, so it is not priced here. Budget it separately, "
                                         f"or give an allowance to price it."))
+    priced_by: dict[str, list] = {}  # item -> [(vendor, price the bid itself gives, source)]: plug prices for the others
+    for bid in pkg["bids"]:
+        for k, it in read_cache[bid["file"]][1].items():
+            if it.get("price_usd") and not it.get("estimate"):
+                priced_by.setdefault(k, []).append((bid["vendor"], float(it["price_usd"]), it["price_source"]))
     for bid in pkg["bids"]:
         env, scope_out, _ = read_cache[bid["file"]]
         terms = [Term(**t) for t in env.result["terms"]]
@@ -553,7 +616,8 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         price = price_t.value["amount"]
         row = {"vendor": bid["vendor"], "bid_price": price, "lines": [f"bid price ${price:,.0f}"]}
         sources.append(price_t.source)
-        ex, ex_est, ex_lines, ex_src, unpriced = _exclusion_allowances(scope_out, price, allow, common | (set(scope_out) - wanted))
+        others = {k: [x for x in v if x[0] != bid["vendor"]] for k, v in priced_by.items()}
+        ex, ex_est, ex_lines, ex_src, unpriced = _exclusion_allowances(scope_out, price, allow, common | (set(scope_out) - wanted), others)
         row["exclusions_usd"], row["estimated_exclusions_usd"], sources = ex, ex_est, sources + ex_src
         row["lines"] += ex_lines
         if unpriced:
@@ -581,6 +645,39 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                 row["lines"].append(f"delay escalation while held ${delay:,.0f}")
         elif pkg.get("need_on_site"):
             ship = _ship_date(pkg, bid)
+        lt = _first(terms, TermType.LEAD_TIME)
+        award = _d(pkg["award_date"]) if pkg.get("award_date") else as_of
+        if lt:
+            arrive = award + timedelta(days=round(lt.value["max_weeks"] * 7))
+            arr = {"latest": arrive.isoformat(), "lead_time": lt.summary, "from": lt.value.get("from")}
+            if pkg.get("need_on_site"):
+                arr["days_late"] = max(0, (arrive - _d(pkg["need_on_site"])).days)
+            row["arrival"] = arr
+            sources.append(lt.source)
+            if ship is None:  # no need-by date: price escalation up to the vendor's own quoted shipment
+                ship = arrive - timedelta(days=int(pkg.get("transit_days", 14)))
+                row["ship_assumed"] = f"shipment assumed at the quoted lead time: {lt.summary}, from award {award} (about {ship})"
+            late = arr.get("days_late", 0)
+            if late and pkg.get("delay_cost_per_week"):
+                cost = round(late / 7 * float(pkg["delay_cost_per_week"]), 0)
+                row["late_cost_usd"] = cost
+                row["lines"].append(f"late by {late} days at your ${float(pkg['delay_cost_per_week']):,.0f} per week = ${cost:,.0f}")
+                delay += cost
+        else:
+            sdt = _first(terms, TermType.SHIP_DATE)
+            if sdt:
+                d0 = _d(sdt.value["date"])
+                arrive = d0 if sdt.value.get("kind") == "delivery" else d0 + timedelta(days=int(pkg.get("transit_days", 14)))
+                arr = {"latest": arrive.isoformat(), "lead_time": sdt.summary, "from": "stated date"}
+                if pkg.get("need_on_site"):
+                    arr["days_late"] = max(0, (arrive - _d(pkg["need_on_site"])).days)
+                row["arrival"] = arr
+                sources.append(sdt.source)
+                if ship is None:
+                    ship = arrive - timedelta(days=int(pkg.get("transit_days", 14)))
+                    row["ship_assumed"] = f"shipment taken from the bid's own date: {sdt.summary}"
+            else:
+                row["arrival"] = None
         row["delay_escalation_usd"] = delay
         er = _escalation_range(terms, price, pkg.get("index_series"), as_of, ship,
                                lookback=int(pkg.get("escalation_lookback_months", DEFAULT_LOOKBACK)))
@@ -621,18 +718,25 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
     rows.sort(key=lambda r: r["true_cost"]["p50"])
     incomplete = [r for r in rows if r.get("unpriced")]
     if incomplete and len(rows) >= 2:
+        prov = _provisional(rows)
         what = "; ".join(f"{r['vendor']}: {', '.join(r['unpriced'])}" for r in incomplete)
-        findings.insert(0, Finding(code="cannot_rank_yet", severity="critical",
-            message=f"Not ranked: some costs that could change the order are not priced yet ({what}). The figures below are "
-                    f"lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide."))
-        reasons.append("Ranking withheld: unpriced costs could change the order")
-        conf = 0.3
-        return Envelope(specialist="level_true_cost",
-                        result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows, "breaking_point": None,
-                                "recommended": None, "too_close_to_call": False, "ranking_withheld": True,
-                                "assumptions": pkg.get("assumptions", []), "requires_approval": True},
-                        findings=findings, sources=sources, confidence=conf, needs_human=True,
-                        review_reasons=reasons + ["An award is always approved by a person"])
+        if prov["settled"]:
+            # Every unknown can only add cost to bids that already trail: the order cannot change. Say so, and go on to rank.
+            findings.insert(0, Finding(code="unknowns_cannot_change_award", severity="info",
+                message=f"Some costs are not priced yet ({what}), but none of them can change the award: {prov['message']}"))
+        else:
+            findings.insert(0, Finding(code="provisional_award", severity="warning",
+                message=prov["message"], money_usd=prov.get("margin_usd")))
+            findings.insert(1, Finding(code="cannot_rank_yet", severity="critical",
+                message=f"Not a final ranking: some costs that could change the order are not priced yet ({what}). The figures "
+                        f"below are lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide."))
+            reasons.append("Ranking withheld: unpriced costs could change the order")
+            return Envelope(specialist="level_true_cost",
+                            result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows, "breaking_point": None,
+                                    "recommended": None, "provisional": prov, "too_close_to_call": False, "ranking_withheld": True,
+                                    "assumptions": pkg.get("assumptions", []), "requires_approval": True},
+                            findings=findings, sources=sources, confidence=0.4, needs_human=True,
+                            review_reasons=reasons + ["An award is always approved by a person"])
     cheapest_paper = min(rows, key=lambda r: r["bid_price"])["vendor"] if rows else None
     if rows and rows[0]["vendor"] != cheapest_paper:
         gap = next(r for r in rows if r["vendor"] == cheapest_paper)["true_cost"]["p50"] - rows[0]["true_cost"]["p50"]

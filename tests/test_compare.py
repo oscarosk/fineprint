@@ -17,10 +17,14 @@ def _json(args, capsys):
     return json.loads(capsys.readouterr().out)
 
 
-def test_without_dates_or_allowances_it_refuses_to_rank(capsys):
-    out = _json([*QUOTES, "--as-of", "2026-12-03"], capsys)
-    assert out["result"]["ranking_withheld"] is True and out["result"]["recommended"] is None
-    assert out["findings"][0]["code"] == "cannot_rank_yet" and out["needs_human"]
+def test_without_dates_or_allowances_it_gives_a_provisional_award_and_the_question_that_settles_it(capsys):
+    out = _json([*QUOTES, "--as-of", "2026-12-03", "--vendors", "Northvolt,Kestrel,Harbor"], capsys)
+    assert out["result"]["ranking_withheld"] is True and out["result"]["recommended"] is None and out["needs_human"]
+    prov = out["result"]["provisional"]
+    assert prov["leader"] == "Harbor" and not prov["settled"]
+    assert prov["ask"].startswith("The one question that settles it: ask Harbor")  # only the leader's unknowns can flip it
+    codes = [f["code"] for f in out["findings"]]
+    assert codes[0] == "provisional_award" and "cannot_rank_yet" in codes
     assert any("need-by" in a for a in out["result"]["assumptions"])
 
 

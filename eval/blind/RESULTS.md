@@ -72,3 +72,10 @@ means the 25th of the following month (the trap noted in the key). Model-only re
 priced, so it cannot change a ranking. Flags 7 of 8 (the run printed 8: the scorer's "alternates" check had matched the
 word "options" in an unrelated model note; the scorer now accepts only the dedicated check). Scope 1 of 1, both package
 decisions right for the right reasons. 102 s and $0.0047 for the four quotes.
+
+## Provisional award (2026-12-04, NOT blind: added after these quotes were seen)
+
+With no need-by date and no allowances, Fine Print now gives a provisional award instead of only "not ranked": **Wesco,
+the vendor the city awarded**, leading on every cost that can be priced by $29,133 over Border States. It says that
+Western United and Rexel cannot be placed until each confirms which of its two stated prices is binding and what it
+covers. The final ranking is still withheld, as the key requires.

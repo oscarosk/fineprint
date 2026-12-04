@@ -290,6 +290,21 @@ def extract(doc: Document) -> list[Term]:
                 basis = "drawing approval" if "drawing" in basis_txt.lower() else "order acknowledgement" if "acknowledg" in basis_txt.lower() else "order"
                 add(TermType.LEAD_TIME, {"min_weeks": lo_w, "max_weeks": hi_w, "from": basis},
                     f"Lead time {lo_w:g}" + (f"-{hi_w:g}" if hi_w != lo_w else "") + f" weeks from {basis}", page, line, s, 0.85)
+        sd = re.search(r"(?:ready[- ]to[- ]ship|ready for shipment|ship(?:ment)? date|planned (?:ship(?:ment)?|delivery) date|"
+                       r"estimated (?:ship(?:ment)?|delivery) date|deliver(?:y|ed) (?:on|by))\s*(?:date)?\s*[:\-]?\s*" + DATE_RE, s, re.I)
+        if sd and not re.search(r"cancel|notice|invoice", low):
+            dd = _parse_date(sd.group(1))
+            if dd:
+                add(TermType.SHIP_DATE, {"date": dd.isoformat(), "kind": "delivery" if "deliver" in sd.group(0).lower() else "ship"},
+                    f"Ready to ship {dd}" if "deliver" not in sd.group(0).lower() else f"Delivery {dd}", page, line, s, 0.85)
+        if not any(t.type == TermType.LEAD_TIME for t in terms):
+            m4 = re.search(NUM + PAREN + r"\s*(weeks?|months?)\s+(?:after|from)\s+(?:the\s+)?(?:receipt of\s+)?(approved drawings|drawing approval|"
+                           r"order acknowledg\w*|(?:receipt of\s+)?(?:the\s+)?(?:purchase\s+)?order|ARO)\b", s, re.I)
+            if m4 and re.search(r"ship|deliver|lead|ready|readiness", low) and not re.search(r"notice|cancel|restock|storage|warrant", low):
+                f = 4.345 if m4.group(2).lower().startswith("month") else 1.0
+                w = round(_n(m4.group(1)) * f, 1)
+                basis = lead_basis(m4.group(3))
+                add(TermType.LEAD_TIME, {"min_weeks": w, "max_weeks": w, "from": basis}, f"Lead time {w:g} weeks from {basis}", page, line, s, 0.8)
         if not any(t.type == TermType.LEAD_TIME for t in terms):
             m3 = (re.search(r"(?:delivery|lead ?times?)\s*[:\-]\s*" + NUM + PAREN + r"(?:\s*(?:-|–|to)\s*" + NUM + PAREN + r")?\s*weeks?\b(?!\s+(?:from|after))", s, re.I)
                   or re.search(r"\b(\d{1,3})\s*(?:-|–)\s*(\d{1,3})\s*weeks\b(?!\s+(?:after|from|notice|prior|before))", s, re.I))
