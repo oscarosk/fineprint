@@ -64,3 +64,11 @@ of escalation to simulate), now fixed with a test.
 Still missed: Rexel's three product sets, because its own pages name them only by catalog number (A060A2H, 65122R1).
 All development and held-out scores were re-checked after these changes and are unchanged.
 Files: results_firstrun_rules.json (blind), results_afterfix_rules.json (not blind).
+
+## After fixes, rules + model (2026-12-04, NOT blind; run by the team on commit 3350d8c)
+
+22 of 22 terms, 1 false alarm (precision 96%): the model read Border States' "NET 25TH PROX (31)" as net 31 days; it
+means the 25th of the following month (the trap noted in the key). Model-only readings are shown for review and never
+priced, so it cannot change a ranking. Flags 7 of 8 (the run printed 8: the scorer's "alternates" check had matched the
+word "options" in an unrelated model note; the scorer now accepts only the dedicated check). Scope 1 of 1, both package
+decisions right for the right reasons. 102 s and $0.0047 for the four quotes.

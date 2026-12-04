@@ -50,7 +50,7 @@ def raised(env, what: str):
     elif what == "bid amount mismatch":
         hit = [f for f in fs if "amount" in f.message.lower() and any(w in f.message.lower() for w in ("match", "differ"))]
     elif what == "alternates summed":
-        hit = [f for f in fs if any(w in f.message.lower() for w in ("alternat", "like-for-like", "options"))]
+        hit = [f for f in fs if f.code == "alternate_product_sets"]  # only the dedicated check counts (a stray word did once)
     else:
         hit = []
     return hit[0] if hit else None
