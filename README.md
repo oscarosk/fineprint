@@ -5,8 +5,6 @@
 **Kaya AI Grand Challenge, Edition 2 · Track 03: Vertical Agents · Professionals division.**
 **Challenge: bid leveling, deepest on commercial conditions.**
 
-Team: _names and affiliations to be added before submission_
-
 The lowest bid is often not the lowest. One leaves out freight and start-up. Another lets the seller reprice before
 delivery. A third expires before you can award it, or its "14 weeks" starts only after drawing approval.
 Fine Print is a suite of specialist agents that Amber calls to answer **"which bid is really best, and what does each
