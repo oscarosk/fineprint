@@ -25,7 +25,7 @@ to make that decision with a buyer:
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 82 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 86 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -173,13 +173,17 @@ the other results are unchanged (`eval/results_ai_mode_2026-12-03.md`).
 The default mode is the private one: rules only, **no model, no network, no data leaves the machine**, $0 per run, one
 command to install. Its accuracy on real documents next to the cloud model mode:
 
-Rules-only figures are re-run on the current code; the model-mode figures were measured on 3 and 4 December 2026.
+Rules-only figures are re-run on the current code; the model-mode figures were re-measured on 5 December 2026 (commit 0b5beb9)
+and matched the 3–4 December runs exactly.
 
 | Test | Rules only (offline) | Rules + Claude Haiku 5.5 |
 |---|---|---|
 | Real terms of sale, held out | 100% precision, 96% recall | 100% precision, 100% recall |
 | Real proposals, judge simulation | 24 of 24, contradictions 4 of 4 | 24 of 24, contradictions 4 of 4 |
-| Glenwood quotes, after fixes (not blind) | 22 of 22 terms, 0 false alarms | 22 of 22 terms, 1 false alarm (shown for review, never priced) |
+| Glenwood quotes, after fixes (not blind) | 22 of 22 terms, 0 false alarms | 22 of 22 terms, 1 false alarm (shown for review, never priced)\* |
+
+\* The model read "NET 25TH PROX (31)" as net 31 days. Since then, a model value is kept only if its own quote states that
+number (net days, payment percentages); the re-run with the model is pending.
 
 Measured on our cloud test machine and on a Windows laptop: rules mode reads and levels four real quotes in about 3 s.
 A locally served open-weight model (in place of the cloud model) is on the Round 2 list.
@@ -189,7 +193,11 @@ A locally served open-weight model (in place of the cloud model) is on the Round
 | Mode | Model | Cost per document | Time per document |
 |---|---|---|---|
 | Default (offline, private) | none: rules | $0 | 1-7 s for a 1-29 page PDF; under 0.2 s for a text quote |
-| `--llm` | `claude-haiku-5-5` (Anthropic; set `FINEPRINT_MODEL` to change) | measured about $0.003 (terms of sale) to $0.006 (28-29 page proposal) | 15-43 s |
+| `--llm` | `claude-haiku-5-5` (Anthropic; set `FINEPRINT_MODEL` to change) | measured about $0.001 (one-page quote) to $0.006 (28-29 page proposal) | 6-42 s, longest for long proposals (the model writes out every term it finds) |
+
+The model reads each file once: a reading is kept (in `~/.fineprint/cache`, or `FINEPRINT_CACHE`) and reused while the
+file, prompt and model are unchanged, so running a comparison again is instant and costs $0. `FINEPRINT_NO_CACHE=1` turns
+the saved copy off; the evals do, so their times and costs are real readings. The deal sheet ends with the model's cost and time.
 
 Model prices used for the cost report: $0.10 per million input tokens, $0.50 per million output tokens (list price;
 override with environment variables if they change). The default mode needs no network and no model, so documents

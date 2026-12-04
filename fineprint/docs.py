@@ -45,10 +45,20 @@ def load(path: str | Path) -> Document:
     path = Path(path)
     suf = path.suffix.lower()
     if suf == ".pdf":
+        import logging
+
         from pypdf import PdfReader
 
-        reader = PdfReader(str(path))
-        pages = [Page(i + 1, (pg.extract_text() or "").splitlines()) for i, pg in enumerate(reader.pages)]
+        # pypdf prints font notices (for example "fontTools is required ...") that say nothing about the text we read;
+        # an unreadable PDF is reported by the tools themselves (no_readable_text)
+        log = logging.getLogger("pypdf")
+        level = log.level
+        log.setLevel(logging.ERROR)
+        try:
+            reader = PdfReader(str(path))
+            pages = [Page(i + 1, (pg.extract_text() or "").splitlines()) for i, pg in enumerate(reader.pages)]
+        finally:
+            log.setLevel(level)
         return Document(path.name, pages)
     if suf in (".xlsx", ".xlsm"):
         from openpyxl import load_workbook

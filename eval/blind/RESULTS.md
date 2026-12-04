@@ -73,6 +73,16 @@ priced, so it cannot change a ranking. Flags 7 of 8 (the run printed 8: the scor
 word "options" in an unrelated model note; the scorer now accepts only the dedicated check). Scope 1 of 1, both package
 decisions right for the right reasons. 102 s and $0.0047 for the four quotes.
 
+## Re-run, rules + model (2026-12-05, NOT blind; run by the team on commit 0b5beb9)
+
+Identical to the run above: 22 of 22 terms, the same 1 false alarm (Border States' "NET 25TH PROX (31)" read as net 31
+days), flags 7 of 8, scope 1 of 1, package decisions 2 of 2. 102 s. The run's cost line ($0.0045) counted only the
+first reading of each quote; the two package runs read all four quotes with the model again (about 65 s of the 102 s).
+
+Fixed after this run: (1) a model value is kept only if its own quote states that number (net days, payment
+percentages), so "NET 25TH PROX (31)" is no longer net 31; (2) a file already read with the same prompt and model is not
+sent again, within a run and across runs; (3) the cost line includes the package runs. Re-run with the model pending.
+
 ## Provisional award (2026-12-04, NOT blind: added after these quotes were seen)
 
 With no need-by date and no allowances, Fine Print now gives a provisional award instead of only "not ranked": **Wesco,

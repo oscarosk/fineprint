@@ -599,6 +599,12 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         sc = bid_scope(str(base / bid["file"]))
         read_cache[bid["file"]] = (env, excluded_scope(terms, sc), {x["key"] for x in sc if x["status"] == "included" and x["key"]})
     allow = pkg.get("allowances", {})
+    reads = [v[0].run or {} for v in read_cache.values()]
+    run_info = {"model": next((r["model"] for r in reads if r.get("model")), None),
+                "cost_usd": round(sum(r.get("cost_usd") or 0.0 for r in reads), 5)}
+    if any(r.get("llm") for r in reads):
+        run_info.update(model_seconds=round(sum(r.get("llm_seconds") or 0.0 for r in reads), 1),
+                        model_reads_reused=sum(bool(r.get("llm_cached")) for r in reads))
     common = set.intersection(*(set(v[1]) for v in read_cache.values())) if len(read_cache) >= 2 else set()
     common = {k for k in common if f"{k}_usd" not in allow and f"{k}_pct" not in allow}
     # Price only what the buyer needs: the basics to land and start the equipment, the buyer's own scope list, items
@@ -775,7 +781,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                                     "recommended": None, "provisional": prov, "too_close_to_call": False, "ranking_withheld": True,
                                     "not_compared": no_price,
                                     "assumptions": pkg.get("assumptions", []), "requires_approval": True},
-                            findings=findings, sources=sources, confidence=0.4, needs_human=True,
+                            findings=findings, sources=sources, confidence=0.4, needs_human=True, run=run_info,
                             review_reasons=reasons + ["An award is always approved by a person"])
     cheapest_paper = min(rows, key=lambda r: r["bid_price"])["vendor"] if rows else None
     if rows and rows[0]["vendor"] != cheapest_paper:
@@ -851,7 +857,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                             "too_close_to_call": too_close,
                             "assumptions": pkg.get("assumptions", []),
                             "requires_approval": True},
-                    findings=findings, sources=sources, confidence=conf, needs_human=bool(reasons) or True,
+                    findings=findings, sources=sources, confidence=conf, needs_human=bool(reasons) or True, run=run_info,
                     review_reasons=reasons + ["An award is always approved by a person"])
 
 

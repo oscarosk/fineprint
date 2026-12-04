@@ -24,7 +24,8 @@ def read(doc: Document, use_llm: bool | None = None) -> dict:
     if use_llm:
         extra, info = llm.extract(doc)
         run.update(llm=not info.get("error"), model=info["model"], cost_usd=info["cost_usd"], llm_dropped_unverified=info["dropped_unverified"],
-                   llm_seconds=info.get("seconds"), llm_tokens=[info.get("input_tokens"), info.get("output_tokens")], llm_error=info.get("error"))
+                   llm_seconds=info.get("seconds"), llm_tokens=[info.get("input_tokens"), info.get("output_tokens")], llm_error=info.get("error"),
+                   llm_cached=bool(info.get("cached")))
         found += extra
     verified = [t for t in found if t.source.quote and locate(doc, t.source.quote)]
     verified = _merge_model(verified, run)

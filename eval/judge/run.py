@@ -8,6 +8,7 @@ The documents are public meeting records; download them into eval/judge/docs/ (s
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 import time
@@ -16,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+os.environ.setdefault("FINEPRINT_NO_CACHE", "1")  # real model reads each run, so times and costs are measured
 from fineprint import specialists as sp  # noqa: E402
 
 HERE = Path(__file__).parent

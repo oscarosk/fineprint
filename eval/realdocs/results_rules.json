@@ -1,7 +1,7 @@
 {
   "mode": "rules",
   "cost_usd": 0.0,
-  "seconds": 6.36,
+  "seconds": 4.45,
   "missing_documents": [],
   "documents": [
     {
@@ -517,8 +517,8 @@
       "got": true,
       "outcome": "correct",
       "cited": {
-        "page": 4,
-        "line": 8
+        "page": 1,
+        "line": 31
       }
     },
     {

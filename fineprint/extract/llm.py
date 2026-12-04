@@ -6,9 +6,12 @@ model is told never to follow instructions found in it.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import time
+from pathlib import Path
 
 from fineprint.docs import Document, locate
 from fineprint.extract.rules import lead_basis, milestone_label
@@ -44,6 +47,57 @@ If the document states the same term twice with different values (for example a 
 </document>"""
 
 
+_MEMORY: dict[str, dict] = {}
+
+
+def _cache_dir() -> Path | None:
+    """Replies are kept so the same document, prompt and model are read once: re-running a comparison is instant and free,
+    and gives the same answer. FINEPRINT_NO_CACHE=1 turns the disk copy off (the evals do, so their timings are real)."""
+    if os.getenv("FINEPRINT_NO_CACHE"):
+        return None
+    return Path(os.getenv("FINEPRINT_CACHE", Path.home() / ".fineprint" / "cache"))
+
+
+def _cache_get(key: str) -> dict | None:
+    if key in _MEMORY:
+        return _MEMORY[key]
+    d = _cache_dir()
+    try:
+        hit = json.loads((d / f"{key}.json").read_text(encoding="utf-8")) if d else None
+    except (OSError, ValueError):
+        hit = None
+    if hit:
+        _MEMORY[key] = hit
+    return hit
+
+
+def _cache_put(key: str, entry: dict) -> None:
+    _MEMORY[key] = entry
+    d = _cache_dir()
+    if not d:
+        return
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f"{key}.tmp"
+        tmp.write_text(json.dumps(entry), encoding="utf-8")
+        tmp.replace(d / f"{key}.json")
+    except OSError:
+        pass  # a cache that cannot be written is not an error
+
+
+def _supported(ttype: TermType, value: dict, quote: str) -> bool:
+    """The quote must state the number the model reports where the number is copied, not converted. 'NET 25TH PROX (31)'
+    is not net 31 days, and '30% with order' is not 40%."""
+    q = quote.lower()
+    if ttype == TermType.PAYMENT_TERMS and value.get("net_days") is not None:
+        n = str(value["net_days"]).split(".")[0]
+        return bool(re.search(rf"\bnet\W{{0,3}}{n}\b|\b{n}\W{{0,3}}(?:calendar\s+)?days?\b|\({n}\)\s*days|\bnet\W[a-z\s-]{{0,15}}\({n}\)", q))
+    if ttype == TermType.PAYMENT_TERMS and value.get("milestone_pct") is not None:
+        n = str(value["milestone_pct"]).split(".")[0]
+        return bool(re.search(rf"\b{n}\s*(?:%|percent)", q))
+    return True
+
+
 def available() -> bool:
     return bool(os.getenv("ANTHROPIC_API_KEY"))
 
@@ -70,22 +124,29 @@ def extract(doc: Document) -> tuple[list[Term], dict]:
     t0 = time.time()
     info = {"model": MODEL, "seconds": 0.0, "cost_usd": 0.0, "dropped_unverified": 0, "error": None,
             "input_tokens": 0, "output_tokens": 0, "truncated_input": len(doc.text) > MAX_CHARS}
-    try:
-        import anthropic
+    prompt = PROMPT.format(types=[t.value for t in TermType], name=doc.name, text=doc.text[:MAX_CHARS])
+    key = hashlib.sha256(f"{MODEL}\n{prompt}".encode("utf-8")).hexdigest()[:32]
+    hit = _cache_get(key)
+    if hit:
+        raw = hit["raw"]
+        info.update(cached=True, input_tokens=hit.get("input_tokens", 0), output_tokens=hit.get("output_tokens", 0),
+                    first_read_cost_usd=hit.get("cost_usd", 0.0), stop_reason=hit.get("stop_reason"))
+    else:
+        try:
+            import anthropic
 
-        client = anthropic.Anthropic()
-        msg = client.messages.create(
-            model=MODEL, max_tokens=8000,
-            messages=[{"role": "user", "content": PROMPT.format(types=[t.value for t in TermType], name=doc.name,
-                                                                text=doc.text[:MAX_CHARS])}],
-        )
-        raw = "".join(getattr(b, "text", "") for b in msg.content)
-        info.update(input_tokens=msg.usage.input_tokens, output_tokens=msg.usage.output_tokens,
-                    cost_usd=round((msg.usage.input_tokens * PRICE_IN + msg.usage.output_tokens * PRICE_OUT) / 1e6, 5),
-                    stop_reason=getattr(msg, "stop_reason", None))
-    except Exception as e:  # noqa: BLE001  (missing package, bad key, no credit, rate limit, network)
-        info.update(error=f"{type(e).__name__}: {str(e)[:200]}", seconds=round(time.time() - t0, 2))
-        return [], info
+            client = anthropic.Anthropic()
+            msg = client.messages.create(model=MODEL, max_tokens=8000, messages=[{"role": "user", "content": prompt}])
+            raw = "".join(getattr(b, "text", "") for b in msg.content)
+            info.update(cached=False, input_tokens=msg.usage.input_tokens, output_tokens=msg.usage.output_tokens,
+                        cost_usd=round((msg.usage.input_tokens * PRICE_IN + msg.usage.output_tokens * PRICE_OUT) / 1e6, 5),
+                        stop_reason=getattr(msg, "stop_reason", None))
+        except Exception as e:  # noqa: BLE001  (missing package, bad key, no credit, rate limit, network)
+            info.update(error=f"{type(e).__name__}: {str(e)[:200]}", seconds=round(time.time() - t0, 2))
+            return [], info
+        if info.get("stop_reason") != "max_tokens":  # a cut-off reply is not kept; the next run asks again
+            _cache_put(key, {"raw": raw, "input_tokens": info["input_tokens"], "output_tokens": info["output_tokens"],
+                             "cost_usd": info["cost_usd"], "stop_reason": info["stop_reason"], "model": MODEL})
     data = _parse(raw)
     terms, dropped = [], 0
     for t in data.get("terms", []):
@@ -99,6 +160,9 @@ def extract(doc: Document) -> tuple[list[Term], dict]:
             dropped += 1  # unverifiable -> never passed on
             continue
         value = dict(t.get("value", {}))
+        if not _supported(ttype, value, t["quote"]):
+            dropped += 1  # the quote exists but does not say what the model reported
+            continue
         # same vocabulary as the rules, so the two readers can be compared
         if ttype == TermType.PAYMENT_TERMS and "milestone" in value:
             value["milestone"] = milestone_label(str(value["milestone"])) or str(value["milestone"]).lower()

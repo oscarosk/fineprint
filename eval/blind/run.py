@@ -9,6 +9,7 @@ ABSENT), abstained (correctly reported nothing). Flags and package decisions are
 from __future__ import annotations
 
 import argparse
+import os
 import io
 import json
 import sys
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "eval" / "judge"))
 
+os.environ.setdefault("FINEPRINT_NO_CACHE", "1")  # real model reads each run, so times and costs are measured
 from fineprint import cli  # noqa: E402
 from fineprint import specialists as sp  # noqa: E402
 from run import observe  # noqa: E402  (the judge simulation's reading of read_terms output)
@@ -105,6 +107,7 @@ def main() -> int:
         with redirect_stdout(buf):
             cli.main(argv)
         out = json.loads(buf.getvalue())
+        cost += (out.get("run") or {}).get("cost_usd", 0) or 0  # 0 when the earlier reading of the same file is reused
         rec = out["result"].get("recommended")
         ok = rec in run["pass_if"]["recommended"]
         decisions.append(ok)
