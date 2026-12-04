@@ -29,6 +29,21 @@ What it missed, and why: these are distributor quotes in invoice layout, a forma
 
 Any later score on these files is no longer blind and is reported separately below.
 
+## First blind run, rules + model (2026-12-04, run by the team on commit 76ddf8a, before the fixes below)
+
+Model `claude-haiku-5-5`, Windows, 94 s for four quotes, model cost $0.0049 in total.
+
+| Measure | Rules only | Rules + model |
+|---|---|---|
+| Terms | 5 of 22 (recall 23%) | 13 of 22 (recall 59%) |
+| Precision / false alarms | 100% / 0 | 100% / 0 |
+| Contradictions and warnings | 2 of 8 | 2 of 8 (the scorer printed 3: its "alternates summed" hit for Rexel matched the word "options" in an unrelated model note, so it is counted as a miss here) |
+| Package decisions | 2 of 2, wrong reason | 2 of 2, wrong reason: the prices the model found are model-only, which by design are never priced, so nothing was ranked |
+
+The model added the bid prices, Border States' and Western United's price-at-shipment clauses and Western United's
+expiry, and still never reported a term that is not there. It did not find the "Valid From ... To ..." and
+"valid until 3/20/26" dates, the freight codes, or the per-line lead times.
+
 ## After fixes, rules only (2026-12-04, NOT blind: the code was changed after seeing these quotes)
 
 | Measure | First blind run | After fixes |
