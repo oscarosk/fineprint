@@ -93,6 +93,23 @@ everything at once:  compare_quotes
 
 Every call is logged to `runs/log.jsonl`. "MCP" here always means the Model Context Protocol.
 
+**Connect an agent.** Any MCP client can call the suite. For example, in Claude Desktop add this to
+`claude_desktop_config.json` (Settings, Developer, Edit Config), using the full path to your environment:
+
+```json
+{
+  "mcpServers": {
+    "fineprint": {
+      "command": "C:\\path\\to\\fineprint\\.venv\\Scripts\\fineprint-mcp.exe"
+    }
+  }
+}
+```
+
+On macOS or Linux the command is `/path/to/fineprint/.venv/bin/fineprint-mcp`. Then ask, for example: *"Use
+compare_quotes on these three quote files, need-by 2027-09-15. Which bid is really cheapest, and what does each leave
+out?"*
+
 ## Why you can trust it
 
 - **The model reads; code decides.** Rules or a model *read*; tested code *computes* totals, ranges, dates and rankings.
