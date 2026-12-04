@@ -16,13 +16,13 @@ one leave out?"**, with every number traced to the bid's own words, an official 
 ## Run it in 60 seconds
 
 ```bash
-pip install -e .            # Python 3.10+
+pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 69 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 71 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
-No API key needed: the default reader is rule-based, runs offline and costs $0. Add `--llm` (and `ANTHROPIC_API_KEY`)
+No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
 to let a model read unusual wording too. Every model reading is checked against the document text by code, and a value
 only the model found is shown for review, never priced.
 
@@ -89,7 +89,9 @@ everything at once:  compare_quotes
 | `audit_claim` | Is this price increase allowed? | **formula mode** (index-linked clause: exact allowed increase and overclaim) or **benchmark mode** (seller sets the price: claim vs official index over the same period, labelled as negotiation evidence) |
 | `compare_quotes` | All of the above from raw files | the leveling result plus the scope matrix, in one call |
 
-Every call is logged to `runs/log.jsonl`. "MCP" here always means the Model Context Protocol.
+Give file paths in full. A file the server cannot use (missing, unsupported, a scan with no text) comes back as the same
+envelope with `needs_human: true` and the reason, never as an error. Every call is logged to `~/.fineprint/log.jsonl`
+(or `FINEPRINT_LOG`). "MCP" here always means the Model Context Protocol.
 
 **Connect an agent.** Any MCP client can call the suite. For example, in Claude Desktop add this to
 `claude_desktop_config.json` (Settings, Developer, Edit Config), using the full path to your environment:

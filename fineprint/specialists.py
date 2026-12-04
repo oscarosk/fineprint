@@ -55,6 +55,11 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
     r = read(doc, use_llm=use_llm)
     terms: list[Term] = r["terms"]
     reasons, findings = [], []
+    if len(doc.text.strip()) < 40:
+        findings.append(Finding(code="no_readable_text", severity="critical",
+                                message=f"{doc.name} has no readable text (a scanned image?). Nothing could be read: run OCR or "
+                                        f"save it as a text PDF, then try again."))
+        reasons.append("No readable text in the document")
     if r["missing"]:
         reasons.append("Not found in document (check manually): " + ", ".join(r["missing"]))
     for c in r.get("conflicts", []):

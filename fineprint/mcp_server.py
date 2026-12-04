@@ -1,12 +1,14 @@
 """Fine Print as a Model Context Protocol (MCP) server, so Amber (or any agent) can call each specialist directly,
-or the whole chain at once with compare_quotes.
+or the whole chain at once with compare_quotes. Give file paths in full. A file that cannot be used (missing,
+unsupported, no readable text) comes back as a structured hand-off to a person, never as an error.
 
 Run:  fineprint-mcp           (stdio transport)
-Every call is appended to runs/log.jsonl.
+Every call is appended to ~/.fineprint/log.jsonl (or the file FINEPRINT_LOG names).
 """
 from __future__ import annotations
 
 import json
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -19,19 +21,60 @@ except ImportError:  # MCP Python SDK 1.x
 from fineprint import specialists as sp
 
 mcp = _Server("fineprint")
-LOG = Path("runs") / "log.jsonl"
+# The call log lives in the user's home folder (or FINEPRINT_LOG): an MCP client may start the server in a folder it
+# cannot write to, and a log must never break a call.
+LOG = Path(os.getenv("FINEPRINT_LOG") or (Path.home() / ".fineprint" / "log.jsonl"))
+SUPPORTED = (".pdf", ".txt", ".md")
 
 
-def _logged(name: str, fn, **kwargs) -> dict:
+def _check_files(paths: list[str]) -> list[str]:
+    """Problems with input files, in words a person can act on. Empty when every file can be read."""
+    from fineprint.docs import load
+    out = []
+    for f in paths:
+        p = Path(f)
+        if not p.is_absolute():
+            out.append(f"{f}: give the full path to the file (the server may run in another folder)")
+        elif not p.exists():
+            out.append(f"{f}: file not found")
+        elif p.suffix.lower() not in SUPPORTED:
+            out.append(f"{f}: {p.suffix or 'this'} files are not supported yet; save it as PDF or text")
+        else:
+            try:
+                if len(load(p).text.strip()) < 40:
+                    out.append(f"{f}: no readable text (a scanned image?); run OCR or save it as a text PDF")
+            except Exception as e:  # noqa: BLE001
+                out.append(f"{f}: could not be read ({type(e).__name__})")
+    return out
+
+
+def _refusal(name: str, problems: list[str]) -> dict:
+    """The same envelope as a result, so a calling agent always gets structure, never a stack trace."""
+    return {"schema_version": "fineprint/0.1", "specialist": name, "result": {"error": "input not usable", "problems": problems},
+            "findings": [{"code": "input_not_usable", "severity": "critical", "message": m, "sources": []} for m in problems],
+            "sources": [], "confidence": 0.0, "needs_human": True,
+            "review_reasons": ["Nothing was analysed: " + "; ".join(problems)], "run": {"seconds_total": 0.0}}
+
+
+def _logged(name: str, fn, files: list[str] | None = None, **kwargs) -> dict:
     t0 = time.time()
-    env = fn(**kwargs)
-    out = env.model_dump(mode="json")
-    out["run"]["seconds_total"] = round(time.time() - t0, 3)
-    LOG.parent.mkdir(exist_ok=True)
-    with LOG.open("a") as f:
-        f.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "tool": name, "args": kwargs,
-                            "confidence": out["confidence"], "needs_human": out["needs_human"],
-                            "findings": [x["code"] for x in out["findings"]]}) + "\n")
+    problems = _check_files(files) if files else []
+    if problems:
+        out = _refusal(name, problems)
+    else:
+        try:
+            out = fn(**kwargs).model_dump(mode="json")
+        except Exception as e:  # noqa: BLE001  (an agent gets a structured hand-off, not a crash)
+            out = _refusal(name, [f"{name} could not finish: {type(e).__name__}: {str(e)[:200]}"])
+    out.setdefault("run", {})["seconds_total"] = round(time.time() - t0, 3)
+    try:
+        LOG.parent.mkdir(parents=True, exist_ok=True)
+        with LOG.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(), "tool": name, "args": kwargs,
+                                "confidence": out["confidence"], "needs_human": out["needs_human"],
+                                "findings": [x["code"] for x in out["findings"]]}, default=str) + "\n")
+    except OSError:
+        pass
     return out
 
 
@@ -41,7 +84,7 @@ def read_terms(document_path: str, use_llm: bool = False) -> dict:
     Returns each term (validity, price basis, escalation clause, delay pricing, tariffs, taxes, delivery term,
     warranty clock, hold limit, storage, liquidated damages, liability cap, payment, guaranteed losses, bid price,
     exclusions) with the page, line and verbatim quote it came from, a confidence score, and what was not found."""
-    return _logged("read_terms", sp.read_terms, path=document_path, use_llm=use_llm)
+    return _logged("read_terms", sp.read_terms, files=[document_path], path=document_path, use_llm=use_llm)
 
 
 @mcp.tool()
@@ -65,7 +108,8 @@ def audit_claim(contract_path: str, letter_path: str, contract_price: float | No
     """Check a vendor's price-increase claim. If the contract has an index-linked clause, recompute the allowed
     increase exactly from official index values (share, deadband, cap) and report any overclaim. If the seller sets
     prices at its discretion, benchmark the claim against the official index over the same period."""
-    return _logged("audit_claim", sp.audit_claim, contract_path=contract_path, letter_path=letter_path, contract_price=contract_price)
+    return _logged("audit_claim", sp.audit_claim, files=[contract_path, letter_path], contract_path=contract_path,
+                   letter_path=letter_path, contract_price=contract_price)
 
 
 @mcp.tool()
@@ -74,7 +118,7 @@ def check_scope(document_paths: list[str], scope_checklist: list[str] | None = N
     is marked excluded, excluded but priced separately (with the bid's own price when it gives one), the buyer's
     responsibility, not offered (vendor says not needed), included, or not mentioned. Every status cites the bid's words.
     'Not mentioned' is never guessed: those items go to a person to ask the vendor."""
-    return _logged("check_scope", sp.check_scope, paths=document_paths, checklist=scope_checklist, vendors=vendors)
+    return _logged("check_scope", sp.check_scope, files=document_paths, paths=document_paths, checklist=scope_checklist, vendors=vendors)
 
 
 @mcp.tool()
@@ -87,6 +131,11 @@ def compare_quotes(document_paths: list[str], need_by: str | None = None, award_
     allowances: your estimates for excluded scope, e.g. {"freight_pct": 1.5, "rigging_usd": 18000}.
     Returns the leveling result plus the scope matrix. Anything not given is not invented; it is listed under assumptions."""
     t0 = time.time()
+    problems = _check_files(document_paths)
+    if vendors and len(vendors) != len(document_paths):
+        problems.append(f"{len(vendors)} vendor names for {len(document_paths)} files")
+    if problems:
+        return _refusal("compare_quotes", problems)
     proj, pkg = sp.quick_project(document_paths, need_by=need_by, award_by=award_by, energize=energize, index=index_series,
                                  allowances=allowances, vendors=vendors, scope=scope_checklist)
     out = _logged("compare_quotes", sp.level_true_cost, project_path=proj, package_id=pkg, use_llm=use_llm)

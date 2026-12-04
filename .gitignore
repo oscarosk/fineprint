@@ -7,3 +7,5 @@ runs/
 eval/realdocs/docs/
 eval/judge/docs/
 eval/blind/docs/
+eval/blind/results_rules.json
+eval/blind/results_rules_llm.json
