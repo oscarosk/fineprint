@@ -644,7 +644,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         row["exclusions_usd"], row["estimated_exclusions_usd"], sources = ex, ex_est, sources + ex_src
         row["lines"] += ex_lines
         if unpriced:
-            reasons.append(f"{bid['vendor']}: excluded items with no buyer allowance: {', '.join(unpriced)}")
+            reasons.append(f"{bid['vendor']}: excluded items with no price yet: {', '.join(ITEM_NAME.get(x, x.replace('_', ' ')) for x in unpriced)}")
         loss_total = 0.0
         if pkg.get("loss_factors"):
             lk = {t.value["kind"]: t.value["kw"] for t in _all(terms, TermType.GUARANTEED_LOSSES)}

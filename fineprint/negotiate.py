@@ -136,9 +136,11 @@ def brief(level_env: Envelope, terms_by_vendor: dict[str, list[Term]], award_dat
                              strength="hard", to_vendor="Please confirm whether you will accept liquidated damages for late delivery."))
     # Which single concession would change the award?
     flips, leader = [], None
-    if len(rows) >= 2:
-        ordered = sorted(rows, key=lambda x: x["true_cost"]["p50"])
-        leader = ordered[0]
+    ordered = sorted(rows, key=lambda x: x["true_cost"]["p50"])
+    leader = ordered[0] if ordered else None
+    prov = level_env.result.get("provisional") or {}
+    leader_open = bool(leader and leader.get("unpriced"))
+    if len(rows) >= 2 and not leader_open:
         for r in ordered[1:]:
             gap = r["true_cost"]["p50"] - leader["true_cost"]["p50"]
             options = []
@@ -164,7 +166,11 @@ def brief(level_env: Envelope, terms_by_vendor: dict[str, list[Term]], award_dat
     asks.sort(key=lambda a: (a["value_usd"] is None, -(a["value_usd"] or 0)))  # expected money first; sensitivities and terms after
     findings = []
     withheld = level_env.result.get("ranking_withheld")
-    if flips:
+    if leader_open:
+        findings.append(Finding(code="concessions_wait_for_leader", severity="info",
+                                message=f"Which concession would change the award can be judged only once {leader['vendor']}'s own open costs "
+                                        f"({', '.join(leader['unpriced'])}) are known. {prov.get('ask') or 'Ask ' + leader['vendor'] + ' for them first'}."))
+    elif flips:
         for f in flips[:3]:
             findings.append(Finding(code="concession_changes_award", severity="info", money_usd=f["saves_usd"], message=f["message"]))
     elif leader:
