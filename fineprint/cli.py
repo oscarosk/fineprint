@@ -6,6 +6,7 @@
       --energize YYYY-MM-DD    energization date, for warranty cover
       --index SERIES_ID        official price index, e.g. WPU1175 (default: chosen from the equipment named)
       --allowance item=value   your estimate for excluded scope, e.g. freight=1.5% rigging=18000 (repeatable)
+      --scope "a,b,c"          your scope list: each item is marked left out / extra cost / included / not said per bid
       --vendors "A,B,C"        vendor names (default: file names)
       --json                   structured output instead of the deal sheet
   fineprint terms <document>                       read the commercial terms of one document
@@ -20,6 +21,7 @@ Add --llm to use the optional model reader (needs ANTHROPIC_API_KEY).
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -35,8 +37,9 @@ def _dump(env) -> None:
 
 def _allowance(spec: str) -> tuple[str, float]:
     item, _, val = spec.partition("=")
-    item = {"start-up": "startup_commissioning", "startup": "startup_commissioning", "commissioning": "startup_commissioning",
-            "unloading": "offloading", "off-loading": "offloading"}.get(item.strip().lower(), item.strip().lower())
+    from fineprint.extract.scope import category
+    cat = category(item.strip())
+    item = cat[0] if cat else re.sub(r"[^a-z0-9]+", "_", item.strip().lower()).strip("_")
     val = val.strip().replace(",", "").replace("$", "")
     if val.endswith("%"):
         return f"{item}_pct", float(val[:-1])
@@ -45,7 +48,8 @@ def _allowance(spec: str) -> tuple[str, float]:
 
 def _compare(args: list[str], use_llm: bool) -> int:
     from fineprint.docs import load
-    opts = {"--need-by": None, "--award-by": None, "--energize": None, "--index": None, "--vendors": None, "--as-of": None}
+    opts = {"--need-by": None, "--award-by": None, "--energize": None, "--index": None, "--vendors": None, "--as-of": None,
+            "--scope": None}
     files, allowances, as_json, i = [], {}, False, 0
     while i < len(args):
         x = args[i]
@@ -86,7 +90,8 @@ def _compare(args: list[str], use_llm: bool) -> int:
         print(f"--vendors gave {len(vendors)} names for {len(files)} files")
         return 2
     proj, pkg = sp.quick_project(files, need_by=opts["--need-by"], award_by=opts["--award-by"], energize=opts["--energize"],
-                                 index=opts["--index"], allowances=allowances or None, as_of=opts["--as-of"], vendors=vendors)
+                                 index=opts["--index"], allowances=allowances or None, as_of=opts["--as-of"], vendors=vendors,
+                                 scope=[x.strip() for x in opts["--scope"].split(",") if x.strip()] if opts["--scope"] else None)
     if as_json:
         _dump(sp.level_true_cost(proj, pkg, use_llm=use_llm))
     else:

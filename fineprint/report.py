@@ -8,6 +8,40 @@ def _m(x) -> str:
     return "n/a" if x is None else f"${x:,.0f}"
 
 
+SHORT = {"excluded": "left out", "priced_separately": "extra cost", "buyer_task": "your job", "not_needed": "not offered",
+         "included": "included", "not_mentioned": "not said"}
+
+
+def scope_table(project_path: str, package_id: str) -> list[str]:
+    """'What each bid leaves out' as a Markdown table, one row per item, one column per bid."""
+    import json
+    from pathlib import Path
+    proj = json.loads(Path(project_path).read_text())
+    pkg = next(p for p in proj["packages"] if p["id"] == package_id)
+    base = Path(project_path).parent
+    env = sp.check_scope([str(base / b["file"]) for b in pkg["bids"]], checklist=pkg.get("scope_checklist"),
+                         vendors=[b["vendor"] for b in pkg["bids"]])
+    rows = env.result["matrix"]
+    if not rows:
+        return ["## What each bid leaves out", "", "No bid states any exclusion on its proposal pages.", ""]
+    vendors = [b["vendor"] for b in pkg["bids"]]
+    out = ["## What each bid leaves out", "",
+           "| Item | " + " | ".join(vendors) + " |", "|---|" + "---|" * len(vendors)]
+    for r in rows:
+        cells = []
+        for v in vendors:
+            c = r["bids"][v]
+            word = SHORT[c["status"]]
+            cells.append(f"{word} (p.{c['page']})" if c["page"] else word)
+        out.append(f"| {r['item']} | " + " | ".join(cells) + " |")
+    out += ["", "*left out*: the bid excludes it. *extra cost*: excluded from the base price, priced as an option. "
+            "*your job*: the bid makes it the buyer's responsibility. *not said*: the bid is silent; ask the vendor.", ""]
+    notes = [f for f in env.findings if f.code in ("requirement_not_offered", "item_not_offered")]
+    if notes:
+        out += [f"- {f.message}" for f in notes] + [""]
+    return out
+
+
 def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) -> str:
     lv = sp.level_true_cost(project_path, package_id, use_llm=use_llm)
     rows = lv.result["ranking"]
@@ -39,6 +73,8 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
         if esc.get("p50") is not None and esc.get("pct"):
             out.append(f"- escalation exposure P10/P50/P90: {_m(esc['p10'])} / {_m(esc['p50'])} / {_m(esc['p90'])} ({esc['note']})")
         out.append("")
+    if len(rows) >= 2 or lv.result.get("ranking_withheld"):
+        out += scope_table(project_path, package_id)
     warn = [f for f in lv.findings if f.severity != "critical" and f.code not in ("too_close_to_call", "terms_tie_breaker", "breaking_point")]
     if warn:
         out += ["## Also watch", ""] + [f"- {f.message}" for f in warn] + [""]

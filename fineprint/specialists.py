@@ -208,32 +208,70 @@ def check_deadlines(project_path: str, package_id: str, use_llm: bool | None = N
 
 
 # ---------------------------------------------------------------- 3. level_true_cost
-def _exclusion_allowances(terms: list[Term], price: float, allow: dict) -> tuple[float, list[str], list[Source], list[str]]:
-    total, lines, srcs, unpriced = 0.0, [], [], []
-    items = set()
+CORE_KEYS = ("freight", "offloading", "rigging", "startup_commissioning")  # needed to land and start any equipment
+LEVEL_KEYS = {"freight", "offloading", "rigging", "startup_commissioning", "field_service", "installation", "testing", "training",
+              "cable", "anchor_bolts", "oil_gas", "storage", "permits"}  # scope a buyer must pay for to land working equipment
+_TERM_KEY = {"start-up": "startup_commissioning", "startup": "startup_commissioning", "commissioning": "startup_commissioning",
+             "off-loading": "offloading", "offloading": "offloading", "unloading": "offloading", "shipping": "freight",
+             "installation": "installation", "field service": "field_service", "field testing": "testing", "spare parts": "spare_parts"}
+
+
+def excluded_scope(terms: list[Term], scope: list[dict] | None = None) -> dict[str, dict]:
+    """Every cost item a bid leaves out: {key: {"sources": [...], "price_usd": bid's own price or None, "label": str}}."""
+    out: dict[str, dict] = {}
     for t in _all(terms, TermType.EXCLUSION):
         for it in t.value["items"]:
-            key = {"start-up": "startup_commissioning", "startup": "startup_commissioning", "commissioning": "startup_commissioning",
-                   "off-loading": "offloading", "offloading": "offloading", "unloading": "offloading"}.get(it, it)
-            if key not in items:
-                items.add(key)
-                srcs.append(t.source)
+            key = _TERM_KEY.get(it, it)
+            out.setdefault(key, {"sources": [t.source], "price_usd": None, "estimate": False, "label": key.replace("_", " ")})
     fr = _first(terms, TermType.FREIGHT_TERM)
     if fr and (fr.value.get("freight_payer") == "buyer" if "freight_payer" in fr.value else fr.value["incoterm"] in FCA_LIKE):
-        items.add("freight")
-        srcs.append(fr.source)
+        e = out.setdefault("freight", {"sources": [], "price_usd": None, "estimate": False, "label": "freight"})
+        e["sources"].append(fr.source)
+    for x in scope or []:
+        if x["status"] not in ("excluded", "priced_separately", "buyer_task") or x["key"] not in LEVEL_KEYS:
+            continue
+        e = out.setdefault(x["key"], {"sources": [], "price_usd": None, "estimate": False, "label": x["label"]})
+        e["sources"].append(x["source"])
+        if x.get("price_usd") and not e["price_usd"]:
+            e["price_usd"] = x["price_usd"]
+            e["estimate"] = "estimate" in (x.get("note") or "")
+            e["price_source"] = x["source"]
+    return out
+
+
+def _exclusion_allowances(items: dict[str, dict], price: float, allow: dict, skip: set[str] = frozenset()
+                          ) -> tuple[float, float, list[str], list[Source], list[str]]:
+    """Price excluded scope: the buyer's allowance first, else the bid's own price for that item, else unpriced.
+
+    Returns (total, of which buyer estimates, lines, sources, unpriced keys). Items in `skip` (left out by every bid)
+    are not priced: they cannot change the order.
+    """
+    total, est, lines, srcs, unpriced = 0.0, 0.0, [], [], []
     for key in sorted(items):
-        if key == "freight" and "freight_pct" in allow:
-            v = price * allow["freight_pct"] / 100
-            lines.append(f"freight allowance {allow['freight_pct']}% x ${price:,.0f} = ${v:,.0f}")
+        if key in skip:
+            continue
+        it = items[key]
+        srcs += it["sources"]
+        if f"{key}_pct" in allow:
+            v = price * allow[f"{key}_pct"] / 100
+            lines.append(f"{key} allowance {allow[f'{key}_pct']}% x ${price:,.0f} = ${v:,.0f}")
+            est += v
         elif f"{key}_usd" in allow:
             v = float(allow[f"{key}_usd"])
             lines.append(f"{key} allowance ${v:,.0f}")
+            est += v
+        elif it.get("price_usd"):
+            v = float(it["price_usd"])
+            src = it["price_source"]
+            lines.append(f"{key} ${v:,.0f}, priced in the bid itself (p.{src.page}){' as an estimate' if it['estimate'] else ''}")
+            srcs.append(src)
+            if it["estimate"]:
+                est += v
         else:
             unpriced.append(key)
             continue
         total += v
-    return total, lines, srcs, unpriced
+    return total, est, lines, srcs, unpriced
 
 
 DEFAULT_LOOKBACK = 36       # months of official index history used for scenario ranges (stated in every output)
@@ -357,7 +395,7 @@ EQUIPMENT_INDEX = [  # (words in the quotes, official index, what it measures)
 
 def quick_project(files: list[str], need_by: str | None = None, award_by: str | None = None, energize: str | None = None,
                   index: str | None = None, allowances: dict | None = None, as_of: str | None = None,
-                  vendors: list[str] | None = None, workdir: str | None = None) -> tuple[str, str]:
+                  vendors: list[str] | None = None, workdir: str | None = None, scope: list[str] | None = None) -> tuple[str, str]:
     """Build a one-package project from quote files so a buyer can level bids with one command.
 
     Anything not given is NOT invented: it is either left out (that check is skipped and reported) or set to a
@@ -393,6 +431,12 @@ def quick_project(files: list[str], need_by: str | None = None, award_by: str | 
             assumptions.append(f"Escalation benchmarked on {hit[1]}, chosen because the quotes mention that equipment. Use --index to change.")
         else:
             assumptions.append("No official price index matched the equipment: escalation is not priced. Use --index SERIES_ID.")
+    if scope:
+        pkg["scope_checklist"] = scope
+        assumptions.append(f"Scope checked against your list: {', '.join(scope)}.")
+    else:
+        assumptions.append("No scope list given: the table shows every item any bid mentions. Use --scope \"freight,start-up,training\" "
+                           "to check your own list; items a bid is silent on are marked 'not said', never assumed.")
     if allowances:
         pkg["allowances"] = allowances
         assumptions.append("Excluded-scope allowances given by the user: " + ", ".join(f"{k}={v}" for k, v in allowances.items()) + ".")
@@ -413,8 +457,36 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
     pkg["_as_of"] = as_of.isoformat()
     rows, findings, reasons, sources = [], [], [], []
     curves: dict = {}
-    for bid in pkg["bids"]:
+    read_cache = {}
+    for bid in pkg["bids"]:  # read every bid first: items that every bid leaves out cannot change the order
         env = read_terms(str(base / bid["file"]), use_llm=use_llm)
+        terms = [t for t in (Term(**t) for t in env.result["terms"]) if t.extracted_by != "llm"]
+        sc = bid_scope(str(base / bid["file"]))
+        read_cache[bid["file"]] = (env, excluded_scope(terms, sc), {x["key"] for x in sc if x["status"] == "included" and x["key"]})
+    allow = pkg.get("allowances", {})
+    common = set.intersection(*(set(v[1]) for v in read_cache.values())) if len(read_cache) >= 2 else set()
+    common = {k for k in common if f"{k}_usd" not in allow and f"{k}_pct" not in allow}
+    # Price only what the buyer needs: the basics to land and start the equipment, the buyer's own scope list, items
+    # the buyer gave an allowance for, and anything another bid includes. Other exclusions are listed, not priced.
+    from fineprint.extract.scope import category
+    wanted = set(CORE_KEYS) | {category(x)[0] for x in pkg.get("scope_checklist") or [] if category(x)}
+    wanted |= {k.rsplit("_", 1)[0] for k in allow if not k.startswith("_")}
+    wanted |= set().union(*(v[2] for v in read_cache.values())) if read_cache else set()
+    optional = {}
+    for bid in pkg["bids"]:
+        for k in set(read_cache[bid["file"]][1]) - wanted - common:
+            optional.setdefault(k, []).append(bid["vendor"])
+    for k, who in sorted(optional.items()):
+        findings.append(Finding(code="exclusion_not_priced", severity="info",
+                                message=f"{_and(who)} {'leave' if len(who) > 1 else 'leaves'} out {k.replace('_', ' ')}. No other bid includes "
+                                        f"it and it is not on your scope list, so it is not priced. Add it to the scope list if you need it."))
+    if common:
+        findings.append(Finding(code="excluded_by_every_bid", severity="info",
+                                message=f"Every bid leaves out {_and(sorted(k.replace('_', ' ') for k in common))}. Assuming it costs about the same "
+                                        f"whoever wins, it does not change the order, so it is not priced here. Budget it separately, "
+                                        f"or give an allowance to price it."))
+    for bid in pkg["bids"]:
+        env, scope_out, _ = read_cache[bid["file"]]
         terms = [Term(**t) for t in env.result["terms"]]
         terms = [t for t in terms if t.extracted_by != "llm"]  # model-only readings are shown for review, never priced
         for f in env.findings:
@@ -428,8 +500,8 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         price = price_t.value["amount"]
         row = {"vendor": bid["vendor"], "bid_price": price, "lines": [f"bid price ${price:,.0f}"]}
         sources.append(price_t.source)
-        ex, ex_lines, ex_src, unpriced = _exclusion_allowances(terms, price, pkg.get("allowances", {}))
-        row["exclusions_usd"], sources = ex, sources + ex_src
+        ex, ex_est, ex_lines, ex_src, unpriced = _exclusion_allowances(scope_out, price, allow, common | (set(scope_out) - wanted))
+        row["exclusions_usd"], row["estimated_exclusions_usd"], sources = ex, ex_est, sources + ex_src
         row["lines"] += ex_lines
         if unpriced:
             reasons.append(f"{bid['vendor']}: excluded items with no buyer allowance: {', '.join(unpriced)}")
@@ -510,18 +582,18 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
             if gap <= 0.25 * spread:
                 close_why.append("the gap is inside the escalation range")
         # 2. Estimates: excluded scope is priced from buyer allowances, which are estimates, not quotes.
-        flips = [(gap / x["exclusions_usd"], x) for x in (a, b) if x.get("exclusions_usd")]
+        flips = [(gap / x["estimated_exclusions_usd"], x) for x in (a, b) if x.get("estimated_exclusions_usd")]
         if flips:
             need, who = min(flips, key=lambda t: t[0])
-            bp_est = {"vendor": who["vendor"], "allowances_usd": round(who["exclusions_usd"], 0), "error_to_flip": round(need, 3)}
+            bp_est = {"vendor": who["vendor"], "allowances_usd": round(who["estimated_exclusions_usd"], 0), "error_to_flip": round(need, 3)}
             if bp:
                 bp["allowance_flip"] = bp_est
             if need < ALLOWANCE_TOLERANCE:
                 direction = "too high" if who is b else "too low"
-                items = [ln.split(" allowance")[0].replace("startup_commissioning", "start-up").replace("_", " ")
-                         for ln in who["lines"] if " allowance" in ln]
+                items = [ln.split(" allowance")[0].split(" $")[0].replace("startup_commissioning", "start-up").replace("_", " ")
+                         for ln in who["lines"] if " allowance" in ln or "as an estimate" in ln]
                 bp_est["items"] = items
-                close_why.append(f"that lead disappears if our ${who['exclusions_usd']:,.0f} estimate for {who['vendor']}'s excluded "
+                close_why.append(f"that lead disappears if our ${who['estimated_exclusions_usd']:,.0f} estimate for {who['vendor']}'s excluded "
                                  f"{_and(items) or 'scope'} is {need:.0%} {direction}")
         # 3. Rounding: practically identical.
         if gap < 0.005 * a["bid_price"]:
@@ -565,6 +637,113 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                             "requires_approval": True},
                     findings=findings, sources=sources, confidence=conf, needs_human=bool(reasons) or True,
                     review_reasons=reasons + ["An award is always approved by a person"])
+
+
+# ---------------------------------------------------------------- 5. check_scope
+STATUS_WORDS = {"excluded": "excluded", "priced_separately": "excluded, priced separately", "buyer_task": "buyer's responsibility",
+                "not_needed": "not offered (vendor says not needed)", "included": "included", "not_mentioned": "not mentioned"}
+
+
+def bid_scope(path: str) -> list[dict]:
+    """Scope statements of one bid, each with a verified quote. A statement whose quote is not found is dropped."""
+    from fineprint.docs import locate
+    from fineprint.extract.scope import scope_items
+    doc = load(path)
+    out = []
+    for x in scope_items(doc):
+        if locate(doc, x["quote"]) is None:
+            continue
+        out.append({**x, "source": Source(kind="document", ref=doc.name, page=x["page"], line=x["line"], quote=x["quote"])})
+    return out
+
+
+def check_scope(paths: list[str], checklist: list[str] | None = None, vendors: list[str] | None = None) -> Envelope:
+    """What each bid leaves out, side by side, with the words that say so.
+
+    With a scope checklist, every checklist line gets a status for every bid. Without one, the rows are every item any
+    bid mentions. 'Not mentioned' is never filled in: the bid is silent, so the vendor is asked.
+    """
+    from fineprint.extract.scope import category, match_checklist
+    names = vendors or [re.sub(r"[_\-]+", " ", Path(p).stem).strip().title() for p in paths]
+    bids = []
+    for name, p in zip(names, paths):
+        items = bid_scope(p)
+        if not any(x["key"] == "freight" for x in items):
+            # The delivery term settles freight when the bid's own words do not: FCA/EXW factory means the buyer pays it.
+            fr = _first([Term(**t) for t in read_terms(p, use_llm=False).result["terms"]], TermType.FREIGHT_TERM)
+            if fr:
+                buyer = fr.value.get("freight_payer") == "buyer" if "freight_payer" in fr.value else fr.value.get("incoterm") in FCA_LIKE
+                items.append({"status": "buyer_task" if buyer else "included", "item": "freight", "key": "freight", "label": "freight",
+                              "cost": True, "page": fr.source.page, "line": fr.source.line, "quote": fr.source.quote, "source": fr.source,
+                              "note": f"from the delivery term ({fr.value.get('incoterm') or fr.value.get('text', '')})", "also": []})
+        bids.append({"vendor": name, "file": Path(p).name, "doc": load(p), "items": items})
+    if checklist:
+        rows_wanted = list(dict.fromkeys(checklist))
+    else:  # every item any bid states, excluded first
+        seen = {}
+        for b in bids:
+            for x in b["items"]:
+                if x["status"] != "included":
+                    seen.setdefault(x["label"], None)
+        rows_wanted = list(seen)
+    matrix, findings, sources, reasons = [], [], [], []
+    for want in rows_wanted:
+        row = {"item": want, "bids": {}}
+        for b in bids:
+            cell = match_checklist([x for x in b["items"]], b["doc"], [want])[0]
+            if not checklist:  # rows came from the bids' own wording: match on the item's category, not loose words
+                key = category(want)[0] if category(want) else None
+                hit = next((x for x in b["items"] if (x["key"] == key if key else x["label"] == want)), None)
+                if hit:
+                    cell = {"item": want, "status": hit["status"], "page": hit["page"], "line": hit["line"], "quote": hit["quote"], "note": hit.get("note")}
+            row["bids"][b["vendor"]] = {k: cell[k] for k in ("status", "page", "line", "quote", "note")}
+            if cell["quote"]:
+                sources.append(Source(kind="document", ref=b["file"], page=cell["page"], line=cell["line"], quote=cell["quote"]))
+        statuses = {v["status"] for v in row["bids"].values()}
+        out = {"excluded", "priced_separately", "buyer_task", "not_needed"}
+        if len(bids) >= 2 and statuses & out and len({s in out for s in statuses}) > 1:
+            inside = [v for v, c in row["bids"].items() if c["status"] == "included"]
+            outside = [v for v, c in row["bids"].items() if c["status"] in out]
+            silent = [v for v, c in row["bids"].items() if c["status"] == "not_mentioned"]
+            msg = f"{want}: {_and(outside)} {'leave' if len(outside) > 1 else 'leaves'} it out"
+            if inside:
+                msg += f"; {_and(inside)} {'include' if len(inside) > 1 else 'includes'} it"
+            if silent:
+                msg += f"; {_and(silent)} {'do' if len(silent) > 1 else 'does'} not say"
+            findings.append(Finding(code="scope_gap", severity="warning", message=msg + ". Price the gap before comparing totals.",
+                                    sources=[Source(kind="document", ref=next(b["file"] for b in bids if b["vendor"] == v),
+                                                    page=row["bids"][v]["page"], line=row["bids"][v]["line"], quote=row["bids"][v]["quote"])
+                                             for v in outside + inside]))
+        row["differs"] = len(bids) >= 2 and len(statuses) > 1
+        matrix.append(row)
+    for b in bids:
+        for x in b["items"]:
+            if x["status"] == "not_needed":
+                findings.append(Finding(code="item_not_offered", severity="warning",
+                                        message=f"{b['vendor']}: does not offer \"{x['item']}\" and says it is not needed. An engineer should confirm.",
+                                        sources=[x["source"]]))
+                reasons.append(f"{b['vendor']}: vendor says an item is not needed ({x['item']}); engineer to confirm")
+            if x["key"] in ("bonds", "samples", "alternate") and x["status"] != "included":
+                findings.append(Finding(code="requirement_not_offered", severity="warning",
+                                        message=f"{b['vendor']}: {x['item']} not provided. Check it against the RFP's requirements.",
+                                        sources=[x["source"]]))
+    silent = [(r["item"], v) for r in matrix for v, c in r["bids"].items() if c["status"] == "not_mentioned"]
+    if silent:
+        reasons.append("Not mentioned in the bid (ask the vendor): " + "; ".join(f"{v}: {i}" for i, v in silent[:12])
+                       + (" ..." if len(silent) > 12 else ""))
+    common = [r["item"] for r in matrix if len(bids) >= 2 and all(c["status"] in ("excluded", "priced_separately", "buyer_task")
+                                                                   for c in r["bids"].values())]
+    if common:
+        findings.append(Finding(code="excluded_by_every_bid", severity="info",
+                                message=f"Every bid leaves out {_and(common)}: it does not change the order, but budget it separately."))
+    conf = 0.85 if not silent else 0.65
+    return Envelope(specialist="check_scope",
+                    result={"bids": [{"vendor": b["vendor"], "file": b["file"],
+                                      "items": [{k: v for k, v in x.items() if k not in ("source", "cost")} for x in b["items"]]} for b in bids],
+                            "matrix": matrix, "checklist_given": bool(checklist), "excluded_by_every_bid": common,
+                            "statuses": STATUS_WORDS},
+                    findings=findings, sources=sources, confidence=conf, needs_human=bool(reasons or silent),
+                    review_reasons=reasons, run={"model": None, "cost_usd": 0.0})
 
 
 # ---------------------------------------------------------------- 4. audit_claim

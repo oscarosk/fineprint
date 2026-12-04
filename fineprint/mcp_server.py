@@ -67,6 +67,40 @@ def audit_claim(contract_path: str, letter_path: str, contract_price: float | No
     return _logged("audit_claim", sp.audit_claim, contract_path=contract_path, letter_path=letter_path, contract_price=contract_price)
 
 
+@mcp.tool()
+def check_scope(document_paths: list[str], scope_checklist: list[str] | None = None, vendors: list[str] | None = None) -> dict:
+    """What each bid leaves out, side by side. For every item (your checklist, or every item any bid mentions) each bid
+    is marked excluded, excluded but priced separately (with the bid's own price when it gives one), the buyer's
+    responsibility, not offered (vendor says not needed), included, or not mentioned. Every status cites the bid's words.
+    'Not mentioned' is never guessed: those items go to a person to ask the vendor."""
+    return _logged("check_scope", sp.check_scope, paths=document_paths, checklist=scope_checklist, vendors=vendors)
+
+
+@mcp.tool()
+def compare_quotes(document_paths: list[str], need_by: str | None = None, award_by: str | None = None,
+                   energize: str | None = None, allowances: dict[str, float] | None = None,
+                   scope_checklist: list[str] | None = None, vendors: list[str] | None = None,
+                   index_series: str | None = None, use_llm: bool = False) -> dict:
+    """The whole suite in one call, from raw quote files: reads every bid's terms, what each leaves out, its deadlines
+    and escalation risk, then ranks bids by true cost (or withholds the ranking and says what is missing).
+    allowances: your estimates for excluded scope, e.g. {"freight_pct": 1.5, "rigging_usd": 18000}.
+    Returns the leveling result plus the scope matrix. Anything not given is not invented; it is listed under assumptions."""
+    t0 = time.time()
+    proj, pkg = sp.quick_project(document_paths, need_by=need_by, award_by=award_by, energize=energize, index=index_series,
+                                 allowances=allowances, vendors=vendors, scope=scope_checklist)
+    out = _logged("compare_quotes", sp.level_true_cost, project_path=proj, package_id=pkg, use_llm=use_llm)
+    names = [b["vendor"] for b in json.loads(Path(proj).read_text())["packages"][0]["bids"]]
+    scope = sp.check_scope(document_paths, checklist=scope_checklist, vendors=names).model_dump(mode="json")
+    out["result"]["scope"] = {"matrix": scope["result"]["matrix"], "excluded_by_every_bid": scope["result"]["excluded_by_every_bid"]}
+    seen = {(f["code"], f["message"]) for f in out["findings"]}
+    out["findings"] += [f for f in scope["findings"] if (f["code"], f["message"]) not in seen
+                        and f["code"] != "excluded_by_every_bid"]  # the leveling already states it, with its pricing consequence
+    out["review_reasons"] += [r for r in scope["review_reasons"] if r not in out["review_reasons"]]
+    out["needs_human"] = out["needs_human"] or scope["needs_human"]
+    out["run"]["seconds_total"] = round(time.time() - t0, 3)
+    return out
+
+
 def main() -> None:
     mcp.run()
 
