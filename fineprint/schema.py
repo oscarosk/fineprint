@@ -45,6 +45,7 @@ class TermType(str, Enum):
     QUOTE_DATE = "quote_date"
     EXCLUSION = "exclusion"                # commercial items not included (freight, startup, taxes...)
     LEAD_TIME = "lead_time"                # delivery lead time, e.g. 50-55 weeks from order acknowledgement
+    ORIGIN = "origin"                      # where the goods ship from / are made (bears on tariff exposure)
 
 
 class Term(BaseModel):

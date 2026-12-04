@@ -107,6 +107,46 @@ _END = re.compile(r"(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\be\.g)(?<!\bi\.e)(?<!\b
                   r"(?<!\bMfg)(?<!\bCorp)(?<!\bLtd)(?<!\bLLC)(?<!\bBros)(?<!\bDept)(?<!\bSt)(?<!\bArt)(?<!\bSec)[.;](\s|$)")
 
 
+US_STATES = r"\b(?:A[LKZR]|C[AOT]|DE|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY])\b"
+
+
+def _country(place: str) -> str | None:
+    p = place.strip()
+    if re.search(r"\b(?:USA|U\.S\.A?|United States)\b|" + US_STATES + r"|Pennsylvania|Ohio|Texas|California|Idaho|Michigan|"
+                 r"Carolina|Georgia|Tennessee|Wisconsin|Illinois|Indiana|Missouri|Kentucky|Alabama|Virginia|New York", p):
+        return "US"
+    for pat, c in ((r"Mexico|Monterrey|Juarez|Querétaro|Queretaro|Saltillo", "MX"), (r"Canada|Ontario|Quebec|Québec", "CA"),
+                   (r"China|Shanghai|Jiangsu|Shenzhen", "CN"), (r"India", "IN"), (r"Korea", "KR"), (r"Germany", "DE"),
+                   (r"Brazil", "BR"), (r"Turkey|Türkiye", "TR"), (r"Vietnam|Viet Nam", "VN"), (r"Italy", "IT"), (r"Spain", "ES")):
+        if re.search(pat, p, re.I):
+            return c
+    return None
+
+
+def _placelike(v: str) -> bool:
+    """'Charleroi, Pennsylvania, USA' or 'POCATELLO, ID USA' yes; 'or repair, or to an agreed freight forwarder' no."""
+    words = re.findall(r"[A-Za-z][A-Za-z.']*", v)
+    return bool(words) and len(words) <= 6 and (bool(_country(v)) or all(w[0].isupper() or w.lower() in ("of", "de", "la") for w in words))
+
+
+def origin_from_table(doc: Document) -> list[tuple[int, int, str, str]]:
+    """Origin given as a table row whose value sits on the next line(s): 'Point of / Origin / POCATELLO, ID USA'."""
+    out = []
+    for p in doc.pages:
+        ls = [ln.strip() for ln in p.lines]
+        for i in range(len(ls)):
+            label = ls[i] if re.search(r"(?:point of origin|country of origin|manufacturing location|place of manufacture)\s*:?$", ls[i], re.I) else None
+            j = i + 1
+            if not label and i + 1 < len(ls) and re.search(r"point of$", ls[i], re.I) and re.match(r"origin\s*:?$", ls[i + 1], re.I):
+                label, j = ls[i] + " " + ls[i + 1], i + 2
+            if label:
+                while j < len(ls) and not ls[j]:
+                    j += 1
+                if j < len(ls) and _placelike(ls[j]) and len(ls[j]) <= 40:
+                    out.append((p.number, i + 1, ls[j], " ".join(x for x in ls[i:j + 1] if x)))
+    return out
+
+
 def _parse_date(s: str) -> date | None:
     s = s.strip().rstrip(".,")
     for fmt in ("%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y", "%m/%d/%Y"):
@@ -247,8 +287,18 @@ def extract(doc: Document) -> list[Term]:
             add(TermType.LEAD_TIME, {"min_weeks": lo_w, "max_weeks": hi_w, "from": "order acknowledgement"},
                 f"Lead time {lo_w:g}-{hi_w:g} weeks from order acknowledgement", page, line, s, 0.85)
 
-        if re.search(r"tariff|dut(?:y|ies)", low) and re.search(r"increase|adjust|pass|reimburse|added|buyer|purchaser", low):
+        customs = re.search(r"tariff|customs|import dut|section 23[2]|section 301|\bduties\b|\bduty\b(?! (?:or|and) obligation| to\b)", low)
+        legal_duty = re.search(r"duty or obligation|duty to (?:render|perform|mitigate|defend|warn)|duties,? obligations|duties and obligations|"
+                               r"statement of [\w’' ]{0,20}duties", low) and not re.search(r"tariff|customs|tax", low)
+        if customs and not legal_duty and re.search(r"increase|adjust|pass|reimburse|added|buyer|purchaser|exclude|not include", low):
             add(TermType.TARIFF_PASS_THROUGH, {"present": True}, "Tariff or duty changes can be passed to the buyer", page, line, s, 0.75)
+
+        om = (re.search(r"(?:point of origin|country of origin|manufacturing location|place of manufacture|shipping point|ships? from|"
+                        r"manufactured (?:in|at))\s*[:\-]?\s*([A-Za-z][A-Za-z.,' ]{2,50}?)\s*(?:[.;(]|$)", s, re.I)
+              or re.search(r"\b(?:FCA|EXW|FOB|Ex[- ]?Works)\s+[\w' ]{0,30}?\b(?:plant|factory|works|facility|mill)\b,?\s*([A-Z][A-Za-z ]{2,30}?)\s*(?:[.;,(]|$)", s))
+        if om and _placelike(om.group(1)) and not re.search(r"unknown|no representation|shall select|identified in|is that of", low):
+            add(TermType.ORIGIN, {"place": om.group(1).strip(" ,."), "country": _country(om.group(1))},
+                f"Ships from {om.group(1).strip(' ,.')}", page, line, s, 0.8)
 
         if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}tax|taxes (?:are )?(?:extra|excluded)", low):
             add(TermType.TAXES_EXCLUDED, {"excluded": True}, "Taxes are not included in the price", page, line, s, 0.85)
@@ -369,4 +419,8 @@ def extract(doc: Document) -> list[Term]:
             items = re.findall(r"(freight|shipping|rigging|off-?loading|unloading|start-?up|commissioning|installation|field (?:service|testing)|spare parts|training|storage)", " ".join(parts))
             if items:
                 add(TermType.EXCLUSION, {"items": sorted(set(items))}, "Not included: " + ", ".join(sorted(set(items))), page, line, s, 0.8)
+    if not any(t.type == TermType.ORIGIN for t in terms):
+        for page, line, place, quote in origin_from_table(doc):
+            add(TermType.ORIGIN, {"place": place, "country": _country(place)}, f"Ships from {place}", page, line, quote, 0.75)
+            break
     return terms

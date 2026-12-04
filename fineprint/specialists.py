@@ -564,9 +564,23 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
             row["unpriced"].append("price escalation")
         if _first(terms, TermType.TARIFF_PASS_THROUGH):
             t = _first(terms, TermType.TARIFF_PASS_THROUGH)
-            findings.append(Finding(code="tariff_pass_through", severity="warning",
-                                    message=f"{bid['vendor']}: tariff or duty increases pass to you; not priced (tariff rates change too often to forecast honestly).",
-                                    sources=[t.source]))
+            o = _first(terms, TermType.ORIGIN)
+            per10 = round(price * 0.10, 0)
+            country = (o.value.get("country") if o else None)
+            if country and country != "US":
+                where = (f"It ships from {o.value['place']} ({country}), so the whole order is imported: each 10 points of new duty "
+                         f"would add about ${per10:,.0f}.")
+            elif country == "US":
+                where = (f"It ships from {o.value['place']} (US), so only imported components are exposed: each 10 points of new duty "
+                         f"on them adds up to ${per10:,.0f} if every part were imported, and less in practice.")
+            else:
+                where = f"The bid does not say where the goods come from: each 10 points of new duty would add up to ${per10:,.0f}."
+            findings.append(Finding(code="tariff_pass_through", severity="warning", money_usd=per10,
+                                    message=f"{bid['vendor']}: new tariffs or duties pass to you. {where} Not added to the true cost: "
+                                            f"tariff rates are set by governments and cannot be forecast honestly. Ask for a firm price "
+                                            f"that includes duties, or a cap.",
+                                    sources=[t.source] + ([o.source] if o else [])))
+            row["tariff_per_10pct_usd"] = per10
         fixed = price + ex + loss_total + delay
         row["true_cost"] = {k: round(fixed + (er.get(k) or 0.0), 0) for k in ("p10", "p50", "p90")}
         rows.append(row)

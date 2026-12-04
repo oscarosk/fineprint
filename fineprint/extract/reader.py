@@ -9,7 +9,7 @@ from fineprint.schema import Term, TermType
 
 CORE = [TermType.QUOTE_VALIDITY, TermType.PRICE_BASIS, TermType.WARRANTY, TermType.FREIGHT_TERM,
         TermType.PAYMENT_TERMS, TermType.LIABILITY_CAP, TermType.LIQUIDATED_DAMAGES]
-SINGLE = {TermType.QUOTE_VALIDITY, TermType.PRICE_BASIS, TermType.WARRANTY, TermType.HOLD_LIMIT,
+SINGLE = {TermType.ORIGIN, TermType.QUOTE_VALIDITY, TermType.PRICE_BASIS, TermType.WARRANTY, TermType.HOLD_LIMIT,
           TermType.DELAY_ESCALATION, TermType.BID_PRICE, TermType.QUOTE_DATE, TermType.LIABILITY_CAP,
           TermType.FREIGHT_TERM, TermType.ESCALATION_INDEX, TermType.LEAD_TIME}
 BASIS_RANK = {"index_linked": 3, "seller_revisable": 2, "price_at_shipment": 2, "firm": 1}

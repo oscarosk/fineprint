@@ -105,3 +105,21 @@ def test_leveling_uses_the_bids_own_price_and_ignores_items_every_bid_excludes(t
     assert not env.result.get("ranking_withheld")  # training is left out by both, so it cannot change the order
     assert any(f.code == "excluded_by_every_bid" and "training" in f.message for f in env.findings)
     assert env.result["ranking"][0]["vendor"] == "B"  # 104,000 beats 100,000 + 9,000 once offloading is priced
+
+
+def _terms(text):
+    from fineprint.extract.reader import read
+    return {t.type.value: t for t in read(from_text("bid.md", text), use_llm=False)["terms"]}
+
+
+def test_origin_from_label_incoterm_and_split_table():
+    assert _terms("Shipping Point:  Charleroi, Pennsylvania, USA.\n")["origin"].value["country"] == "US"
+    assert _terms("- Shipment FCA Harbor plant, Monterrey. Freight is excluded.\n")["origin"].value["country"] == "MX"
+    t = _terms("INCO Terms  DAP(Holland, Michigan)\nProposed Manufacturing Location / Point of\nOrigin\nPOCATELLO, ID USA\n")
+    assert t["origin"].value["place"] == "POCATELLO, ID USA"
+    assert "origin" not in _terms("4.4 If any Products ship from Seller for repair, or to an agreed freight forwarder, Buyer pays.\n")
+
+
+def test_legal_duty_is_not_a_customs_duty():
+    assert "tariff_pass_through" not in _terms("Siemens will have no duty or obligation under this Article 11 if the Buyer modifies it.\n")
+    assert "tariff_pass_through" in _terms("The prices for the Goods exclude all tariffs, duties and taxes, which the Buyer pays.\n")
