@@ -64,6 +64,9 @@ def _logged(name: str, fn, files: list[str] | None = None, **kwargs) -> dict:
     else:
         try:
             out = fn(**kwargs).model_dump(mode="json")
+            # the cost curves are for the buyer's page (fineprint web); an agent has the ranges and the breaking point
+            if isinstance(out.get("result"), dict):
+                out["result"].pop("what_if", None)
         except Exception as e:  # noqa: BLE001  (an agent gets a structured hand-off, not a crash)
             out = _refusal(name, [f"{name} could not finish: {type(e).__name__}: {str(e)[:200]}"])
     out.setdefault("run", {})["seconds_total"] = round(time.time() - t0, 3)

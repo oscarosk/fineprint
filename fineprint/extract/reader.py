@@ -15,12 +15,42 @@ SINGLE = {TermType.SHIP_DATE, TermType.ORIGIN, TermType.QUOTE_VALIDITY, TermType
 BASIS_RANK = {"index_linked": 3, "seller_revisable": 2, "price_at_shipment": 2, "firm": 1}
 
 
+_READ: dict = {}
+
+
 def read(doc: Document, use_llm: bool | None = None) -> dict:
+    """Read a document's terms. The same text, read the same way, gives the same answer, so it is read once per process:
+    one comparison asks for each quote's terms several times. Each caller gets its own copy."""
+    import copy
+    import hashlib
+
+    if use_llm is None:
+        use_llm = llm.available()
+    key = (doc.name, getattr(doc, "kind", "text"), hashlib.sha256(doc.text.encode("utf-8")).hexdigest(), bool(use_llm),
+           llm.MODEL if use_llm else None)
+    if key in _READ:
+        out = copy.deepcopy(_READ[key])
+        if out["run"].get("llm"):  # no new model call: nothing more to pay
+            out["run"].update(cost_usd=0.0, llm_cached=True)
+        return out
+    if len(_READ) >= 128:
+        _READ.pop(next(iter(_READ)))
+    _READ[key] = _read(doc, bool(use_llm))
+    return copy.deepcopy(_READ[key])
+
+
+def clear_caches() -> None:
+    """Forget every document and reading kept in this process (tests use it; nothing else needs to)."""
+    from fineprint import docs
+    _READ.clear()
+    docs._LOADED.clear()
+    llm._MEMORY.clear()
+
+
+def _read(doc: Document, use_llm: bool) -> dict:
     t0 = time.time()
     found = rules.extract(doc)
     run = {"rules": True, "llm": False, "model": None, "cost_usd": 0.0}
-    if use_llm is None:
-        use_llm = llm.available()
     if use_llm:
         extra, info = llm.extract(doc)
         run.update(llm=not info.get("error"), model=info["model"], cost_usd=info["cost_usd"], llm_dropped_unverified=info["dropped_unverified"],

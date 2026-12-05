@@ -35,7 +35,30 @@ class Document:
 SUPPORTED = (".pdf", ".txt", ".md", ".xlsx", ".xlsm", ".csv", ".docx")
 
 
+_LOADED: dict = {}
+
+
 def load(path: str | Path) -> Document:
+    """Load a quote: PDF, Excel (.xlsx), CSV, Word (.docx), .txt or .md.
+
+    A file is parsed once while it is unchanged (same path, size and modification time): one comparison asks for the same
+    quote many times, and a long PDF takes seconds to parse. Each caller gets its own copy."""
+    import copy
+
+    p = Path(path)
+    try:
+        st = p.stat()
+        key = (str(p.resolve()), st.st_mtime_ns, st.st_size)
+    except OSError:
+        return _load(p)  # missing file: let the loader raise its usual error
+    if key not in _LOADED:
+        if len(_LOADED) >= 64:
+            _LOADED.pop(next(iter(_LOADED)))
+        _LOADED[key] = _load(p)
+    return copy.deepcopy(_LOADED[key])
+
+
+def _load(path: str | Path) -> Document:
     """Load a quote: PDF, Excel (.xlsx), CSV, Word (.docx), .txt or .md.
 
     Pages and lines are what a citation points to: a PDF page, an Excel sheet (one line per row, cells separated by two

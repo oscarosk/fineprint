@@ -507,7 +507,7 @@ def _what_if(rows: list[dict], curves: dict) -> dict | None:
     moves the official index has made over periods of the same length. Lets a person move the market and see the order
     change, without the page computing anything of its own."""
     sids = [c[3] for c in curves.values() if c and c[3]]
-    if not sids or len(rows) < 2:
+    if not sids or not rows:
         return None
     sid = sids[0]
     xs = [round(-10 + i * 0.25, 2) for i in range(0, 141)]  # -10% .. +25%

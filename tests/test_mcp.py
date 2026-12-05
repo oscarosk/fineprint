@@ -23,3 +23,15 @@ def test_compare_quotes_runs_the_chain(tmp_path):
     out = m.compare_quotes([str(B / f) for f in ("bid_a_northvolt.md", "bid_b_kestrel.md", "bid_c_harbor.md")],
                            need_by="2027-09-15", vendors=["Northvolt", "Kestrel", "Harbor"])
     assert out["specialist"] == "level_true_cost" and out["result"]["scope"]["matrix"] and out["needs_human"]
+
+
+def test_agent_answers_leave_out_the_page_curves(tmp_path, monkeypatch):
+    """The what-if curves feed the buyer's page; an agent gets the ranges and the breaking point, not 600 numbers."""
+    import os
+    from pathlib import Path
+
+    from fineprint import mcp_server as m
+    monkeypatch.setenv("FINEPRINT_LOG", str(tmp_path / "log.jsonl"))
+    bids = Path(__file__).resolve().parent.parent / "data" / "sample" / "bids"
+    out = m.compare_quotes([os.fspath(bids / n) for n in ("bid_a_northvolt.md", "bid_b_kestrel.md", "bid_c_harbor.md")])
+    assert "what_if" not in out["result"] and out["result"]["ranking"]

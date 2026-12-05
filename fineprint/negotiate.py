@@ -201,6 +201,14 @@ def brief(level_env: Envelope, terms_by_vendor: dict[str, list[Term]], award_dat
                     run={"model": None, "cost_usd": 0.0})
 
 
+def _clip(text: str, limit: int = 200) -> str:
+    """The vendor's own words, cut at a word and marked when cut: never mid-word."""
+    t = " ".join(text.split()).strip("- ")
+    if len(t) <= limit:
+        return t
+    return t[:limit].rsplit(" ", 1)[0].rstrip(",;:") + " …"
+
+
 def letter(vendor: str, asks: list[dict], award_date: date | None) -> str:
     """A draft clarification and negotiation letter to one vendor. Never sent by Fine Print."""
     if not asks:
@@ -210,7 +218,7 @@ def letter(vendor: str, asks: list[dict], award_date: date | None) -> str:
              "Thank you for your quotation. Before we can make an award we need your answer on the points below.", ""]
     for i, a in enumerate(asks, 1):  # the vendor's own words only: never our estimates or another bidder's terms
         cite = next((s for s in a.get("sources") or [] if s.get("quote")), None)
-        quote = f' Your quotation states: "{cite["quote"][:160].strip("- ")}" (page {cite.get("page")}).' if cite else ""
+        quote = f' Your quotation states: "{_clip(cite["quote"])}" (page {cite.get("page")}).' if cite else ""
         lines.append(f"{i}. {a['to_vendor']}{quote}")
     lines += ["", f"Please reply by {reply_by}. [Name, company]",
               "", "(Draft prepared by Fine Print for review. Not sent.)"]

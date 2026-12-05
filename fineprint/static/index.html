@@ -146,7 +146,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .decision p{margin:6px 0;color:#dfe2ea;max-width:900px}
 .question{margin-top:14px;background:rgba(224,165,38,.14);border-left:4px solid var(--amber);border-radius:8px;padding:12px 14px;color:#fff}
 .question b{color:var(--amber)}
-.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:14px}
 .why .w{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px}
 .why .w .k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -394,7 +394,7 @@ function readStep(){
     <div class="read"><div class="sheet" id="sheet">${sheetHtml(d, fresh)}</div>
       <div class="found"><h3>${esc(short(d.vendor))}</h3><p class="counter">${esc(d.file)}${d.truncated ? " (long file: the first lines are shown)" : ""}</p>
         <div id="terms">${d.terms.map((t, i) => `<div class="term" data-p="${t.page}" data-l="${t.line}" style="--d:${fresh ? (0.15 + i * 0.09).toFixed(2) : 0}s"><span class="k">${esc(TERM[t.type] || t.type.replace(/_/g, " "))}</span><span class="v">${esc(t.summary)}${t.by === "llm" ? ' <span class="pill">model-read: check</span>' : ""}${t.standard_terms ? ' <span class="pill">standard terms</span>' : ""}</span><span class="at">p.${t.page} l.${t.line}</span></div>`).join("")}</div>
-        ${(d.flags || []).filter(f => f.severity !== "info").map(f => `<div class="flag ${esc(f.severity)}">${f.code === "instruction_in_document" ? "<b>Planted instruction, ignored.</b> " : ""}${esc(f.message)}</div>`).join("")}
+        ${(d.flags || []).filter((f, i, all) => f.severity !== "info" && all.findIndex(g => g.message === f.message) === i).map(f => `<div class="flag ${esc(f.severity)}">${f.code === "instruction_in_document" ? "<b>Planted instruction, ignored.</b> " : ""}${esc(f.message)}</div>`).join("")}
       </div></div>${nextBtn(0, "Price what moves")}`;
 }
 function sheetHtml(d, fresh){
@@ -423,9 +423,15 @@ function priceStep(){
       <input type="range" id="k" min="-50" max="100" step="5" value="${S.k}" aria-label="Error in the estimates for excluded items">
       <div class="note">Freight, rigging, start-up and other excluded items are priced from your allowances, the bid's own option prices or the other bids' prices.</div></div>` : "";
   const tail = `${withheld ? `<p class="note">Some costs are not priced yet (named under each bid), so these are lower bounds. Step 3 names the one question that settles it.</p>` : ""}${nextBtn(1, "Decide")}`;
-  if (!w) return `<h2>What each bid really costs, once the terms are priced.</h2><p class="lead">No official price index matched this equipment, so price movement is not modelled: the costs are the bid prices plus what the terms add.</p>
+  if (!w) return `<h2>${rows().length > 1 ? "What each bid really costs, once the terms are priced." : "What this bid really costs, once its terms are priced."}</h2><p class="lead">No official price index matched this equipment, so price movement is not modelled: the costs are the bid prices plus what the terms add.</p>
       <div class="price"><div class="race" id="race"></div>${est}</div>${tail}`;
-  return `<h2>The paper price is not the price. Move the market and watch the order change.</h2>
+  const bp = D.level.result.breaking_point, lead = order(w.scenario_pct.p50)[0].v;
+  const holds = !bp && w.history.changes.every(c => order(c)[0].v === lead);
+  const h2 = rows().length < 2 ? "What this bid costs as the market moves. Its price clause decides how much."
+    : bp ? "The paper price is not the price. Move the market and watch the order change."
+    : holds ? `${esc(short(lead))} stays cheapest at every move ${esc(w.what)} have made over ${w.months_ahead} months since ${esc((w.history.from || "").slice(0, 4))}. Try it.`
+    : "The paper price is not the price. Move the market and see what it does to each bid.";
+  return `<h2>${h2}</h2>
     <p class="lead">Each bid's cost follows its own price clause: a firm price stays put, an index formula moves with its share and cap, "price at time of shipment" moves one-for-one. The curves use the official ${esc(w.series)} index; each dot is what ${esc(w.what)} really did over ${/^(8|11|18)$/.test(String(w.months_ahead)) ? "an" : "a"} ${w.months_ahead}-month stretch since ${esc((w.history.from || "").slice(0, 4))}.</p>
     <div class="price">
       <div class="knob">
@@ -477,10 +483,10 @@ function raceHtml(id){
     lane.style.transform = `translateY(${(rank - rows().indexOf(x.r)) * h}px)`;
     lane.classList.toggle("top", rank === 0);
     const un = (x.r.unpriced || []).length ? `+ not priced: ${x.r.unpriced.join(", ")}` : `paper ${money(x.r.bid_price)} · ${(x.r.escalation.basis || "").replace(/_/g, " ")}`;
-    lane.querySelector(".who").innerHTML = `<span class="nm">${esc(short(x.v))}${rank === 0 ? '<span class="crown">cheapest</span>' : ""}</span><small>${esc(un)}${S.conc.has(x.v) ? " · concession applied" : ""}</small>`;
+    lane.querySelector(".who").innerHTML = `<span class="nm">${esc(short(x.v))}${rank === 0 && o.length > 1 ? '<span class="crown">cheapest</span>' : ""}</span><small>${esc(un)}${S.conc.has(x.v) ? " · concession applied" : ""}</small>`;
     lane.querySelector(".bar i").style.width = X(x.c) + "%";
     lane.querySelector(".bar s").style.left = X(x.r.bid_price) + "%";
-    lane.querySelector(".amt").innerHTML = `${money(x.c)}<small>${rank === 0 ? "lowest" : "+" + money(x.c - o[0].c)}</small>`;
+    lane.querySelector(".amt").innerHTML = `${money(x.c)}<small>${o.length < 2 ? "true cost" : rank === 0 ? "lowest" : "+" + money(x.c - o[0].c)}</small>`;
   });
 }
 function histHtml(){
@@ -501,7 +507,7 @@ function histHtml(){
   if (bp != null) g += `<line x1="${X(bp)}" y1="14" x2="${X(bp)}" y2="${base}" stroke="#b42318" stroke-width="2" stroke-dasharray="4 3"/><text x="${X(bp) + (X(bp) > Wd * 0.8 ? -6 : 6)}" y="12" font-size="12" fill="#b42318" font-weight="600" text-anchor="${X(bp) > Wd * 0.8 ? "end" : "start"}">breaking point ${pct(bp)}</text>`;
   g += `<line x1="${X(S.x)}" y1="16" x2="${X(S.x)}" y2="${base}" stroke="#14213D" stroke-width="3"/><circle cx="${X(S.x)}" cy="${base}" r="5" fill="#14213D"/>`;
   el.innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Real historical moves of the index, coloured by the cheapest bid">${g}</svg>`;
-  $("legend").innerHTML = Object.entries(winners).sort((a, b) => b[1] - a[1]).map(([v, n]) => `<span><i style="background:${colour[v]}"></i>${esc(short(v))} cheapest in ${n}</span>`).join("");
+  $("legend").innerHTML = rows().length < 2 ? "" : Object.entries(winners).sort((a, b) => b[1] - a[1]).map(([v, n]) => `<span><i style="background:${colour[v]}"></i>${esc(short(v))} cheapest in ${n}</span>`).join("");
 }
 
 // 3 decide
@@ -531,7 +537,7 @@ function decideStep(){
     <div class="why">
       ${paper && !R.recommended ? `<div class="w"><div class="k">Paper price vs real cost</div>${esc(paper.message)}</div>` : ""}
       ${tie ? `<div class="w"><div class="k">On terms alone</div>${esc(tie.message)}</div>` : ""}
-      <div class="w"><div class="k">Who decides</div>Fine Print never awards on its own. ${esc((D.level.review_reasons || []).join("; "))}.</div>
+      <div class="w"><div class="k">Who decides</div>Fine Print never awards on its own. A person is needed because:<ul style="margin:6px 0 0;padding-left:18px">${(D.level.review_reasons || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
     </div>
     ${crit.length ? `<div class="card"><h3 style="margin-top:0">Act before the award</h3>${crit.map(findHtml).join("")}</div>` : ""}
     ${matrix.length ? `<div class="card"><h3 style="margin-top:0">Where the bids differ in scope</h3><p class="note">“Not said” is never filled in: the bid is silent, so the vendor is asked.</p><div class="tablewrap"><table><thead><tr><th>Item</th>${vendors.map(x => `<th>${esc(short(x))}</th>`).join("")}</tr></thead><tbody>
@@ -544,12 +550,12 @@ function decideStep(){
 function actStep(){
   const nb = D.brief.result, conc = nb.concessions_that_change_the_award || [], asks = (nb.asks || []).slice(0, 6);
   const letters = Object.entries(nb.letters || {}).filter(([, t]) => t), wait = (D.brief.findings || []).find(f => ["concessions_wait_for_leader", "leader_holds_either_way"].includes(f.code));
-  return `<h2>What to ask each vendor for, and which “yes” would change the winner.</h2>
-    <p class="lead">Asks are ranked by the money at stake. Switch a concession on and watch the order move. The letters ask only about each vendor's own words: never your estimates, never another bid.</p>
+  return `<h2>${conc.length ? "What to ask each vendor for, and which “yes” would change the winner." : "What to ask each vendor for before signing."}</h2>
+    <p class="lead">Asks are ranked by the money at stake.${conc.length ? " Switch a concession on and watch the order move." : ""} The letters ask only about each vendor's own words: never your estimates, never another bid.</p>
     <div class="act"><div>
       ${conc.length ? conc.map(c => `<div class="conc${S.conc.has(c.vendor) ? " on" : ""}" data-c="${esc(c.vendor)}" role="switch" aria-checked="${S.conc.has(c.vendor)}" tabindex="0"><span class="switch"></span><div><b>If ${esc(short(c.vendor))} agrees to ${esc(c.concession)}</b><div class="note">worth about ${money(c.saves_usd)} against a ${money(c.gap_usd)} gap</div></div></div>`).join("")
-        : wait ? `<div class="conc" style="cursor:default"><div>${esc(wait.message)}</div></div>` : ""}
-      <p class="note" style="margin:14px 0 4px">Cost if ${esc(W() ? W().what : "prices")} move ${pct(S.x)} before shipment (set in step 2)${S.k ? `, estimates off by ${pct(S.k)}` : ""}:</p>
+        : wait && rows().length > 1 ? `<div class="conc" style="cursor:default"><div>${esc(wait.message)}</div></div>` : ""}
+      ${rows().length > 1 ? `<p class="note" style="margin:14px 0 4px">${W() ? `Cost if ${esc(W().what)} move ${pct(S.x)} before shipment (set in step 2)` : "Cost once the terms are priced"}${S.k ? `, estimates off by ${pct(S.k)}` : ""}:</p>` : ""}
       <div class="race" id="race2" style="margin:0 0 6px"></div>
       <div class="card" style="margin-top:16px"><h3 style="margin-top:0">Worth the most to ask for</h3>
         ${asks.map(a => `<div class="ask"><div><b>${esc(short(a.vendor))}</b>: ${esc(a.ask)}</div><div class="money">${a.value_usd ? money(a.value_usd) : ""}</div><div class="why2">${esc(a.why)}${a.norm ? ` Market: ${esc(a.norm)}.` : ""}</div></div>`).join("")}
