@@ -43,7 +43,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 94 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 95 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -204,7 +204,7 @@ and matched the 3–4 December runs exactly.
 Now a model value is kept only if its own quote states that number (net days, payment percentages); re-run on commit
 1e70e9f: 0 false alarms, 44 s and $0.0049 for the four quotes, package runs included.
 
-Measured on our cloud test machine and on a Windows laptop: rules mode reads and levels four real quotes in about 3 s.
+Measured on our cloud test machine and on a Windows laptop: rules mode reads and levels four real quotes in under 3 s (0.7 s on the cloud machine since documents are parsed once per run).
 A locally served open-weight model (in place of the cloud model) is on the Round 2 list.
 
 ## Models, cost and speed
