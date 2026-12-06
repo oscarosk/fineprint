@@ -17,6 +17,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - name: OCR tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr poppler-utils
       - name: Install
         run: python -m pip install -e ".[dev]"
       - name: Tests
@@ -39,6 +42,7 @@ jobs:
           curl -sf localhost:7860/ | grep -q "Compare the quotes"
           curl -sf "localhost:7860/api/sample?package=SWGR-1" | grep -q '"ranking"'
           curl -sf -F quotes=@data/sample/bids/xfmr_a.md -F quotes=@data/sample/bids/xfmr_b.md localhost:7860/api/compare | grep -q '"recommended"'
+          curl -sf -F quotes=@tests/fixtures/scanned_quote.pdf localhost:7860/api/compare | grep -q '"read_by_ocr"'
           docker logs fpw
       - name: Build the Hugging Face Space image (clones this branch from GitHub)
         run: docker build --build-arg REF=${{ github.ref_name }} -t fineprint-space deploy/huggingface

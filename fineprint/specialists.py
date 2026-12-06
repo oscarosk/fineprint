@@ -55,6 +55,19 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
     r = read(doc, use_llm=use_llm)
     terms: list[Term] = r["terms"]
     reasons, findings = [], []
+    if doc.ocr_pages:
+        for t in terms:
+            if t.source.page in doc.ocr_pages:
+                t.confidence = round(t.confidence * 0.8, 2)  # OCR can misread digits
+        findings.append(Finding(code="read_by_ocr", severity="warning",
+                                message=f"{doc.name}: page(s) {', '.join(map(str, doc.ocr_pages))} were scanned images, read by OCR. OCR can "
+                                        f"misread digits: check every amount and date taken from those pages against the page itself."))
+        reasons.append("Scanned pages read by OCR: check amounts and dates against the page")
+    if doc.scanned_unread:
+        findings.append(Finding(code="scanned_pages_not_read", severity="critical",
+                                message=f"{doc.name}: page(s) {', '.join(map(str, doc.scanned_unread))} look scanned and could not be read: "
+                                        f"install Tesseract and Poppler (or run the Docker image, which has them) and try again."))
+        reasons.append("Scanned pages not read")
     if len(doc.text.strip()) < 40:
         findings.append(Finding(code="no_readable_text", severity="critical",
                                 message=f"{doc.name} has no readable text (a scanned image?). Nothing could be read: run OCR or "

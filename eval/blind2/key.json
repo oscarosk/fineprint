@@ -1,0 +1,152 @@
+{
+  "about": "Independent blind answer key: three competing standby generator + ATS quotes submitted to the Town of Bluffton, SC for a Town Hall emergency generator (Town Council meeting 2023-06-13, Formal Agenda Item 3). Built only from web reading (WebFetch text extraction); the PDF itself could not be downloaded in this environment, so page boundaries are inferred and must be checked.",
+  "written": "2026-12-06",
+  "source_url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/blufftonsc-meet-011d4ff42ecb42a981e7db4686f5be3f/ITEM-Attachment-001-8b720d16e6bf4562b4ced27dbabe0a32.pdf",
+  "award_source_url": "https://mccmeetings.blob.core.usgovcloudapi.net/blufftonsc-pubu/MEET-Minutes-011d4ff42ecb42a981e7db4686f5be3f.pdf",
+  "preparation": "Single PDF, no cover memo, three vendor sections in this order (page numbers INFERRED from repeated letterheads/running headers, expected ~8 pages total; verify visually before splitting): Emergency Power Systems LLC = p.1; PowerSecure = pp.2-4 (running header 'April 19, 2023 / Page 2', '/ Page 3'); Blanchard Machinery = pp.5-8 (letterhead repeats 4 times: quote details, '1 GENERAL', 'General Notes', 'Terms and Conditions'; ends with 'ACCEPTED BY: ... P.O. #: ... DATE:').",
+  "rules": {
+    "bid_price_usd": "quote's total price as a number (list if two totals are equally plausible); ABSENT if none",
+    "quote_expires": "ISO date the quote stops being valid (quote date + validity days if needed); ABSENT if not stated",
+    "price_can_move": "true if vendor may change price after quote (shipment, order, tariffs, escalation); false if stated firm/guaranteed; ABSENT if silent",
+    "tariff_pass_through": "true/false/ABSENT",
+    "freight_extra": "true if buyer pays freight on top of total; false if prepaid/included in total; ABSENT",
+    "lead_time": "[min_weeks, max_weeks] across quoted components, or ABSENT",
+    "payment_net_days": "integer net days, or ABSENT ('Net 25th prox' is not net days)",
+    "warranty": "short text or ABSENT",
+    "liquidated_damages_present": "true or ABSENT",
+    "escalation_index_series": "named price index or ABSENT",
+    "taxes_excluded": "true if tax not included/extra; false if included; ABSENT",
+    "evidence": "short verbatim quote (<25 words) for every non-ABSENT value",
+    "should_flag": "real problems a careful buyer would notice",
+    "scope_gaps": "items one vendor clearly excludes that others include"
+  },
+  "documents": [
+    {
+      "id": "EPS",
+      "vendor": "Emergency Power Systems LLC (Cummins 175D6D)",
+      "pages": "1",
+      "scope": "Cummins 175D6D 208V diesel genset, 72-hr tank, sound enclosure, 600A ATS, startup, 4-hr load bank, 'turnkey' line, for Bluffton Town Hall",
+      "expected": {
+        "bid_price_usd": 154802.20,
+        "quote_expires": "2023-05-28",
+        "price_can_move": "ABSENT",
+        "tariff_pass_through": "ABSENT",
+        "freight_extra": false,
+        "lead_time": "ABSENT",
+        "payment_net_days": 0,
+        "warranty": "5 years",
+        "liquidated_damages_present": "ABSENT",
+        "escalation_index_series": "ABSENT",
+        "taxes_excluded": false
+      },
+      "evidence": {
+        "bid_price_usd": "Total $154,802.20",
+        "quote_date": "Quote 042823B 28-Apr-23",
+        "quote_expires": "Pricing good for 30 days",
+        "freight_extra": "Quote is for Equipment only to include shipping to Savannah Branch for Customer pick up.",
+        "payment_net_days": "Net 0 payment terms",
+        "warranty": "Block heater battery charger, 5 year warr",
+        "taxes_excluded": "Tax $6,302.20"
+      },
+      "should_flag": [
+        {"issue": "internal scope contradiction", "detail": "Says 'Quote is for Equipment only...' and 'No installation, pipes regs or connections included.' but also lists 'All conduit, wire, concete pad,genst set on pad and installed' and an undescribed 'Turnkey $66,722.00' line."},
+        {"issue": "no lead time", "detail": "Only quote of the three with no delivery/lead time stated."},
+        {"issue": "customer pickup", "detail": "Shipping only to vendor's Savannah branch 'for Customer pick up' - no delivery to site, unlike the other two."},
+        {"issue": "expired at award", "detail": "Dated 28-Apr-23, good 30 days (to ~2023-05-28); Council approved $154,802.20 on 2023-06-13, after expiry."},
+        {"issue": "Net 0 payment", "detail": "Payment due immediately ('Net 0 payment terms')."},
+        {"issue": "informal addressee/no named customer", "detail": "Customer field is just 'Name Bluffton Town Hall Genset Turnkey'."},
+        {"issue": "restocking fee", "detail": "'Restock fees will apply if order is canceled for any reason' - amount unstated."}
+      ],
+      "scope_gaps": ["No fuel ('No fuel included - tank is 1055 gals') - same as others", "No delivery to site (customer pickup at Savannah branch)", "Installation/connections excluded per one line (contradicted elsewhere)"],
+      "notes": "Line items sum: 78,778 + 3,000 + 66,722 = 148,500 + tax 6,302.20 = 154,802.20 (tax INCLUDED in total). freight_extra=false because shipping to the branch is included, but buyer must collect. price_can_move ABSENT: no firm or change wording beyond the 30-day validity."
+    },
+    {
+      "id": "PowerSecure",
+      "vendor": "PowerSecure (151 kW PowerSecure diesel generator, ASCO 600A ATS)",
+      "pages": "2-4",
+      "scope": "Furnish and install 151 kW 120/208V diesel generator, ASCO 600A NEMA 3R ATS, 600A breaker, permitting allowance - Town Hall",
+      "expected": {
+        "bid_price_usd": [179974.85, 190404.85],
+        "quote_expires": "2023-05-19",
+        "price_can_move": false,
+        "tariff_pass_through": "ABSENT",
+        "freight_extra": false,
+        "lead_time": [10, 50],
+        "payment_net_days": 30,
+        "warranty": "5-year parts / 1-year labor, 1000-hour extended warranty",
+        "liquidated_damages_present": "ABSENT",
+        "escalation_index_series": "ABSENT",
+        "taxes_excluded": true
+      },
+      "evidence": {
+        "bid_price_usd": "Total $ 179,974.85",
+        "quote_date": "April 19, 2023",
+        "quote_expires": "Proposal price is firm for 30 days.",
+        "price_can_move": "Proposal price is firm for 30 days.",
+        "freight_extra": "This proposal includes all freight for equipment supplied.",
+        "lead_time": "Estimated lead time generator: ~10-12 weeks ATS: ~20 weeks Breaker: ~50 weeks",
+        "payment_net_days": "50% deposit due at time of approval, balance due 30 days after delivery.",
+        "warranty": "5-year parts and 1-year labor 1000-hour extended warranty",
+        "taxes_excluded": "Estimated taxes are NOT included however may be applicable."
+      },
+      "should_flag": [
+        {"issue": "adders possibly outside total", "detail": "'Exceptions to plans' list adders $5,000 (PE-stamped pad), $3,021 (spring isolators), $2,409 (drip pan) = $10,430; not stated whether inside $179,974.85 (190,404.85 if added)."},
+        {"issue": "50-week breaker lead time", "detail": "Breaker ~50 weeks drives schedule despite generator ~10-12 weeks."},
+        {"issue": "smaller unit than others", "detail": "151 kW vs 175 kW from the other two vendors - not like-for-like."},
+        {"issue": "expired before comparison/award", "detail": "Dated April 19, 2023, firm 30 days (~2023-05-19); Blanchard's quote was issued 5/16/23 and Council acted 2023-06-13."},
+        {"issue": "large deposit", "detail": "50% deposit at approval."},
+        {"issue": "taxes excluded", "detail": "Compared against EPS total which includes tax."}
+      ],
+      "scope_gaps": ["No engineering ('No engineering is included.')", "No utility costs", "No electrical system modifications except as noted", "Only bidder that includes install, all freight and a $2,500 permitting allowance"],
+      "notes": "payment_net_days=30 is the balance term after a 50% deposit; a strict grader could treat as ABSENT/not pure net. lead_time [10,50] spans components; critical-path alternative is ~50 weeks. price_can_move=false based on 'firm for 30 days'."
+    },
+    {
+      "id": "Blanchard",
+      "vendor": "Blanchard Machinery (Caterpillar 175 kW, Sourcewell)",
+      "pages": "5-8",
+      "scope": "Cat C7.1 175 kW standby genset, ASCO 600A ATS, 600A molded-case breaker, freight, startup, install by Delta Industrial Electric, under Sourcewell pricing",
+      "expected": {
+        "bid_price_usd": 158609,
+        "quote_expires": "2023-06-15",
+        "price_can_move": false,
+        "tariff_pass_through": "ABSENT",
+        "freight_extra": false,
+        "lead_time": [4, 30],
+        "payment_net_days": 30,
+        "warranty": "5 years",
+        "liquidated_damages_present": "ABSENT",
+        "escalation_index_series": "ABSENT",
+        "taxes_excluded": true
+      },
+      "evidence": {
+        "bid_price_usd": "Total Quote $ 158,609",
+        "quote_date": "Issue Date: 5/16/23",
+        "quote_expires": "PRICES QUOTED ARE GUARANTEED FOR 30 DAYS FROM THE DATE OF THE PROPOSAL.",
+        "price_can_move": "PRICES QUOTED ARE GUARANTEED FOR 30 DAYS FROM THE DATE OF THE PROPOSAL.",
+        "freight_extra": "Freight to job site $ 3,289",
+        "lead_time": "Genset: 26-30 weeks ... ATS: 21-23 weeks ... ECB (Enclosed Circuit Breaker): 4-6 weeks",
+        "payment_net_days": "payment of an undisputed amount of an invoice shall be made within thirty (30) days after the invoice.",
+        "warranty": "5 Year warranty",
+        "taxes_excluded": "Total Price: $158,609.00.00 (applicable taxes not included)"
+      },
+      "should_flag": [
+        {"issue": "install contradiction", "detail": "'Offloading, setting, installation, and fueling are not included.' yet services list 'Delta Industrial Electric Install $ 66,824'."},
+        {"issue": "typo in total", "detail": "'$158,609.00.00'."},
+        {"issue": "no customer named in T&C", "detail": "Terms refer to 'the identified CUSTOMER' with no name filled; Exclusions and Deviations field blank."},
+        {"issue": "possible extra rental cost", "detail": "'A rental generator may be required. Under separate contract if required.'"},
+        {"issue": "longest genset lead time", "detail": "Genset 26-30 weeks."},
+        {"issue": "18% finance charge", "detail": "Late amounts at 18% per annum."},
+        {"issue": "two freight legs", "detail": "Freight to Blanchard $3,289 plus freight to job site $3,289 (included in total)."}
+      ],
+      "scope_gaps": ["No offloading/setting (per exclusion)", "No fueling", "Rental generator excluded"],
+      "notes": "Total math: genset subtotal 64,518 + services 99,043 less 5% (4,952) = 94,091 -> 158,609; both freight lines are inside the total, so freight_extra=false. No FOB term. T&C contain no price-change/tariff/tax-change clause per extraction."
+    }
+  ],
+  "award": {
+    "vendor": "Emergency Power Systems LLC (inferred: approved amount equals EPS total; minutes do not name the vendor)",
+    "amount_usd": 154802.20,
+    "date": "2023-06-13",
+    "evidence": "procure an Emergency Standby Generator for emergency incidents to be housed at Town Hall - $154,802.20.",
+    "notes": "EPS was the lowest total but its total includes tax while the others exclude tax; EPS pre-tax 148,500. EPS quote had expired (~2023-05-28) before approval."
+  }
+}

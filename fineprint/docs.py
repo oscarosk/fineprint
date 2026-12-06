@@ -5,6 +5,8 @@ instruction (see INJECTION_PATTERNS and docs.suspicious_lines).
 """
 from __future__ import annotations
 
+import os
+
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -21,6 +23,8 @@ class Document:
     name: str
     pages: list[Page] = field(default_factory=list)
     kind: str = "text"  # "table" for spreadsheets: every row is read on its own, and cited by its row number
+    ocr_pages: list = field(default_factory=list)  # pages that were scans, read by OCR
+    scanned_unread: list = field(default_factory=list)  # pages that look scanned but could not be read (no OCR tools)
 
     @property
     def text(self) -> str:
@@ -58,6 +62,24 @@ def load(path: str | Path) -> Document:
     return copy.deepcopy(_LOADED[key])
 
 
+def _ocr_page(path: Path, n: int) -> list[str] | None:
+    """Read one scanned PDF page with Tesseract (via Poppler's pdftoppm). None when the tools are not installed."""
+    import shutil
+    import subprocess
+    import tempfile
+    if not (shutil.which("pdftoppm") and shutil.which("tesseract")):
+        return None
+    with tempfile.TemporaryDirectory(prefix="fineprint_ocr_") as tmp:
+        img = Path(tmp) / "p"
+        try:
+            subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", "-f", str(n), "-l", str(n), "-singlefile", str(path), str(img)],
+                           check=True, capture_output=True, timeout=60)
+            out = subprocess.run(["tesseract", str(img) + ".png", "-", "--psm", "6"], check=True, capture_output=True, timeout=120)
+        except (subprocess.SubprocessError, OSError):
+            return None
+    return [ln.rstrip() for ln in out.stdout.decode("utf-8", "replace").splitlines()]
+
+
 def _load(path: str | Path) -> Document:
     """Load a quote: PDF, Excel (.xlsx), CSV, Word (.docx), .txt or .md.
 
@@ -82,7 +104,17 @@ def _load(path: str | Path) -> Document:
             pages = [Page(i + 1, (pg.extract_text() or "").splitlines()) for i, pg in enumerate(reader.pages)]
         finally:
             log.setLevel(level)
-        return Document(path.name, pages)
+        doc = Document(path.name, pages)
+        blank = [p.number for p in pages if len("".join(p.lines).strip()) < 20]
+        if blank and os.environ.get("FINEPRINT_NO_OCR") != "1":
+            for n in blank:
+                lines = _ocr_page(path, n)
+                if lines is None:
+                    doc.scanned_unread.append(n)
+                elif lines:
+                    pages[n - 1].lines = lines
+                    doc.ocr_pages.append(n)
+        return doc
     if suf in (".xlsx", ".xlsm"):
         from openpyxl import load_workbook
 

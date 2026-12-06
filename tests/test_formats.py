@@ -1,6 +1,7 @@
 """Quotes as judges may send them: Excel price sheets, CSV, Word, a folder of bids, and an RFQ for the scope list."""
 import json
 import zipfile
+from pathlib import Path
 
 from openpyxl import Workbook
 
@@ -90,3 +91,31 @@ def test_eight_bids_in_four_formats_all_appear(tmp_path, capsys):
     names = [r["vendor"] for r in out["result"]["ranking"]] + out["result"].get("not_compared", [])
     assert len(names) == 8
     assert out["result"]["ranking"][0]["vendor"] in ("Vendor6", "Vendor0")
+
+
+def test_scanned_pdf_is_read_by_ocr_and_flagged():
+    import shutil
+
+    import pytest
+
+    from fineprint import specialists as sp
+    if not (shutil.which("tesseract") and shutil.which("pdftoppm")):
+        pytest.skip("Tesseract and Poppler are not installed")
+    env = sp.read_terms(str(Path(__file__).parent / "fixtures" / "scanned_quote.pdf"))
+    got = {t["type"]: t for t in env.result["terms"]}
+    assert (got["bid_price"]["value"]["amount"], got["bid_price"]["value"]["currency"]) == (9850000.0, "INR")
+    assert got["lead_time"]["value"]["max_weeks"] == 20
+    assert got["bid_price"]["confidence"] < 0.9  # OCR readings are trusted less
+    assert any(f.code == "read_by_ocr" for f in env.findings) and env.needs_human
+
+
+def test_scanned_pdf_without_ocr_tools_says_so(monkeypatch):
+    import shutil
+
+    from fineprint import docs
+    from fineprint import specialists as sp
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    docs._LOADED.clear()
+    env = sp.read_terms(str(Path(__file__).parent / "fixtures" / "scanned_quote.pdf"))
+    assert any(f.code == "scanned_pages_not_read" for f in env.findings)
+    assert env.result["terms"] == []
