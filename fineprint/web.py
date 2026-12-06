@@ -12,6 +12,7 @@ nothing leaves the machine: the rules reader needs no network. Standard library 
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -185,7 +186,8 @@ def make_handler(use_llm: bool = False):
             path = self.path.split("?")[0]
             if path in ("/", "/index.html"):
                 html = PAGE.read_text(encoding="utf-8").replace("/*FINEPRINT_CONFIG*/", "window.FP_CONFIG = " + json.dumps(
-                    {"live": True, "samples": SAMPLES, "model": use_llm}) + ";")
+                    {"live": True, "samples": SAMPLES, "model": use_llm,
+                     "hosted": bool(os.getenv("FINEPRINT_HOSTED"))}) + ";")
                 self._send(200, html.encode("utf-8"), "text/html; charset=utf-8")
             elif path.startswith("/api/sample"):
                 pkg = (self.path.split("package=")[1].split("&")[0] if "package=" in self.path else "SWGR-1")

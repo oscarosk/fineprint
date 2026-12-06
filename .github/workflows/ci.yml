@@ -40,3 +40,11 @@ jobs:
           curl -sf "localhost:7860/api/sample?package=SWGR-1" | grep -q '"ranking"'
           curl -sf -F quotes=@data/sample/bids/xfmr_a.md -F quotes=@data/sample/bids/xfmr_b.md localhost:7860/api/compare | grep -q '"recommended"'
           docker logs fpw
+      - name: Build the Hugging Face Space image (clones this branch from GitHub)
+        run: docker build --build-arg REF=${{ github.ref_name }} -t fineprint-space deploy/huggingface
+      - name: Use the Space like a visitor
+        run: |
+          docker run -d -p 7861:7860 --name fps fineprint-space
+          for i in $(seq 1 30); do curl -sf localhost:7861/healthz && break; sleep 1; done
+          curl -sf localhost:7861/ | grep -q '"hosted": true'
+          curl -sf -F quotes=@data/sample/bids/xfmr_a.md -F quotes=@data/sample/bids/xfmr_b.md localhost:7861/api/compare | grep -q '"recommended"'

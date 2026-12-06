@@ -5,6 +5,6 @@ WORKDIR /app
 COPY . .
 RUN pip install --no-cache-dir -e . && useradd -m fineprint
 USER fineprint
-ENV PORT=7860
+ENV PORT=7860 FINEPRINT_HOSTED=1
 EXPOSE 7860
 CMD ["sh", "-c", "fineprint web --host 0.0.0.0 --port ${PORT} --no-browser"]
