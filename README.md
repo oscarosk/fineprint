@@ -19,6 +19,35 @@ to make that decision with a buyer:
 > Other agents say "negotiate before award". Fine Print says what to negotiate, what each ask is worth, and which
 > concession would change the winner.
 
+## For judges: two minutes
+
+1. **Open [the hosted page](https://fineprint-r02i.onrender.com)**, press **Start the walkthrough**, or switch to
+   **Your quotes** and drop in your own PDF, Excel, Word or scanned quotes (rupee quotes work too). Rules only, $0,
+   files deleted after the answer.
+2. **Or one command:** `pip install -e . && fineprint demo` (Python 3.10+, no API key).
+3. **Check the evidence:** two blind tests on real public bid sets, first runs reported as they came out
+   ([Glenwood Springs](eval/blind/RESULTS.md), [Bluffton](eval/blind2/RESULTS.md), the second keyed by an agent that
+   never saw the code); the [scorecard](docs/SCORECARD.md) has every number and how to re-run it.
+
+![Price step: the bids re-rank as the official switchgear index moves; the breaking point and 110 real historical stretches are marked](docs/images/price.png)
+
+![Decide step: too close to call on cost, so it is handed to a person with the one question that settles it, every finding cited](docs/images/decide.png)
+
+### What Track 03 asks for, and what Fine Print covers
+
+Fine Print goes deep on the commercial half of procurement rather than wide. Each tool is an MCP tool with the same
+envelope (result, findings, sources, confidence, needs_human), so other specialists can sit beside it.
+
+| Track 03 specialist | Fine Print | Tool |
+|---|---|---|
+| Bid leveling | **Yes, deepest**: true cost with exclusions, escalation from official indices, tariffs, delay and losses; provisional award and the one question that settles it | `level_true_cost`, `compare_quotes` |
+| Schedule and delivery risk | **Partly**: quoted lead time (and when it starts) against the need-by date, quotes expiring before award, hold limits, storage risk, warranty ending before energization | `check_deadlines` |
+| Spec and submittal compliance | **Partly**: each bid's scope against the RFQ's list; not technical ratings | `check_scope` |
+| Lead time prediction | No: quoted lead times are read and checked, not forecast from history | |
+| Product, vendor discovery; vendor pre-qualification | No | |
+| Private deployment | **Partly**: rules mode runs fully offline at $0; no open-weight model yet | `fineprint web`, Docker |
+| Beyond the list | Negotiation brief with letters; audit of a vendor's price-increase claim; draft letters never sent | `negotiation_brief`, `audit_claim` |
+
 ## Try it
 
 - **Upload your own quotes, nothing to install:** [the hosted page](https://fineprint-r02i.onrender.com) (free hosting: the first visit after a quiet spell
