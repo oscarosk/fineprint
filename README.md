@@ -192,6 +192,12 @@ with `compare_quote_contents`; it never needs a shared disk.
 | **Fresh blind test**, first run | City of Glenwood Springs 2026-05Q: 4 real competing distributor quotes | **recall 23%**, precision 100%, 0 false alarms, flags 2/8 (with the model: recall 59%, precision 100%, flags 2/8, $0.005 for all four) |
 | Same quotes after fixes (not blind) | as above | 22/22 terms, 0 false alarms, flags 7/8, ranking withheld for the right reasons |
 
+**Against a plain model prompt.** The same 6 real documents and keys given to Claude Haiku 5.5 with one prompt each
+(with field definitions and the warning categories spelled out): 42/46 terms right with 3 wrong and 3 invented values
+(88% precision), against Fine Print's 46/46 with none wrong or invented. Both raised 11 of 12 warnings and passed both
+Glenwood award decisions; the baseline named the city's actual award as the leader once in two runs, Fine Print twice.
+Details and every error: [eval/baseline/RESULTS.md](eval/baseline/RESULTS.md).
+
 **What the blind test taught us.** The first real distributor quotes, in invoice layout, beat the rules: prices under
 "Bid Amount" or "AMOUNT DUE", validity as "Valid From ... To ...", freight as codes like "PPD NO CHG". Fine Print still
 reported nothing that was not there, and it withheld the ranking. The fixes are general rules, and every earlier score

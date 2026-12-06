@@ -39,6 +39,7 @@ were left to a person, never guessed.
 - It withholds a final ranking when an open cost could change it, says which one, and asks the right vendor.
 - Letters never reveal the buyer's estimates or another bidder's terms, and are never sent by Fine Print.
 - A bad input over MCP (missing file, scan with no text) returns a structured hand-off, never a crash.
+- Against one plain prompt to Claude Haiku 5.5 on the same real documents and keys: 46/46 terms, 0 wrong, 0 invented vs 42/46, 3 wrong, 3 invented ([eval/baseline/RESULTS.md](../eval/baseline/RESULTS.md)).
 - Planted instructions: 24 attacks x 3 places x 7 bids, all flagged, no value or award changed; first run published ([eval/attacks/RESULTS.md](../eval/attacks/RESULTS.md)).
 - Confidence: on today's evaluation sets every reported value was right at every confidence level, so these sets cannot
   yet show that lower confidence means less reliable. More blind sets are the Round 2 way to test that.
