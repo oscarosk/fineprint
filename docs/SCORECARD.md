@@ -11,11 +11,14 @@ It gives no score: that is for the judges.
 | Real vendor proposals from public meeting records (VTC, GE) | `python eval/judge/run.py` | 24 of 24 fields, contradictions 4 of 4 |
 | **Blind test**: four real competing distributor quotes and the city's actual award (Glenwood Springs 2026-05Q); key committed before the first run | `python eval/blind/run.py`, `eval/blind/RESULTS.md` | first run 23% recall, 0 wrong values; after general fixes (not blind) 22 of 22, 7 of 8 warnings; provisional award **Wesco = the city's award** |
 | **Second blind test**: three real standby-generator quotes (Town of Bluffton, SC); answer key written by a separate agent that never saw the code, committed with the scorer before the run | `python eval/blind2/run.py`, `eval/blind2/RESULTS.md` | first run 18% recall, 2 wrong, 0 false alarms; after general fixes (not blind) 20 of 22, 0 wrong; provisional leader **= the town's approved bid** |
+| **Third blind test**: Hamburg Township, MI (3 generator-service quotes, board award) and Tupelo Water & Light, MS (4 scanned bids for a 161 kV transformer, engineer's recommendation); independent key committed with the scorer before the run | `python eval/blind3/run.py`, `eval/blind3/RESULTS.md` | first run **precision 47%, recall 23%, 7 wrong**; after general fixes (not blind) 21 right, 1 wrong, precision 88% |
 | Sample package, hand-labelled | `python eval/run_eval.py` | 28 of 28 terms, 6 of 6 checks |
 | Eight bids in four formats (PDF, Excel, Word, text) | `pytest tests/test_formats.py` | every bid shown, no silent drop |
 
-Across 106 values reported on real documents by today's code: **0 wrong, 0 invented**. Terms the rules could not read
-were left to a person, never guessed.
+Today's code reports 150 values on real documents: **147 right, 1 wrong** (a quote that prints one expiry date and
+implies another), and 2 arguable false alarms; **none invented** (every value is quoted from its page). The third blind
+test's first run had 7 wrong values, all fixed by general rules and published. Terms the rules could not read were left
+to a person, never guessed.
 
 ## Customer value (30%): "Would a procurement manager use it tomorrow, as a product?"
 
@@ -47,7 +50,7 @@ were left to a person, never guessed.
 
 ## Build quality (10%): "Easy to run, cost and speed per run, code quality"
 
-- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 117 tests.
+- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 122 tests.
 - Rules mode: $0, offline, under 3 s for four real quotes (0.7 s on our cloud test machine). With the model: about $0.001 per short quote and 6 to 13 s;
   about $0.006 and 40 s for a 29-page proposal. Each file is read by the model once; a re-run is free.
 - The buyer's page runs locally (`fineprint web`) or in the container (`Dockerfile`), which CI builds and uses on every push.
@@ -57,8 +60,8 @@ were left to a person, never guessed.
 
 - **Breadth.** Fine Print is deep on one decision. It does not check submittals against specs, discover vendors or
   forecast lead times from delivery history, as some suites do.
-- **Both blind first runs were weak** (23% and 18% recall) on quote layouts the rules had not seen, though neither
-  invented a value. The fixes are general, but the later scores on those quotes are not blind: on a new layout, expect
+- **All three blind first runs were weak** (23%, 18% and 23% recall) on layouts the rules had not seen; the third also
+  had 7 wrong values, from an owner's proposal form whose printed text was read as the vendor's terms. The fixes are general, but the later scores on those quotes are not blind: on a new layout, expect
   missed terms (left blank and sent to a person), not wrong ones.
 - **Alternatives named only by catalog number** (Rexel's quote) are still not recognised as alternative product sets.
 - **The hosted page is on free hosting**: the first visit after 15 quiet minutes takes about a minute to wake.

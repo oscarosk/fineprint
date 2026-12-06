@@ -1,0 +1,1915 @@
+{
+ "tally": {
+  "correct": 21,
+  "wrong": 1,
+  "missed": 17,
+  "false alarm": 2,
+  "abstained": 36
+ },
+ "rows": [
+  {
+   "doc": "H1",
+   "field": "bid_price_usd",
+   "expected": 17388.0,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "H1",
+   "field": "quote_expires",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H1",
+   "field": "price_can_move",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "H1",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H1",
+   "field": "freight_extra",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H1",
+   "field": "lead_time",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H1",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H1",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H1",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H1",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H1",
+   "field": "taxes_excluded",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H2",
+   "field": "bid_price_usd",
+   "expected": 20823.06,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "H2",
+   "field": "quote_expires",
+   "expected": "2025-09-23",
+   "got": "2025-09-18",
+   "outcome": "wrong"
+  },
+  {
+   "doc": "H2",
+   "field": "price_can_move",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "H2",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H2",
+   "field": "freight_extra",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H2",
+   "field": "lead_time",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H2",
+   "field": "payment_net_days",
+   "expected": 30,
+   "got": 30,
+   "outcome": "correct"
+  },
+  {
+   "doc": "H2",
+   "field": "warranty",
+   "expected": "Services free from workmanship defects 90 days after completion; parts per manufacturer limited warranty",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "H2",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": false,
+   "outcome": "false alarm"
+  },
+  {
+   "doc": "H2",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H2",
+   "field": "taxes_excluded",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "H3",
+   "field": "bid_price_usd",
+   "expected": 24450.0,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "H3",
+   "field": "quote_expires",
+   "expected": "2025-09-19",
+   "got": "2025-09-19",
+   "outcome": "correct"
+  },
+  {
+   "doc": "H3",
+   "field": "price_can_move",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "H3",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H3",
+   "field": "freight_extra",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H3",
+   "field": "lead_time",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H3",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H3",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H3",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H3",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "H3",
+   "field": "taxes_excluded",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T1",
+   "field": "bid_price_usd",
+   "expected": [
+    1046000,
+    1098300
+   ],
+   "got": 1046000.0,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T1",
+   "field": "quote_expires",
+   "expected": "2023-04-27",
+   "got": "2023-04-27",
+   "outcome": "correct"
+  },
+  {
+   "doc": "T1",
+   "field": "price_can_move",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T1",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": true,
+   "outcome": "false alarm"
+  },
+  {
+   "doc": "T1",
+   "field": "freight_extra",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T1",
+   "field": "lead_time",
+   "expected": [
+    75,
+    80
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T1",
+   "field": "payment_net_days",
+   "expected": 30,
+   "got": 30,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T1",
+   "field": "warranty",
+   "expected": "1 year standard; 5-year available for +$52,300",
+   "got": {
+    "whichever": "first",
+    "from_shipment_months": 12.0
+   },
+   "outcome": "correct"
+  },
+  {
+   "doc": "T1",
+   "field": "liquidated_damages_present",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T1",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T1",
+   "field": "taxes_excluded",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T2",
+   "field": "bid_price_usd",
+   "expected": 972551,
+   "got": 972551.0,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T2",
+   "field": "quote_expires",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T2",
+   "field": "price_can_move",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T2",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T2",
+   "field": "freight_extra",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T2",
+   "field": "lead_time",
+   "expected": [
+    124,
+    126
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T2",
+   "field": "payment_net_days",
+   "expected": 30,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T2",
+   "field": "warranty",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T2",
+   "field": "liquidated_damages_present",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T2",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T2",
+   "field": "taxes_excluded",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T3",
+   "field": "bid_price_usd",
+   "expected": [
+    1368139,
+    1438139
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T3",
+   "field": "quote_expires",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T3",
+   "field": "price_can_move",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T3",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T3",
+   "field": "freight_extra",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T3",
+   "field": "lead_time",
+   "expected": [
+    96,
+    100
+   ],
+   "got": [
+    96.0,
+    100.0,
+    "order"
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "T3",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T3",
+   "field": "warranty",
+   "expected": "5-year warranty adder $70,000",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T3",
+   "field": "liquidated_damages_present",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T3",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T3",
+   "field": "taxes_excluded",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T4",
+   "field": "bid_price_usd",
+   "expected": [
+    1349263,
+    1389741
+   ],
+   "got": 1349263.0,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T4",
+   "field": "quote_expires",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T4",
+   "field": "price_can_move",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T4",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T4",
+   "field": "freight_extra",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T4",
+   "field": "lead_time",
+   "expected": [
+    80,
+    85
+   ],
+   "got": [
+    80.0,
+    85.0,
+    "order"
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "T4",
+   "field": "payment_net_days",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T4",
+   "field": "warranty",
+   "expected": "5-year warranty adder $40,478",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "T4",
+   "field": "liquidated_damages_present",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "T4",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "T4",
+   "field": "taxes_excluded",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  }
+ ],
+ "packages": [
+  {
+   "set": "hamburg_twp_mi_generator_pm_2025",
+   "recommended": null,
+   "leader": null,
+   "awarded": "H1",
+   "pass": true,
+   "findings": [
+    {
+     "code": "nothing_to_rank",
+     "severity": "critical",
+     "message": "No bid could be priced, so nothing is ranked (H1: no price found; H2: no price found; H3: no price found). The terms read from each bid are listed with their sources; a person compares the prices.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.1: \"* Please Indicate the Months you would like this work performed. ________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 1,
+       "line": 55,
+       "quote": "* Please Indicate the Months you would like this work performed. ________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.1: \"* Please Indicate the length of Agreement you would like. ___________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 1,
+       "line": 56,
+       "quote": "* Please Indicate the length of Agreement you would like. ___________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.1: \"* Purchase Order Number (if applicable) ______________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 1,
+       "line": 58,
+       "quote": "* Purchase Order Number (if applicable) ______________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.2: \"* Please Indicate the Months you would like this work performed. ________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 2,
+       "line": 56,
+       "quote": "* Please Indicate the Months you would like this work performed. ________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.2: \"* Please Indicate the length of Agreement you would like. ___________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 2,
+       "line": 57,
+       "quote": "* Please Indicate the length of Agreement you would like. ___________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.2: \"* Purchase Order Number (if applicable) ______________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 2,
+       "line": 59,
+       "quote": "* Purchase Order Number (if applicable) ______________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.3: \"* Please Indicate the Months you would like this work performed. ________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 3,
+       "line": 56,
+       "quote": "* Please Indicate the Months you would like this work performed. ________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.3: \"* Please Indicate the length of Agreement you would like. ___________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 3,
+       "line": 57,
+       "quote": "* Please Indicate the length of Agreement you would like. ___________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.3: \"* Purchase Order Number (if applicable) ______________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 3,
+       "line": 59,
+       "quote": "* Purchase Order Number (if applicable) ______________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.4: \"* Please Indicate the Months you would like this work performed. ________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 4,
+       "line": 56,
+       "quote": "* Please Indicate the Months you would like this work performed. ________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.4: \"* Please Indicate the length of Agreement you would like. ___________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 4,
+       "line": 57,
+       "quote": "* Please Indicate the length of Agreement you would like. ___________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.4: \"* Purchase Order Number (if applicable) ______________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 4,
+       "line": 59,
+       "quote": "* Purchase Order Number (if applicable) ______________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.5: \"* Please Indicate the Months you would like this work performed. ________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 5,
+       "line": 56,
+       "quote": "* Please Indicate the Months you would like this work performed. ________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.5: \"* Please Indicate the length of Agreement you would like. ___________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 5,
+       "line": 57,
+       "quote": "* Please Indicate the length of Agreement you would like. ___________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.5: \"* Purchase Order Number (if applicable) ______________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 5,
+       "line": 59,
+       "quote": "* Purchase Order Number (if applicable) ______________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.6: \"* Please Indicate the Months you would like this work performed. ________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 6,
+       "line": 56,
+       "quote": "* Please Indicate the Months you would like this work performed. ________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.6: \"* Please Indicate the length of Agreement you would like. ___________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 6,
+       "line": 57,
+       "quote": "* Please Indicate the length of Agreement you would like. ___________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H1: unfilled template text on p.6: \"* Purchase Order Number (if applicable) ______________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H1.pdf",
+       "page": 6,
+       "line": 59,
+       "quote": "* Purchase Order Number (if applicable) ______________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "no_bid_price",
+     "severity": "critical",
+     "message": "H1: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    },
+    {
+     "code": "no_bid_price",
+     "severity": "critical",
+     "message": "H2: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H3: unfilled template text on p.1: \"\u25a1 Level 2 Maintenance Program on 6 units* $  24,450.00    _____________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H3.pdf",
+       "page": 1,
+       "line": 18,
+       "quote": "\u25a1 Level 2 Maintenance Program on 6 units* $  24,450.00    _____________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H3: unfilled template text on p.1: \"Scheduling Contact:  ________________________________   Phone:  ___________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H3.pdf",
+       "page": 1,
+       "line": 37,
+       "quote": "Scheduling Contact:  ________________________________   Phone:  ___________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H3: unfilled template text on p.1: \"Secondary Phone Number:  ___________________________   Email: ___________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H3.pdf",
+       "page": 1,
+       "line": 39,
+       "quote": "Secondary Phone Number:  ___________________________   Email: ___________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "H3: unfilled template text on p.1: \"City: _________________________ State: _______ Zip Code:  __________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "H3.pdf",
+       "page": 1,
+       "line": 44,
+       "quote": "City: _________________________ State: _______ Zip Code:  __________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "no_bid_price",
+     "severity": "critical",
+     "message": "H3: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    }
+   ]
+  },
+  {
+   "set": "tupelo_ms_power_transformer_2023",
+   "recommended": null,
+   "leader": "T2",
+   "awarded": "T1",
+   "pass": true,
+   "findings": [
+    {
+     "code": "provisional_award",
+     "severity": "warning",
+     "message": "Provisional award: T2. It leads on every cost that can be priced, by $73,449 over T1. It stays first unless: T1 overtakes only if its price falls more than 7.0% before shipment; T2's price movement before shipment could add more than $73,449, which puts T1 first. The one question that settles it: ask T2 for a firm price, or a cap on increases. That is the only open cost that can change the award. T3 cannot be compared: no price was found in its bid.",
+     "money_usd": 73449.0,
+     "days": null,
+     "due": null,
+     "sources": []
+    },
+    {
+     "code": "cannot_rank_yet",
+     "severity": "critical",
+     "message": "Not a final ranking: some costs that could change the order are not priced yet (T2: price escalation; T1: price escalation; T4: price escalation). The figures below are lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    },
+    {
+     "code": "excluded_by_every_bid",
+     "severity": "info",
+     "message": "Every bid leaves out installation. Assuming it costs about the same whoever wins, it does not change the order, so it is not priced here. Budget it separately, or give an allowance to price it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    },
+    {
+     "code": "conflicting_terms",
+     "severity": "warning",
+     "message": "T1: the document states warranty two ways: 'Warranty: 12 months from shipment, whichever first' (p.12 (standard terms)) and 'Warranty: 60 months from shipment, whichever first' (p.17 (standard terms)). Neither is assumed: get the vendor to confirm in writing.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 12,
+       "line": 32,
+       "quote": "Howard Industries, Inc. (hereinafter \"Supplier'') warrants to the original Purchaser that medium power substation transformers (hereinafter \"Equipment\") manufactured by Supplier shall be manufactured according to industry standards, the Purchaser's bid specifications, and Supplier's proposal, and shall be free from defects in material and workmanship under normal use and service for a period of one year after delivery.",
+       "url": null,
+       "detail": null
+      },
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 17,
+       "line": 1,
+       "quote": "Howard Industries, Inc. Medium Power Transformer Five-Year Warranty Howard Industries, Inc. (hereafter \"Supplier'') warrants to the original Purchaser that the complete medium power substation transformer, along with all parts included in the original purchase (hereinafter \"Equipment\"), that the Equipment will be free from defects in material and workmanship under normal use and service for a period of Five (5) years from the date of delivery of the Equipment to its destination.",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.5: \"14.40 _________ kW\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 5,
+       "line": 27,
+       "quote": "14.40 _________ kW",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.5: \"_________ kW\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 5,
+       "line": 30,
+       "quote": "_________ kW",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.5: \"76.90 _________ kW\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 5,
+       "line": 33,
+       "quote": "76.90 _________ kW",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.5: \"_________ kW\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 5,
+       "line": 35,
+       "quote": "_________ kW",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.5: \"_9_1_.3 ______ kW, per unit\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 5,
+       "line": 39,
+       "quote": "_9_1_.3 ______ kW, per unit",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.5: \"_2_.5 ______ kW, per unit\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 5,
+       "line": 41,
+       "quote": "_2_.5 ______ kW, per unit",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.5: \"The place of manufacture for the Proposal is _E_l_lis_v_il_le_,_M_S _________ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 5,
+       "line": 46,
+       "quote": "The place of manufacture for the Proposal is _E_l_lis_v_il_le_,_M_S _________ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.6: \"Materialman will provide transportation to the Delivery Site by _t_ru_c_k _____ (e.g., truck, rail ,\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 6,
+       "line": 9,
+       "quote": "Materialman will provide transportation to the Delivery Site by _t_ru_c_k _____ (e.g., truck, rail , ocean",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.6: \"An alternate Delivery Period of __________ to _________ is proposed by the\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 6,
+       "line": 11,
+       "quote": "An alternate Delivery Period of __________ to _________ is proposed by the",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.6: \"$ ____________ is offered.\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 6,
+       "line": 13,
+       "quote": "$ ____________ is offered.",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.6: \"installation of the transformer is ___________ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 6,
+       "line": 21,
+       "quote": "installation of the transformer is ___________ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T1: unfilled template text on p.9: \"CONTACT: _J_oe~y_B_r_own _________ _ TELEPHONE: 601.422.1910\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 9,
+       "line": 21,
+       "quote": "CONTACT: _J_oe~y_B_r_own _________ _ TELEPHONE: 601.422.1910",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "adders_outside_total",
+     "severity": "warning",
+     "message": "T1.pdf: priced adders are listed apart from the total (p.4: \"available for an additional cost of $52,300 per transformer.\" and others), and the quote does not say whether its total includes them. Ask before comparing totals.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 5,
+       "line": 1,
+       "quote": "012623 Date: To: 3/28/2023 Tupelo Water and Light 320 North Front Street Tupelo, MS 38804 Gentlemen: DOCUMENT 00302 PROPOSAL FORM 81925 The undersigned, hereinafter called the \"Materialman\", hereby proposes to sell and deliver to Tupelo Water and Light hereinafter called the \"Owner\" upon the terms and conditions herein stated, the material specified in the attached Specifications dated January, 2023, for the following sum: BASE BID: ITEM QUANTITY DESCRIPTION 161/15 kV 1 1 22.5/30/37.5 MVA Power Transformer TOTAL BID PRICE $1,046,000 Losses shall be quoted on a per unit basis.",
+       "url": null,
+       "detail": null
+      },
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 4,
+       "line": 6,
+       "quote": "available for an additional cost of $52,300 per transformer.",
+       "url": null,
+       "detail": null
+      },
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 5,
+       "line": 45,
+       "quote": "installation is excluded. The Adder, per unit, is$ 52,300 (per unit).",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "tariff_pass_through",
+     "severity": "warning",
+     "message": "T1: new tariffs or duties pass to you. The bid does not say where the goods come from: each 10 points of new duty would add up to $104,600. Not added to the true cost: tariff rates are set by governments and cannot be forecast honestly. Ask for a firm price that includes duties, or a cap.",
+     "money_usd": 104600.0,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 4,
+       "line": 10,
+       "quote": "Taxes or duties are not included in the above pricing, if taxes or duties are incurred the cost will be passed to purchaser.",
+       "url": null,
+       "detail": null
+      },
+      {
+       "kind": "document",
+       "ref": "T1.pdf",
+       "page": 19,
+       "line": 26,
+       "quote": "2) Unless otherwise stated, this policy applies only for equipment manufactured at Howard Industries.",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.1: \"_1 _______ kW\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 1,
+       "line": 29,
+       "quote": "_1 _______ kW",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.1: \"_2 ________ kW\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 1,
+       "line": 34,
+       "quote": "_2 ________ kW",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.1: \"_1_0_3_.2 _____ kW, per unit\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 1,
+       "line": 38,
+       "quote": "_1_0_3_.2 _____ kW, per unit",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.1: \"_3 _______ kW, per unit\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 1,
+       "line": 40,
+       "quote": "_3 _______ kW, per unit",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.1: \"installation is excluded. The Adder, per unit, is $ __________ (per unit).\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 1,
+       "line": 44,
+       "quote": "installation is excluded. The Adder, per unit, is $ __________ (per unit).",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.2: \"Materialman will provide transportation to the Delivery Site by _T_ru_ck _____ (e.g., truck, rail, o\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 2,
+       "line": 9,
+       "quote": "Materialman will provide transportation to the Delivery Site by _T_ru_ck _____ (e.g., truck, rail, ocean",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.2: \"An alternate Delivery Period of Not considered to _________ isproposedbythe\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 2,
+       "line": 11,
+       "quote": "An alternate Delivery Period of Not considered to _________ isproposedbythe",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.2: \"$ ___________ is offered.\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 2,
+       "line": 13,
+       "quote": "$ ___________ is offered.",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.2: \"installation of the transformer is _r_so __________ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 2,
+       "line": 21,
+       "quote": "installation of the transformer is _r_so __________ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.6: \"ADDRESS: ___________ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 6,
+       "line": 11,
+       "quote": "ADDRESS: ___________ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.6: \"FAX: __________ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 6,
+       "line": 19,
+       "quote": "FAX: __________ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.7: \"AGREEMENT made as of ________ , between Tupelo Water and Light (hereinafter called the\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 7,
+       "line": 5,
+       "quote": "AGREEMENT made as of ________ , between Tupelo Water and Light (hereinafter called the",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.7: \"______________ (hereinafter called the \"Materialman\"), a corporation organized and\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 7,
+       "line": 7,
+       "quote": "______________ (hereinafter called the \"Materialman\"), a corporation organized and",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.7: \"existing under the laws of the State of ________ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 7,
+       "line": 8,
+       "quote": "existing under the laws of the State of ________ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T2: unfilled template text on p.8: \"Type/Print: ____________ _ Type/Print: Matt Webb\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T2.pdf",
+       "page": 8,
+       "line": 31,
+       "quote": "Type/Print: ____________ _ Type/Print: Matt Webb",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "validity_unknown",
+     "severity": "warning",
+     "message": "T2: no quote validity found; confirm in writing how long the price and slot are held.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T3: unfilled template text on p.2: \"----=2~.4 _____ kW\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T3.pdf",
+       "page": 2,
+       "line": 28,
+       "quote": "----=2~.4 _____ kW",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T3: unfilled template text on p.2: \"_ _ 7~1~.o\"--_____ kW\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T3.pdf",
+       "page": 2,
+       "line": 31,
+       "quote": "_ _ 7~1~.o\"--_____ kW",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T3: unfilled template text on p.2: \"----=2~.4 _____ kW\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T3.pdf",
+       "page": 2,
+       "line": 33,
+       "quote": "----=2~.4 _____ kW",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T3: unfilled template text on p.3: \"An alternate Delivery Period of NI A to ____ _____ is proposed by\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T3.pdf",
+       "page": 3,
+       "line": 11,
+       "quote": "An alternate Delivery Period of NI A to ____ _____ is proposed by",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T3: unfilled template text on p.3: \"TBD (provide name of Field Service Firm).\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T3.pdf",
+       "page": 3,
+       "line": 19,
+       "quote": "TBD (provide name of Field Service Firm).",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T3: unfilled template text on p.3: \"installation of the transformer is ~3-~3~1~-2=6 _ _______ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T3.pdf",
+       "page": 3,
+       "line": 22,
+       "quote": "installation of the transformer is ~3-~3~1~-2=6 _ _______ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T3: unfilled template text on p.7: \"CONTACT: __ D_a~v_id~S_n~ip~e~s _______ _ TELEPHONE: ----------\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T3.pdf",
+       "page": 7,
+       "line": 11,
+       "quote": "CONTACT: __ D_a~v_id~S_n~ip~e~s _______ _ TELEPHONE: ----------",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "no_bid_price",
+     "severity": "critical",
+     "message": "T3: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T4: unfilled template text on p.2: \"The place of manufacture for the Proposal is __ P_o_c_a_t_e_llo---'-, l_d_a_h_o _____ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T4.pdf",
+       "page": 2,
+       "line": 44,
+       "quote": "The place of manufacture for the Proposal is __ P_o_c_a_t_e_llo---'-, l_d_a_h_o _____ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T4: unfilled template text on p.7: \"BY: _ __,E=r ..... ic....,H~ill _________ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T4.pdf",
+       "page": 7,
+       "line": 5,
+       "quote": "BY: _ __,E=r ..... ic....,H~ill _________ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "T4: unfilled template text on p.7: \"CONTACT: __ J_e_s_s_e_H_a_ll ______ _\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "T4.pdf",
+       "page": 7,
+       "line": 13,
+       "quote": "CONTACT: __ J_e_s_s_e_H_a_ll ______ _",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "validity_unknown",
+     "severity": "warning",
+     "message": "T4: no quote validity found; confirm in writing how long the price and slot are held.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    },
+    {
+     "code": "tax_basis_differs",
+     "severity": "warning",
+     "message": "T1 says tax is not included in the price; T2 and T4 do not say so, and may include it. Compare on the same tax basis: confirm whether each total includes tax before awarding.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": []
+    }
+   ]
+  }
+ ]
+}

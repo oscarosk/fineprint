@@ -287,9 +287,16 @@ def standard_terms_start(doc: Document) -> int | None:
         if p.number < 2:
             continue
         top = [ln for ln in p.lines[:12] if ln.strip()]
-        if any(STANDARD_TERMS_HEADING.search(ln) and "...." not in ln for ln in top):
+        if any(STANDARD_TERMS_HEADING.search(ln) and "...." not in ln and _heading_like(ln) for ln in top):
             return p.number
     return None
+
+
+def _heading_like(line: str) -> bool:
+    """A title, not a sentence that mentions the terms ("2. Howard is quoting its standard Terms and Conditions of Sale,
+    see the attached document")."""
+    t = line.strip()
+    return len(t) <= 90 and not re.search(r"\b(?:is|are|we|our|its|see|please|attached|apply|shall)\b", t, re.I)
 
 
 PLACEHOLDER = re.compile(r"\b[xX]{3,}\b|\bTBD\b|\bTBA\b|\[\s*(?:insert|tbd|x+)?\s*\]|_{5,}|<\s*(?:insert|enter)[^>]*>", re.I)

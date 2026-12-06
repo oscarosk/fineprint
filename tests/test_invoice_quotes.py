@@ -128,3 +128,28 @@ def test_estimates_and_optional_adders_are_not_contradictions(tmp_path):
     f = _read(tmp_path, "Total price: $1,200,000\nFreight is excluded.\nEstimated Freight Cost (Per Unit)  $42,000\n"
                         "Optional Price Adder  $120,186\n")
     assert not {"excluded_but_priced", "adders_outside_total"} & set(f)
+
+
+def test_owner_form_text_is_not_the_vendors_terms():
+    t = _terms_of(["The Owner requests an adder for a 4-year extension to the warranty specified in Section 16320.",
+                   "The Materialman and Owner agree that liquidated damages are for costs associated with project delay and not "
+                   "as a penalty and that proof of such losses or damages shall not be required. The DAMAGE AMOUNT shall be $500 per day.",
+                   "The Materialman shall provide shop drawings, as specified in Section 01341, 34-38 weeks after receipt of order.",
+                   "shall include the cost of: 1. Delivery to the job site.",
+                   "Field Assembly Completion Date: shipment 96-100 wks. ARO"])
+    assert "warranty" not in t  # an owner's request for an adder is not a warranty
+    assert t["liquidated_damages"].value["present"] is True and t["liquidated_damages"].value["usd_per"] == 500
+    assert (t["lead_time"].value["min_weeks"], t["lead_time"].value["max_weeks"]) == (96, 100)  # not the drawing time
+    assert t["freight_term"].value["freight_payer"] == "seller"
+
+
+def test_factory_fob_in_a_warranty_clause_is_not_freight():
+    t = _terms_of(["Supplier's obligation shall be limited to such repair or replacement, F.O.B. its factory."])
+    assert "freight_term" not in t
+
+
+def test_a_sentence_mentioning_standard_terms_is_not_their_heading():
+    from fineprint.docs import Document, Page, standard_terms_start
+    pages = [Page(1, ["Quotation"]), Page(2, ["2. Howard Industries is quoting its standard Terms and Conditions of Sale, see the attached document."]),
+             Page(3, ["PROPOSAL FORM", "TOTAL BID PRICE $1,046,000"]), Page(4, ["Standard Terms and Conditions of Sale"])]
+    assert standard_terms_start(Document("q.pdf", pages)) == 4

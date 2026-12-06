@@ -26,9 +26,9 @@ to make that decision with a buyer:
    files deleted after the answer.
 2. **Or one command:** `pip install -e . && fineprint demo` (Python 3.10+, no API key).
    **Attach it to an agent** (Claude Code shown; any MCP host works): `claude mcp add fineprint -- fineprint-mcp`
-3. **Check the evidence:** two blind tests on real public bid sets, first runs reported as they came out
-   ([Glenwood Springs](eval/blind/RESULTS.md), [Bluffton](eval/blind2/RESULTS.md), the second keyed by an agent that
-   never saw the code); the [scorecard](docs/SCORECARD.md) has every number and how to re-run it.
+3. **Check the evidence:** three blind tests on real public bid sets, first runs reported as they came out, including one with wrong values
+   ([Glenwood Springs](eval/blind/RESULTS.md), [Bluffton](eval/blind2/RESULTS.md), [Hamburg and Tupelo](eval/blind3/RESULTS.md); the
+   second and third keyed by an agent that never saw the code); the [scorecard](docs/SCORECARD.md) has every number and how to re-run it.
 
 ![Price step: the bids re-rank as the official switchgear index moves; the breaking point and 110 real historical stretches are marked](docs/images/price.png)
 
@@ -77,7 +77,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 117 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 122 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -228,6 +228,8 @@ with `compare_quote_contents`; it never needs a shared disk.
 | Same quotes after fixes (not blind) | as above | 22/22 terms, 0 false alarms, flags 7/8, ranking withheld for the right reasons |
 | **Second blind test**, first run (key written by a separate agent that never saw the code) | Town of Bluffton, SC: 3 real standby-generator quotes | **recall 18%**, 4 correct, 2 wrong, 0 false alarms |
 | Same quotes after fixes (not blind) | as above | 20/22 terms, 0 wrong, 0 false alarms; provisional leader = the town's approved bid |
+| **Third blind test**, first run (independent key) | Hamburg Township, MI: 3 real generator-service quotes; Tupelo Water & Light, MS: 4 real bids for a 161 kV power transformer (scanned) | **precision 47%, recall 23%: 7 wrong, 3 false alarms**, mostly the utility's own form text read as the vendor's terms |
+| Same documents after fixes (not blind) | as above | 21 right, 1 wrong (a quote that states its expiry two ways), 2 arguable false alarms; precision 88%, recall 54% |
 
 **Against a plain model prompt.** The same 6 real documents and keys given to Claude Haiku 5.5 with one prompt each
 (with field definitions and the warning categories spelled out): 42/46 terms right with 3 wrong and 3 invented values
