@@ -20,7 +20,7 @@ were left to a person, never guessed.
 
 | What a buyer gets | Command |
 |---|---|
-| **A page to use it**: read the quotes' highlighted clauses, move the market and watch the award flip, switch on a concession, take the letters; nothing to install for the [read-only demo](https://oscarosk.github.io/fineprint/demo/) | `fineprint web` |
+| **A page to use it**: read the quotes' highlighted clauses, move the market and watch the award flip, switch on a concession, take the letters; upload your own quotes on the [hosted page](https://fineprint-r02i.onrender.com), or open the [read-only demo](https://oscarosk.github.io/fineprint/demo/), nothing to install | `fineprint web` |
 | The award, or a provisional one with **the one question that settles it** | `fineprint compare bids/ --rfq rfq.pdf` |
 | What each bid leaves out, side by side, with the bid's own prices for extras | same deal sheet |
 | True cost as a range, and the index rise at which the winner changes, in plain money | same deal sheet |
@@ -56,6 +56,7 @@ were left to a person, never guessed.
 - **The blind first run was weak** (23% recall) on a quote layout the rules had not seen. The fixes are general, but
   the later scores on those quotes are not blind.
 - **Alternatives named only by catalog number** (Rexel's quote) are still not recognised as alternative product sets.
+- **The hosted page is on free hosting**: the first visit after 15 quiet minutes takes about a minute to wake.
 - **The web page is deliberately simple**: one comparison at a time, no accounts or saved projects. The read-only demo
   shows the bundled sample bids, not the real distributor quotes we tested on (those are not ours to republish).
 - **Answer keys are our own**, written with AI help and checked against the documents, not reviewed by an independent person.

@@ -21,6 +21,9 @@ to make that decision with a buyer:
 
 ## Try it
 
+- **Upload your own quotes, nothing to install:** [the hosted page](https://fineprint-r02i.onrender.com) (free hosting: the first visit after a quiet spell
+  takes about a minute to wake). It reads files with rules only, no model, and deletes them when the answer is sent; use
+  public or test documents there, and run it on your own machine for confidential quotes.
 - **Nothing to install:** [the read-only demo](https://oscarosk.github.io/fineprint/demo/) walks through the bundled sample
   bids (fictional vendors) in four steps:
   1. **Read:** each quote's own text with the clauses Fine Print found highlighted, page and line.
@@ -32,7 +35,7 @@ to make that decision with a buyer:
 - **On your own quotes, in your browser:** `pip install -e .` then `fineprint web`, and drop in PDF, Excel, Word, CSV
   or text quotes. It runs on your machine, rules only: no model, no network, and the uploaded files are deleted when
   the answer is sent.
-- **Hosted:** the `Dockerfile` runs the same page anywhere: `docker build -t fineprint . && docker run -p 7860:7860 fineprint`.
+- **Hosted:** the page above runs on Render from `render.yaml`. The `Dockerfile` runs the same page anywhere: `docker build -t fineprint . && docker run -p 7860:7860 fineprint`.
   `render.yaml` deploys it as a free Render web service in one step, and `deploy/huggingface/` holds a Hugging Face Space
   version (Docker Spaces need a paid Hugging Face plan since July 2026). CI builds both images and uses the page on every push.
 
