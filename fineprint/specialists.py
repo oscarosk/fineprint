@@ -633,6 +633,29 @@ def quick_project(files: list[str], need_by: str | None = None, award_by: str | 
     return str(out), "PACKAGE"
 
 
+SPREAD_RATIO = 2.0  # the highest bid at twice the lowest or more is rarely the same scope
+
+
+def _price_outliers(rows: list[dict], findings: list, reasons: list) -> None:
+    """Bids far apart in price. The highest at twice the lowest or more usually means alternates or options added into one
+    total, a different quantity, or scope missing from the cheapest. Which one it is needs the documents, so this is a
+    warning that blocks nothing: it says where to look."""
+    priced = sorted((r for r in rows if r.get("bid_price")), key=lambda r: r["bid_price"])
+    if len(priced) < 2:
+        return
+    lo, hi = priced[0], priced[-1]
+    ratio = hi["bid_price"] / lo["bid_price"]
+    if ratio < SPREAD_RATIO:
+        return
+    high = [r["vendor"] for r in priced if r["bid_price"] >= SPREAD_RATIO * lo["bid_price"]]
+    findings.append(Finding(code="prices_far_apart", severity="warning",
+        message=f"The bids are far apart: {_and(high)} {'are' if len(high) > 1 else 'is'} at least {SPREAD_RATIO:g} times the lowest bid "
+                f"({lo['vendor']}, ${lo['bid_price']:,.0f}; highest ${hi['bid_price']:,.0f}, {ratio:.1f} times). Bids this far apart are "
+                f"rarely the same scope. Check the high bids for alternative products or options added into one total, or a "
+                f"different quantity, and check that the low bid covers the full scope, before comparing."))
+    reasons.append("Bid prices far apart: confirm every bid quotes the same scope and quantity")
+
+
 def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = None) -> Envelope:
     """Level a package. Bids are compared in their own currency: a package quoted wholly in rupees is ranked in rupees.
     Bids in a different currency from the rest are read and cited but never converted, priced or ranked."""
@@ -848,6 +871,7 @@ def _level_true_cost(project_path: str, package_id: str, use_llm: bool | None = 
         fixed = price + ex + loss_total + delay
         row["true_cost"] = {k: round(fixed + (er.get(k) or 0.0), 0) for k in ("p10", "p50", "p90")}
         rows.append(row)
+    _price_outliers(rows, findings, reasons)
     rows.sort(key=lambda r: r["true_cost"]["p50"])
     if not rows:  # nothing could be priced (no price found, or prices not in US dollars): say so, rank nothing
         why = "; ".join(f"{v}: {not_priced_why.get(v, 'no price found')}" for v in no_price)

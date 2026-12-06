@@ -155,3 +155,13 @@ def test_mixed_currencies_rank_only_the_dollar_bids():
     assert [x["vendor"] for x in r["ranking"]] == ["Bid B Kestrel"]
     assert r["not_compared"] == ["A"] and "INR" in r["not_compared_why"]["A"]
     assert "$10,400,000" not in json.dumps(d)
+
+
+def test_bids_far_apart_are_flagged_without_blocking_the_leader():
+    lo = b"Quotation\nTotal price: $80,000\nPrice is firm.\n"
+    hi = b"Quotation\nTotal price: $330,000\nPrice is firm.\n"
+    mid = b"Quotation\nTotal price: $100,000\nPrice is firm.\n"
+    d = web.compare([("files", "a.md", lo), ("files", "b.md", hi), ("files", "c.md", mid)], {})
+    f = [x for x in d["level"]["findings"] if x["code"] == "prices_far_apart"]
+    assert f and "B" in f[0]["message"] and "C" not in f[0]["message"].split("lowest")[0]
+    assert d["level"]["result"]["ranking"][0]["vendor"] == "A"  # a warning, not a block

@@ -95,3 +95,13 @@ With no need-by date and no allowances, Fine Print now gives a provisional award
 the vendor the city awarded**, leading on every cost that can be priced by $29,133 over Border States. It says that
 Western United and Rexel cannot be placed until each confirms which of its two stated prices is binding and what it
 covers. The final ranking is still withheld, as the key requires.
+
+## After the blind runs (not blind): bids far apart (2026-12-06)
+
+The one warning still missed at document level is Rexel's alternates: its three product sets are written as
+manufacturer part numbers (A060A2H, 65122R1, PSE-6-43212), not as family-and-size codes. A rule for those part numbers
+would be fitted to this one document, so none was written. Instead a general package check was added: when the highest
+bid is at least twice the lowest, Fine Print warns that the bids are rarely the same scope and names the high bids. On
+this package it names Western United and Rexel (4.2 times Wesco), the two quotes that add alternative sets. It blocks
+nothing: the provisional award is still Wesco, the city's actual award. The document-level score stays 7 of 8, because
+the scorer counts only the dedicated alternates check, and the scorer was not changed.
