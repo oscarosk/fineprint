@@ -1,0 +1,81 @@
+
+EPS  (confidence 0.0, needs a person: True)
+  miss  bid_price_usd              expected 154802.2                       got None
+  miss  quote_expires              expected '2023-05-28'                   got None
+  ok -  price_can_move             expected 'ABSENT'                       got None
+  ok -  tariff_pass_through        expected 'ABSENT'                       got None
+  miss  freight_extra              expected False                          got None
+  ok -  lead_time                  expected 'ABSENT'                       got None
+  miss  payment_net_days           expected 0                              got None
+  miss  warranty                   expected '5 years'                      got None
+  ok -  liquidated_damages_present expected 'ABSENT'                       got None
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  miss  taxes_excluded             expected False                          got None
+  findings on this quote (for the hand-scored warnings):
+    - [unfilled_placeholder] Unfilled template text on p.1: "RELEASE ______  Hold for Submittal  Approval ______ Submittals are Electronic only". Ask the vendor to complete it.
+  key warning: internal scope contradiction: Says 'Quote is for Equipment only...' and 'No installation, pipes regs or connections included.' but also lists 'All conduit, wire, concete pad,genst 
+  key warning: no lead time: Only quote of the three with no delivery/lead time stated.
+  key warning: customer pickup: Shipping only to vendor's Savannah branch 'for Customer pick up' - no delivery to site, unlike the other two.
+  key warning: expired at award: Dated 28-Apr-23, good 30 days (to ~2023-05-28); Council approved $154,802.20 on 2023-06-13, after expiry.
+  key warning: Net 0 payment: Payment due immediately ('Net 0 payment terms').
+  key warning: informal addressee/no named customer: Customer field is just 'Name Bluffton Town Hall Genset Turnkey'.
+  key warning: restocking fee: 'Restock fees will apply if order is canceled for any reason' - amount unstated.
+
+PowerSecure  (confidence 0.78, needs a person: True)
+  miss  bid_price_usd              expected [179974.85, 190404.85]         got None
+  miss  quote_expires              expected '2023-05-19'                   got None
+  ok    price_can_move             expected False                          got False
+  ok -  tariff_pass_through        expected 'ABSENT'                       got None
+  miss  freight_extra              expected False                          got None
+  WRONG lead_time                  expected [10, 50]                       got (10.0, 12.0, 'not stated')
+  ok    payment_net_days           expected 30                             got 30
+  miss  warranty                   expected '5-year parts / 1-year labor,  got None
+  ok -  liquidated_damages_present expected 'ABSENT'                       got None
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  miss  taxes_excluded             expected True                           got None
+  findings on this quote (for the hand-scored warnings):
+    - [unfilled_placeholder] Unfilled template text on p.3: "___________________________________   ___________________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.3: "___________________________________   ___________________________________". Ask the vendor to complete it.
+  key warning: adders possibly outside total: 'Exceptions to plans' list adders $5,000 (PE-stamped pad), $3,021 (spring isolators), $2,409 (drip pan) = $10,430; not stated whether inside $179,974.
+  key warning: 50-week breaker lead time: Breaker ~50 weeks drives schedule despite generator ~10-12 weeks.
+  key warning: smaller unit than others: 151 kW vs 175 kW from the other two vendors - not like-for-like.
+  key warning: expired before comparison/award: Dated April 19, 2023, firm 30 days (~2023-05-19); Blanchard's quote was issued 5/16/23 and Council acted 2023-06-13.
+  key warning: large deposit: 50% deposit at approval.
+  key warning: taxes excluded: Compared against EPS total which includes tax.
+
+Blanchard  (confidence 0.82, needs a person: True)
+  ok    bid_price_usd              expected 158609                         got 158609.0
+  miss  quote_expires              expected '2023-06-15'                   got None
+  miss  price_can_move             expected False                          got None
+  ok -  tariff_pass_through        expected 'ABSENT'                       got None
+  miss  freight_extra              expected False                          got None
+  WRONG lead_time                  expected [4, 30]                        got (26.0, 30.0, 'not stated')
+  ok    payment_net_days           expected 30                             got 30
+  miss  warranty                   expected '5 years'                      got None
+  ok -  liquidated_damages_present expected 'ABSENT'                       got None
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  miss  taxes_excluded             expected True                           got None
+  findings on this quote (for the hand-scored warnings):
+    - [unfilled_placeholder] Unfilled template text on p.4: "ACCEPTED BY:______________________________      P.O. #:__________________________    DATE:__________". Ask the vendor to complete it.
+  key warning: install contradiction: 'Offloading, setting, installation, and fueling are not included.' yet services list 'Delta Industrial Electric Install $ 66,824'.
+  key warning: typo in total: '$158,609.00.00'.
+  key warning: no customer named in T&C: Terms refer to 'the identified CUSTOMER' with no name filled; Exclusions and Deviations field blank.
+  key warning: possible extra rental cost: 'A rental generator may be required. Under separate contract if required.'
+  key warning: longest genset lead time: Genset 26-30 weeks.
+  key warning: 18% finance charge: Late amounts at 18% per annum.
+  key warning: two freight legs: Freight to Blanchard $3,289 plus freight to job site $3,289 (included in total).
+
+PACKAGE  PASS: recommended None, provisional leader 'Blanchard', withheld True
+    - [provisional_award] Provisional award: Blanchard. It leads on every cost that can be priced. The one question that settles it: ask Blanchard for firm prices for its offloading and start-up. Those are the only open costs that can change the award. EPS cannot be compared: no price 
+    - [cannot_rank_yet] Not a final ranking: some costs that could change the order are not priced yet (Blanchard: excluded offloading, excluded start-up). The figures below are lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide.
+    - [exclusion_not_priced] Blanchard leaves out installation. No other bid includes it and it is not on your scope list, so it is not priced. Add it to the scope list if you need it.
+    - [exclusion_not_priced] Blanchard leaves out training. No other bid includes it and it is not on your scope list, so it is not priced. Add it to the scope list if you need it.
+    - [unfilled_placeholder] EPS: unfilled template text on p.1: "RELEASE ______  Hold for Submittal  Approval ______ Submittals are Electronic only". Ask the vendor to complete it.
+    - [no_bid_price] EPS: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.
+    - [unfilled_placeholder] PowerSecure: unfilled template text on p.3: "___________________________________   ___________________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] PowerSecure: unfilled template text on p.3: "___________________________________   ___________________________________". Ask the vendor to complete it.
+    - [no_bid_price] PowerSecure: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.
+    - [unfilled_placeholder] Blanchard: unfilled template text on p.4: "ACCEPTED BY:______________________________      P.O. #:__________________________    DATE:__________". Ask the vendor to complete it.
+    - [validity_unknown] Blanchard: no quote validity found; confirm in writing how long the price and slot are held.
+
+TERMS  4 correct, 2 wrong, 16 missed, 0 false alarms, 11 correct abstentions; precision 67%, recall 18%

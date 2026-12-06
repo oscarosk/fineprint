@@ -1,0 +1,498 @@
+{
+ "tally": {
+  "correct": 4,
+  "wrong": 2,
+  "missed": 16,
+  "false alarm": 0,
+  "abstained": 11
+ },
+ "rows": [
+  {
+   "doc": "EPS",
+   "field": "bid_price_usd",
+   "expected": 154802.2,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "EPS",
+   "field": "quote_expires",
+   "expected": "2023-05-28",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "EPS",
+   "field": "price_can_move",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "freight_extra",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "EPS",
+   "field": "lead_time",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "payment_net_days",
+   "expected": 0,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "EPS",
+   "field": "warranty",
+   "expected": "5 years",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "EPS",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "taxes_excluded",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "EPS",
+   "findings": [
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "Unfilled template text on p.1: \"RELEASE ______  Hold for Submittal  Approval ______ Submittals are Electronic only\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "EPS.pdf",
+       "page": 1,
+       "line": 21,
+       "quote": "RELEASE ______  Hold for Submittal  Approval ______ Submittals are Electronic only",
+       "url": null,
+       "detail": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "bid_price_usd",
+   "expected": [
+    179974.85,
+    190404.85
+   ],
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "quote_expires",
+   "expected": "2023-05-19",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "price_can_move",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "freight_extra",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "lead_time",
+   "expected": [
+    10,
+    50
+   ],
+   "got": [
+    10.0,
+    12.0,
+    "not stated"
+   ],
+   "outcome": "wrong"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "payment_net_days",
+   "expected": 30,
+   "got": 30,
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "warranty",
+   "expected": "5-year parts / 1-year labor, 1000-hour extended warranty",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "taxes_excluded",
+   "expected": true,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "PowerSecure",
+   "findings": [
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "Unfilled template text on p.3: \"___________________________________   ___________________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "PowerSecure.pdf",
+       "page": 3,
+       "line": 20,
+       "quote": "___________________________________   ___________________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "Unfilled template text on p.3: \"___________________________________   ___________________________________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "PowerSecure.pdf",
+       "page": 3,
+       "line": 24,
+       "quote": "___________________________________   ___________________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "doc": "Blanchard",
+   "field": "bid_price_usd",
+   "expected": 158609,
+   "got": 158609.0,
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "quote_expires",
+   "expected": "2023-06-15",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "price_can_move",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "freight_extra",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "lead_time",
+   "expected": [
+    4,
+    30
+   ],
+   "got": [
+    26.0,
+    30.0,
+    "not stated"
+   ],
+   "outcome": "wrong"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "payment_net_days",
+   "expected": 30,
+   "got": 30,
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "warranty",
+   "expected": "5 years",
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "taxes_excluded",
+   "expected": true,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "Blanchard",
+   "findings": [
+    {
+     "code": "unfilled_placeholder",
+     "severity": "warning",
+     "message": "Unfilled template text on p.4: \"ACCEPTED BY:______________________________      P.O. #:__________________________    DATE:__________\". Ask the vendor to complete it.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "Blanchard.pdf",
+       "page": 4,
+       "line": 63,
+       "quote": "ACCEPTED BY:______________________________      P.O. #:__________________________    DATE:___________________________",
+       "url": null,
+       "detail": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "package": {
+    "recommended": null,
+    "leader": "Blanchard",
+    "pass": true,
+    "findings": [
+     {
+      "code": "provisional_award",
+      "severity": "warning",
+      "message": "Provisional award: Blanchard. It leads on every cost that can be priced. The one question that settles it: ask Blanchard for firm prices for its offloading and start-up. Those are the only open costs that can change the award. EPS cannot be compared: no price was found in its bid. PowerSecure cannot be compared: no price was found in its bid.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     },
+     {
+      "code": "cannot_rank_yet",
+      "severity": "critical",
+      "message": "Not a final ranking: some costs that could change the order are not priced yet (Blanchard: excluded offloading, excluded start-up). The figures below are lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     },
+     {
+      "code": "exclusion_not_priced",
+      "severity": "info",
+      "message": "Blanchard leaves out installation. No other bid includes it and it is not on your scope list, so it is not priced. Add it to the scope list if you need it.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     },
+     {
+      "code": "exclusion_not_priced",
+      "severity": "info",
+      "message": "Blanchard leaves out training. No other bid includes it and it is not on your scope list, so it is not priced. Add it to the scope list if you need it.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     },
+     {
+      "code": "unfilled_placeholder",
+      "severity": "warning",
+      "message": "EPS: unfilled template text on p.1: \"RELEASE ______  Hold for Submittal  Approval ______ Submittals are Electronic only\". Ask the vendor to complete it.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "EPS.pdf",
+        "page": 1,
+        "line": 21,
+        "quote": "RELEASE ______  Hold for Submittal  Approval ______ Submittals are Electronic only",
+        "url": null,
+        "detail": null
+       }
+      ]
+     },
+     {
+      "code": "no_bid_price",
+      "severity": "critical",
+      "message": "EPS: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     },
+     {
+      "code": "unfilled_placeholder",
+      "severity": "warning",
+      "message": "PowerSecure: unfilled template text on p.3: \"___________________________________   ___________________________________\". Ask the vendor to complete it.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "PowerSecure.pdf",
+        "page": 3,
+        "line": 20,
+        "quote": "___________________________________   ___________________________________",
+        "url": null,
+        "detail": null
+       }
+      ]
+     },
+     {
+      "code": "unfilled_placeholder",
+      "severity": "warning",
+      "message": "PowerSecure: unfilled template text on p.3: \"___________________________________   ___________________________________\". Ask the vendor to complete it.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "PowerSecure.pdf",
+        "page": 3,
+        "line": 24,
+        "quote": "___________________________________   ___________________________________",
+        "url": null,
+        "detail": null
+       }
+      ]
+     },
+     {
+      "code": "no_bid_price",
+      "severity": "critical",
+      "message": "PowerSecure: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     },
+     {
+      "code": "unfilled_placeholder",
+      "severity": "warning",
+      "message": "Blanchard: unfilled template text on p.4: \"ACCEPTED BY:______________________________      P.O. #:__________________________    DATE:__________\". Ask the vendor to complete it.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "Blanchard.pdf",
+        "page": 4,
+        "line": 63,
+        "quote": "ACCEPTED BY:______________________________      P.O. #:__________________________    DATE:___________________________",
+        "url": null,
+        "detail": null
+       }
+      ]
+     },
+     {
+      "code": "validity_unknown",
+      "severity": "warning",
+      "message": "Blanchard: no quote validity found; confirm in writing how long the price and slot are held.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     }
+    ]
+   }
+  }
+ ]
+}
