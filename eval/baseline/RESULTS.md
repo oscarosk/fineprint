@@ -4,6 +4,11 @@ Run by the team on 6 December 2026 (commit fbf1078), `python eval/baseline/run.p
 model Fine Print's optional `--llm` mode uses). Same documents, same answer keys, same scorers. Fine Print ran rules
 only. Recorded as it came out.
 
+One thing favours Fine Print here: these six documents are the judge-simulation proposals and the Glenwood quotes,
+which Fine Print's rules were fixed against after their first runs (both are reported as "not blind" elsewhere). The
+model saw them fresh. Fine Print's blind first runs on the same documents were weaker (13/24 on the proposals, 23% recall
+on the Glenwood quotes), though with no wrong or invented values on the Glenwood quotes.
+
 The baseline was given more help than a real user would give: the same document text Fine Print reads, a definition of
 every field, the warning categories by name, and permission to decline an award.
 

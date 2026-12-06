@@ -196,7 +196,8 @@ with `compare_quote_contents`; it never needs a shared disk.
 (with field definitions and the warning categories spelled out): 42/46 terms right with 3 wrong and 3 invented values
 (88% precision), against Fine Print's 46/46 with none wrong or invented. Both raised 11 of 12 warnings and passed both
 Glenwood award decisions; the baseline named the city's actual award as the leader once in two runs, Fine Print twice.
-Details and every error: [eval/baseline/RESULTS.md](eval/baseline/RESULTS.md).
+Fine Print's rules were fixed against these documents after their first runs, so this comparison favours it; the
+model saw them fresh. Details and every error: [eval/baseline/RESULTS.md](eval/baseline/RESULTS.md).
 
 **What the blind test taught us.** The first real distributor quotes, in invoice layout, beat the rules: prices under
 "Bid Amount" or "AMOUNT DUE", validity as "Valid From ... To ...", freight as codes like "PPD NO CHG". Fine Print still
