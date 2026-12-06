@@ -106,3 +106,25 @@ def test_bulleted_exclusion_reads_only_its_own_bullet():
     t = _terms_of(["1 GENERAL  Start-up, testing, and Customer Training  Includes 4-hour load bank test "
                    " Offloading, setting, installation, and fueling are not included."])
     assert set(t["exclusion"].value["items"]) == {"offloading", "installation"}
+
+
+def _read(tmp_path, text):
+    from fineprint import specialists as sp
+    p = tmp_path / "q.md"
+    p.write_text(text, encoding="utf-8")
+    return {f.code: f for f in sp.read_terms(str(p)).findings}
+
+
+def test_in_quote_contradictions_and_oddities(tmp_path):
+    f = _read(tmp_path, "Total Price: $158,609.00.00 (applicable taxes not included)\n"
+                        "Offloading, setting, installation, and fueling are not included.\n"
+                        "Delta Industrial Electric Install  $   66,824\n"
+                        "No PE stamps for precast pad. $5,000.00 adder\n"
+                        "Freight: shipping to our branch for Customer pick up.\n")
+    assert {"malformed_amount", "excluded_but_priced", "adders_outside_total", "buyer_collects"} <= set(f)
+
+
+def test_estimates_and_optional_adders_are_not_contradictions(tmp_path):
+    f = _read(tmp_path, "Total price: $1,200,000\nFreight is excluded.\nEstimated Freight Cost (Per Unit)  $42,000\n"
+                        "Optional Price Adder  $120,186\n")
+    assert not {"excluded_but_priced", "adders_outside_total"} & set(f)

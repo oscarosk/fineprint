@@ -109,6 +109,9 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
                                 message=f"Unfilled template text on p.{h['page']}: \"{h['text'][:100]}\". Ask the vendor to complete it.",
                                 sources=[Source(kind="document", ref=doc.name, page=h["page"], line=h["line"], quote=h["text"])]))
         reasons.append(f"Unfilled placeholder on p.{h['page']}")
+    for f in _document_checks(doc, terms):
+        findings.append(f)
+        reasons.append(f.message.split(":")[0] if f.code == "excluded_but_priced" else f.code.replace("_", " "))
     if r.get("run", {}).get("llm_error"):
         reasons.append(f"AI reading was requested but did not run ({r['run']['llm_error']}); this is the rules-only result")
     for f in r["injection_flags"]:
@@ -132,6 +135,58 @@ def read_terms(path: str, use_llm: bool | None = None) -> Envelope:
                             "standard_terms_from_page": r.get("standard_terms_from_page")},
                     findings=findings, sources=[t.source for t in terms], confidence=conf,
                     needs_human=bool(reasons), review_reasons=reasons, run=r["run"])
+
+
+_MONEY = r"\$\s*\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\$\s*\d{3,}(?:\.\d{2})?"
+
+
+def _document_checks(doc, terms: list[Term]) -> list[Finding]:
+    """Problems a careful buyer sees inside one quote: an item excluded and priced at once, a malformed amount, priced
+    adders listed after the total with nothing saying whether the total includes them, delivery only to the vendor's
+    own location for the buyer to collect."""
+    out: list[Finding] = []
+    lines = list(doc.iter_lines())
+    src = lambda pg, ln, x: Source(kind="document", ref=doc.name, page=pg, line=ln, quote=x.strip()[:300])  # noqa: E731
+    for t in _all(terms, TermType.EXCLUSION):
+        for item in t.value.get("items", []):
+            word = {"installation": r"\binstall(?:ation|ed)?\b", "start-up": r"\bstart[- ]?up\b", "freight": r"\bfreight\b",
+                    "offloading": r"\boff-?loading\b", "rigging": r"\brigging\b", "training": r"\btraining\b"}.get(item)
+            if not word:
+                continue
+            for pg, ln, x in lines:
+                if (pg, ln) == (t.source.page, t.source.line) or not re.search(word, x, re.I) or not re.search(_MONEY, x):
+                    continue
+                if re.search(r"not included|exclud|by others|optional|option\b|adder|if required|estimat|per unit|separately|additional|\bextra\b|budget", x, re.I):
+                    continue
+                out.append(Finding(code="excluded_but_priced", severity="warning",
+                    message=f"{doc.name}: {item} is excluded on p.{t.source.page} but priced on p.{pg} (\"{x.strip()[:80]}\"). "
+                            f"The quote contradicts itself: confirm whether {item} is in the price.",
+                    sources=[t.source, src(pg, ln, x)]))
+                break
+    for pg, ln, x in lines:
+        if re.search(r"\$\s?\d[\d,]*\.\d{2}\.\d{2}\b", x):
+            out.append(Finding(code="malformed_amount", severity="warning",
+                message=f"{doc.name}: an amount is written malformed on p.{pg} (\"{x.strip()[:80]}\"). Confirm the figure in writing.",
+                sources=[src(pg, ln, x)]))
+    price_t = _first(terms, TermType.BID_PRICE)
+    if price_t:
+        after = [(pg, ln, x) for pg, ln, x in lines if (pg, ln) != (price_t.source.page, price_t.source.line)
+                 and re.search(_MONEY, x) and re.search(r"\badders?\b|\badd(?: for|:)|additional (?:cost|charge)", x, re.I)
+                 and not re.search(r"included in (?:the |our |this )?(?:total|price|base|quote)|\bdeduct|\boption(?:al)?\b", x, re.I)]
+        if after:
+            pg, ln, x = after[0]
+            out.append(Finding(code="adders_outside_total", severity="warning",
+                message=f"{doc.name}: priced adders are listed apart from the total (p.{pg}: \"{x.strip()[:80]}\"{' and others' if len(after) > 1 else ''}), and "
+                        f"the quote does not say whether its total includes them. Ask before comparing totals.",
+                sources=[price_t.source] + [src(*a) for a in after[:3]]))
+    for pg, ln, x in lines:
+        if re.search(r"customer pick ?-?up|for pick ?-?up|will[- ]call|buyer to collect|customer to collect", x, re.I):
+            out.append(Finding(code="buyer_collects", severity="warning",
+                message=f"{doc.name}: delivery is to the vendor's location for you to collect (p.{pg}: \"{x.strip()[:80]}\"). "
+                        f"Transport to site, and its risk, are yours: price it before comparing with delivered bids.",
+                sources=[src(pg, ln, x)]))
+            break
+    return out
 
 
 # ---------------------------------------------------------------- 2. check_deadlines
@@ -681,6 +736,7 @@ def _level_true_cost(project_path: str, package_id: str, use_llm: bool | None = 
     not_priced_why: dict[str, str] = {}  # vendor -> why it is not compared, when it is not "no price found"
     curves: dict = {}
     tax_ex: dict[str, bool] = {}
+    stated: dict[str, dict] = {}
     read_cache = {}
     for bid in pkg["bids"]:  # read every bid first: items that every bid leaves out cannot change the order
         env = read_terms(str(base / bid["file"]), use_llm=use_llm)
@@ -762,6 +818,9 @@ def _level_true_cost(project_path: str, package_id: str, use_llm: bool | None = 
                                             f"a price in {pkg_cur}, or compare it in its own currency."))
             continue
         tax_ex[bid["vendor"]] = bool(_first(terms, TermType.TAXES_EXCLUDED))
+        stated[bid["vendor"]] = {"lead time": bool(_first(terms, TermType.LEAD_TIME) or _first(terms, TermType.SHIP_DATE) or bid.get("vendor_ready")),
+                                 "quote validity": bool(_first(terms, TermType.QUOTE_VALIDITY)),
+                                 "warranty": bool(_first(terms, TermType.WARRANTY))}
         two_prices = [f for f in env.findings if f.code == "conflicting_terms" and "price is stated two ways" in f.message]
         alt_sets = any(f.code == "alternate_product_sets" for f in env.findings)
         if alt_sets:
@@ -874,6 +933,14 @@ def _level_true_cost(project_path: str, package_id: str, use_llm: bool | None = 
         row["true_cost"] = {k: round(fixed + (er.get(k) or 0.0), 0) for k in ("p10", "p50", "p90")}
         rows.append(row)
     _price_outliers(rows, findings, reasons)
+    for what in ("lead time", "quote validity", "warranty"):
+        has = [v for v in stated if stated[v][what]]
+        lacks = [v for v in stated if not stated[v][what]]
+        if len(has) >= 2 and lacks:
+            findings.append(Finding(code="silent_where_others_state", severity="warning",
+                message=f"{_and(lacks)} {'do' if len(lacks) > 1 else 'does'} not state a {what}; {_and(has)} {'do' if len(has) > 1 else 'does'}. "
+                        f"Not assumed: ask {_and(lacks)} for it in writing before comparing."))
+            reasons.append(f"{_and(lacks)}: no {what} stated, unlike the other bids")
     ranked = [r["vendor"] for r in rows]
     without = [v for v in ranked if tax_ex.get(v)]
     silent = [v for v in ranked if not tax_ex.get(v)]

@@ -48,3 +48,24 @@ differently.
 Still missed: EPS's freight (shipping to the vendor's branch for pickup, keyed "not extra") and EPS's "tax included"
 (the key's false; Fine Print reports tax only when it is excluded). Most of the key's warnings (EPS's install
 contradiction, PowerSecure's adders and smaller unit, expiry before the award date) are still not raised.
+
+## Warnings, after general checks (not blind), 2026-12-06
+
+Five checks added, each general and each tested, then run over every real and sample document: only the Bluffton
+quotes and one true Glenwood case (Rexel states no lead time, as the Glenwood key also says) raise them. Two false
+alarms on the Holland proposal (freight given as a separate estimate; an optional adder) were fixed before commit.
+
+| Key issue | Raised? |
+|---|---|
+| EPS: no lead time while the others state one | yes (`silent_where_others_state`) |
+| EPS: shipping to the vendor's branch for customer pick-up | yes (`buyer_collects`) |
+| EPS and PowerSecure: quote expires before the award date | yes (`quote_expires_before_award`) |
+| PowerSecure: priced adders, unclear whether in the total | yes (`adders_outside_total`) |
+| Tax included in one total, excluded in the others | yes (`tax_basis_differs`) |
+| Blanchard: installation excluded yet priced ($66,824) | yes (`excluded_but_priced`) |
+| Blanchard: total written "$158,609.00.00" | yes (`malformed_amount`) |
+| EPS: "no installation" yet "installed" and a turnkey line | no |
+| PowerSecure: 151 kW against 175 kW from the others | no |
+| Deposit 50%, 18% finance charge, restocking fee, rental generator, unnamed customer, two freight legs, Net 0 | no |
+
+8 of the key's 19 issues are raised (hand-matched), up from 3 before these checks.
