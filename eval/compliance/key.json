@@ -1,0 +1,312 @@
+{
+ "about": "Independent answer key: City of Glenwood Springs RFQ 2026-05Q switchgear spec (spec_page7.png) vs four vendor quotes. Built only from /home/claude/blind3 files.",
+ "written": "2026-12-06",
+ "requirements": [
+  {
+   "id": "r1",
+   "text": "Dead front ... Pad Mount Switch Gear (construction part of bullet 1)",
+   "kind": "other",
+   "value": "dead front, pad-mounted",
+   "unit": null
+  },
+  {
+   "id": "r2",
+   "text": "600 Amp Rated Bus",
+   "kind": "minimum",
+   "value": 600,
+   "unit": "A"
+  },
+  {
+   "id": "r3",
+   "text": "Dead Front 600 Amp Switch Compartments",
+   "kind": "minimum",
+   "value": 600,
+   "unit": "A"
+  },
+  {
+   "id": "r4",
+   "text": "Dead Front 200 Amp Fuse Compartments",
+   "kind": "minimum",
+   "value": 200,
+   "unit": "A"
+  },
+  {
+   "id": "r5",
+   "text": "Meets IEEE C37.74 And ANSI C57.12.28 Security Requirements",
+   "kind": "standard",
+   "value": [
+    "IEEE C37.74",
+    "ANSI C57.12.28"
+   ],
+   "unit": null
+  },
+  {
+   "id": "r6",
+   "text": "Must Follow Provided PME Configurations (RFQ: 1 PME-6, 1 PME-9, 1 PME-11)",
+   "kind": "exact",
+   "value": [
+    "PME-6",
+    "PME-9",
+    "PME-11"
+   ],
+   "unit": null
+  },
+  {
+   "id": "r7",
+   "text": "Doors Must Be Elevated At Least 2 Inches From Bottom",
+   "kind": "minimum",
+   "value": 2,
+   "unit": "in"
+  },
+  {
+   "id": "r8",
+   "text": "Must Use SMU-20 Style Fuses",
+   "kind": "exact",
+   "value": "SMU-20",
+   "unit": null
+  },
+  {
+   "id": "r9",
+   "text": "Voltage class from bullet 1: 'Dead front 15 KVA Pad Mount Switch Gear' (printed as KVA; almost certainly meant 15 kV)",
+   "kind": "other",
+   "value": 15,
+   "unit": "KVA as printed (kV intended?)"
+  }
+ ],
+ "vendors": {
+  "border_states": {
+   "r1": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r2": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r3": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r4": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r5": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r6": {
+    "status": "complies",
+    "evidence": "65122R1 PME6 / 6512R1 PME 9 / 65162R1 PME 11",
+    "page": 1
+   },
+   "r7": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r8": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r9": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   }
+  },
+  "rexel": {
+   "r1": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r2": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r3": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r4": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r5": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r6": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r7": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r8": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r9": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   }
+  },
+  "wesco": {
+   "r1": {
+    "status": "complies",
+    "evidence": "15KV, 95KV BIL, Dead-front, Air Insulated, Padmounted Switchgear",
+    "page": 1
+   },
+   "r2": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r3": {
+    "status": "complies",
+    "evidence": "Dead-front ... two (2) 3-pole 600 amp group operated Auto-jet switches provided with dead-break 600 amp bushings (one (1) per phase)",
+    "page": 1
+   },
+   "r4": {
+    "status": "complies",
+    "evidence": "Dead-front ... 3-phase set of fuse mountings for SMU-20 fuses provided with 200 amp bushing wells (one (1) per phase)",
+    "page": 1
+   },
+   "r5": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r6": {
+    "status": "deviates",
+    "evidence": "Federal Pacific PSE-6-43212 / Federal Pacific PSE-9-44222 / Federal Pacific PSE-11-44312",
+    "page": 1
+   },
+   "r7": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r8": {
+    "status": "complies",
+    "evidence": "fuse mountings for SMU-20 fuses",
+    "page": 1
+   },
+   "r9": {
+    "status": "complies",
+    "evidence": "15KV, 95KV BIL",
+    "page": 1
+   }
+  },
+  "western_united": {
+   "r1": {
+    "status": "complies",
+    "evidence": "Switchgear 15KV 95BIL Deadfront Air Insulated (PSE-6-43212 line); PME-6 line says only '--PAD-MOUNTED GEAR -- OUTDOOR PRIMARY DISTRIBUTION -- MANUAL', no dead-front statement",
+    "page": 2
+   },
+   "r2": {
+    "status": "complies",
+    "evidence": "VOLTS: 14400 AMPERES: 600 (PME-6 line only; says 'AMPERES', not 'bus')",
+    "page": 1
+   },
+   "r3": {
+    "status": "complies",
+    "evidence": "Switchgear 15KV 95BIL Deadfront Air Insulated 3ph w/2 3-pole 600A Group Operated Auto-Jet Switches w/Deadbreak 600A Bush (PSE-6-43212 line only)",
+    "page": 2
+   },
+   "r4": {
+    "status": "complies",
+    "evidence": "15KV 3ph w/Fuse End Fit & 200A Bush Well (PSE-6-43212 line only)",
+    "page": 2
+   },
+   "r5": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r6": {
+    "status": "complies",
+    "evidence": "65122R1 PME - 6 ... MODEL PME-6 (p1); 65152R1 Switchgear 15KV PME-9; 65162R1 Switchgear 15KV PME-11 (p2)",
+    "page": 1
+   },
+   "r7": {
+    "status": "not stated",
+    "evidence": null,
+    "page": null
+   },
+   "r8": {
+    "status": "not stated",
+    "evidence": "S&C FUSES SPEED AND SIZE TBD (no fuse style stated)",
+    "page": 1
+   },
+   "r9": {
+    "status": "complies",
+    "evidence": "VOLTS: 14400 (PME-6, p1); Switchgear 15KV PME-9 / Switchgear 15KV PME-11 (p2); URD SWTCH AIS-6 15KV (p1)",
+    "page": 1
+   }
+  }
+ },
+ "stated_ratings": {
+  "border_states": [],
+  "rexel": [],
+  "wesco": [
+   {
+    "page": 1,
+    "quote": "15KV, 95KV BIL, Dead-front, Air Insulated, Padmounted Switchgear",
+    "items": "PSE-6-43212, PSE-9-44222, PSE-11-44312"
+   },
+   {
+    "page": 1,
+    "quote": "600 amp group operated Auto-jet switches ... dead-break 600 amp bushings ... 200 amp bushing wells"
+   }
+  ],
+  "western_united": [
+   {
+    "page": 1,
+    "quote": "VOLTS: 14400 AMPERES: 600",
+    "item": "65122R1 PME-6"
+   },
+   {
+    "page": 1,
+    "quote": "URD SWTCH AIS-6 15KV / Switch URD AIS-9 15KV / Switch URD AIS-11 15KV",
+    "item": "Hubbell A060A2H/A090A2H/A110A2H"
+   },
+   {
+    "page": 2,
+    "quote": "Switchgear 15KV PME-9 / Switchgear 15KV PME-11"
+   },
+   {
+    "page": 2,
+    "quote": "Switchgear 15KV 95BIL Deadfront Air Insulated 3ph w/2 3-pole 600A Group Operated Auto-Jet Switches w/Deadbreak 600A Bush",
+    "item": "PSE-6-43212"
+   },
+   {
+    "page": 2,
+    "quote": "15KV 3ph w/Fuse End Fit & 200A Bush Well",
+    "item": "PSE-6-43212"
+   },
+   {
+    "page": 2,
+    "quote": "Switchgear 15KV PSE-9 Padmounted / Switchgear 15KV PSE-11 Padmounted"
+   }
+  ]
+ },
+ "notes": "Spec OCR checked against image: matches word for word. Bullet 1 reads '15 KVA' (kVA is a power unit, not a switchgear class); split into r1 (dead front pad-mount) and r9 (voltage class); vendors state 15KV / 14400 V, recorded as complies with a unit-wording note. Statuses take the best explicit statement anywhere in a quote; Western United's r1/r3/r4 compliance comes only from its Federal Pacific PSE-6-43212 alternate line, not its S&C PME lines, and r2 rests on 'AMPERES: 600' (not 'bus'). Wesco's '600 amp switches' was not counted as a bus rating (r2 not stated). Wesco r6 'deviates' is a judgment call: it quotes only Federal Pacific PSE-6/9/11, not PME; the provided PME drawings are not available, so it could be judged 'not stated' instead. Border States r6 'complies' rests only on PME6/PME 9/PME 11 labels. Rexel: every line is a bare model number with 'SEE BOM ATTACHED FOR PROJECT DETAILS AND SCOPE', but no BOM is in the PDF; the word PME never appears, so all not stated. Rexel bid lumpsum $336,882.73 (p1) vs quote Grand Total $336,822.73 (p6). Western United bid lumpsum $75,763.61 (p3) vs quote AMOUNT DUE $254,626.58 (p2; includes Hubbell, S&C and FedPac options). Fuse quantities: Border States has 3 end fittings/fuses with PME6, 9 with PME 9, none with PME 11; Western United and Rexel have 3/6/3. Border States PME 9 catalog is '6512R1' vs '65152R1' for Western United/Rexel (possible typo). No vendor mentions IEEE C37.74, ANSI C57.12.28 or door elevation."
+}
