@@ -47,7 +47,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 102 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 110 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -86,7 +86,11 @@ It always answers.** When costs are still unknown it gives a **provisional award
   lead time, or a stated ship date). A bid with neither keeps its escalation open, and that is said.
 - **Price index** is chosen from the equipment the quotes name (switchgear: BLS WPU1175) and stated; override with `--index`.
 - Other options: `--award-by` (quote-expiry checks, default today), `--energize` (warranty cover), `--vendors "A,B,C"`, `--json`.
-- A scanned PDF with no text, an unsupported file type or a missing file is refused with a clear message, never guessed at.
+- A scanned PDF is read with OCR (Tesseract; included in the Docker image) and every reading from it is marked for checking
+  against the page; without OCR tools, scanned pages are reported, never silently empty. An unsupported file type or a
+  missing file is refused with a clear message, never guessed at.
+- Quotes in rupees are compared in rupees (₹, lakh/crore, GST, FOR / Ex-works, IEEMA price variation ceilings, day-first
+  dates). Bids far apart in price are flagged: summed alternates, other quantities or missing scope.
 
 ## What the demo finds (sample package, fictional vendors, real index data)
 
@@ -267,10 +271,10 @@ never leave the machine.
   day-first dates). An IEEMA price variation clause is read and its ceiling bounds the risk, but IEEMA index movement is
   not priced (IEEMA publishes the index values in monthly circulars that Fine Print does not load yet). Bids in a different currency
   from the rest are read and cited but never converted: the exchange rate would decide the ranking.
-- Scanned PDFs need OCR first. English documents only.
+- OCR can misread digits on poor scans; those readings are flagged for checking. English documents only.
 - Benchmark mode is negotiation evidence, not proof that a contract was breached.
 
 ## Round 2 roadmap
 
 Align line items and alternates across bids (the one warning the blind test still misses); a locally served open-weight
-reader; lead-time forecasting from delivery history; the claim audit as its own product; IEEMA index data for rupee contracts; scanned PDFs and email quotes; hand-off into Amber's own bid leveling and delivery schedule.
+reader; lead-time forecasting from delivery history; the claim audit as its own product; IEEMA index data for rupee contracts; email quotes; hand-off into Amber's own bid leveling and delivery schedule.

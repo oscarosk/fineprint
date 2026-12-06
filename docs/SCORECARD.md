@@ -46,7 +46,7 @@ were left to a person, never guessed.
 
 ## Build quality (10%): "Easy to run, cost and speed per run, code quality"
 
-- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 102 tests.
+- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 110 tests.
 - Rules mode: $0, offline, under 3 s for four real quotes (0.7 s on our cloud test machine). With the model: about $0.001 per short quote and 6 to 13 s;
   about $0.006 and 40 s for a 29-page proposal. Each file is read by the model once; a re-run is free.
 - The buyer's page runs locally (`fineprint web`) or in the container (`Dockerfile`), which CI builds and uses on every push.
