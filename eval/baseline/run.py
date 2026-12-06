@@ -160,6 +160,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=llm.MODEL)
     args = ap.parse_args()
+    if not os.getenv("ANTHROPIC_API_KEY"):
+        print("ANTHROPIC_API_KEY is not set in this terminal. In PowerShell: $env:ANTHROPIC_API_KEY = \"...\" "
+              "(bash: export ANTHROPIC_API_KEY=...), then run this again.")
+        return 2
     import anthropic
 
     client = anthropic.Anthropic()
