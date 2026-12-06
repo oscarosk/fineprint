@@ -1,0 +1,14 @@
+# Render Blueprint: the buyer's page on a free Render web service, built from this repo's Dockerfile.
+# Rules only: no API key, no model; uploads are read in a temporary folder and deleted after each answer.
+# Free services sleep after 15 minutes without visitors and take about a minute to wake.
+services:
+  - type: web
+    name: fineprint
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: FINEPRINT_HOSTED
+        value: "1"

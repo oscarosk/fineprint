@@ -32,8 +32,9 @@ to make that decision with a buyer:
 - **On your own quotes, in your browser:** `pip install -e .` then `fineprint web`, and drop in PDF, Excel, Word, CSV
   or text quotes. It runs on your machine, rules only: no model, no network, and the uploaded files are deleted when
   the answer is sent.
-- **Hosted:** the `Dockerfile` runs the same page anywhere (Hugging Face Spaces, Render, an internal server):
-  `docker build -t fineprint . && docker run -p 7860:7860 fineprint`. CI builds the container and uses the page on every push.
+- **Hosted:** the `Dockerfile` runs the same page anywhere: `docker build -t fineprint . && docker run -p 7860:7860 fineprint`.
+  `render.yaml` deploys it as a free Render web service in one step, and `deploy/huggingface/` holds a Hugging Face Space
+  version (Docker Spaces need a paid Hugging Face plan since July 2026). CI builds both images and uses the page on every push.
 
 The page calls the same specialists as the MCP server; it is the buyer's view of what Amber gets.
 
