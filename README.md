@@ -47,7 +47,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 95 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 100 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -59,12 +59,17 @@ only the model found is shown for review, never priced.
 ```bash
 fineprint compare bids/ --rfq rfq.pdf --need-by 2027-09-15          # a folder of quotes, scope list read from the RFQ
 fineprint compare a.pdf b.xlsx c.docx --scope "freight,start-up,training" --delay-cost 50000
+fineprint compare bids/ --xlsx leveling.xlsx                       # the leveling as an Excel workbook
 ```
 
 Works on PDF, Excel (`.xlsx`), CSV, Word (`.docx`), `.txt` or `.md` quotes, given one by one or as a folder. Every
 default it uses is printed under **Assumptions (check these)**, and nothing missing is made up:
 
-- **It always answers.** When costs are still unknown it gives a **provisional award**: the bid that leads on every
+- ****An Excel workbook an estimator can keep working in** (`--xlsx`, or the download on the web page): bids side by side, every
+cost component as a blue input cell with its source in a note, totals, ranks and gaps as live formulas (change an allowance
+and the bids re-level), plus the scope, every term with its exact words, the asks and the findings.
+
+It always answers.** When costs are still unknown it gives a **provisional award**: the bid that leads on every
   cost that can be priced, what could still change that, and **the one question that settles it**. An open cost on a
   bid that already trails can only make it costlier, so only the leader's own open costs, a price that could still
   fall, or a bid whose price is in doubt can change the award. When none can, it says so and ranks.

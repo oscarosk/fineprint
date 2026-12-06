@@ -15,4 +15,7 @@ cfg = json.dumps({"live": False, "samples": web.SAMPLES, "data": data}, default=
 html = web.PAGE.read_text(encoding="utf-8").replace("/*FINEPRINT_CONFIG*/", "window.FP_CONFIG = " + cfg + ";")
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(html, encoding="utf-8")
+from fineprint import excel  # noqa: E402
+for k, d in data.items():  # the read-only copy has no server, so its workbooks are built here
+    (out.parent / f"fineprint_{k}.xlsx").write_bytes(excel.workbook(d))
 print(f"wrote {out} ({len(html) // 1024} KB)")

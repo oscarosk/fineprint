@@ -198,6 +198,22 @@ def make_handler(use_llm: bool = False):
                 self._send(404, b"not found", "text/plain")
 
         def do_POST(self):  # noqa: N802
+            if self.path.split("?")[0] == "/api/xlsx":  # the page sends back the result it shows; the workbook is built from it
+                n = int(self.headers.get("Content-Length") or 0)
+                if n > MAX_BYTES:
+                    return self._json({"error": "Result too large."}, 413)
+                try:
+                    from fineprint import excel
+                    data = excel.workbook(json.loads(self.rfile.read(n)))
+                except Exception as e:  # noqa: BLE001
+                    return self._json({"error": f"Could not build the workbook ({type(e).__name__})."}, 400)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                self.send_header("Content-Disposition", 'attachment; filename="fineprint_leveling.xlsx"')
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
             if self.path.split("?")[0] != "/api/compare":
                 return self._send(404, b"not found", "text/plain")
             n = int(self.headers.get("Content-Length") or 0)

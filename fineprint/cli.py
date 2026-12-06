@@ -9,6 +9,7 @@
       --delay-cost 50000       what each week of late arrival after the need-by date costs you (prices lateness)
       --letters DIR            write a draft letter to each vendor (never sent): what to confirm or negotiate
       --calendar FILE.ics      every date to act on (quote expiries, arrivals, award) as a calendar file
+      --xlsx FILE.xlsx         the leveling as an Excel workbook: bids side by side, totals as live formulas, every source
       --rfq rfq.pdf            read the scope list from the RFQ (known items: freight, start-up, training ...)
       --scope "a,b,c"          your scope list: each item is marked left out / extra cost / included / not said per bid
       --vendors "A,B,C"        vendor names (default: file names)
@@ -54,7 +55,8 @@ def _allowance(spec: str) -> tuple[str, float]:
 def _compare(args: list[str], use_llm: bool) -> int:
     from fineprint.docs import SUPPORTED, load
     opts = {"--need-by": None, "--award-by": None, "--energize": None, "--index": None, "--vendors": None, "--as-of": None,
-            "--scope": None, "--delay-cost": None, "--rfq": None, "--letters": None, "--calendar": None}
+            "--scope": None, "--delay-cost": None, "--rfq": None, "--letters": None, "--calendar": None,
+            "--xlsx": None}
     files, allowances, as_json, i = [], {}, False, 0
     while i < len(args):
         x = args[i]
@@ -131,6 +133,10 @@ def _compare(args: list[str], use_llm: bool) -> int:
         if opts["--calendar"]:
             Path(opts["--calendar"]).write_text(nb.result["calendar_ics"], encoding="utf-8")
             print(f"calendar: {opts['--calendar']}", file=sys.stderr)
+    if opts["--xlsx"]:
+        from fineprint import excel, web
+        Path(opts["--xlsx"]).write_bytes(excel.workbook(web.payload(proj, pkg, use_llm=use_llm)))
+        print(f"workbook: {opts['--xlsx']}", file=sys.stderr)
     return 0
 
 
