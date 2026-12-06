@@ -317,7 +317,7 @@ def _exclusion_allowances(items: dict[str, dict], price: float, allow: dict, ski
     return total, est, lines, srcs, unpriced
 
 
-def _provisional(rows: list[dict], no_price: list[str] | None = None, award_date=None) -> dict:
+def _provisional(rows: list[dict], no_price: list[str] | None = None, award_date=None, why: dict | None = None) -> dict:
     """Who leads on every cost that can be priced, and which unknowns could still change that.
 
     An unknown is decision-critical only if it could close the gap. An unpriced extra on a bid that already trails can only
@@ -349,7 +349,7 @@ def _provisional(rows: list[dict], no_price: list[str] | None = None, award_date
     for r in unplaced:
         asks.append(f"{r['vendor']} cannot be placed until it confirms which price is binding and what it covers")
     for v in no_price or []:
-        asks.append(f"{v} cannot be compared: no price was found in its bid")
+        asks.append(f"{v} cannot be compared: {(why or {}).get(v, 'no price was found in its bid')}")
     if award_date and lead.get("quote_expires") and lead["quote_expires"] < str(award_date):
         asks.insert(0, f"{lead['vendor']}'s quote expires on {lead['quote_expires']}, before the award date: get a written extension first")
     if lead_items or lead_moves or lead_late:
@@ -618,6 +618,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
     pkg["_as_of"] = as_of.isoformat()
     rows, findings, reasons, sources = [], [], [], []
     no_price: list[str] = []
+    not_priced_why: dict[str, str] = {}  # vendor -> why it is not compared, when it is not "no price found"
     curves: dict = {}
     read_cache = {}
     for bid in pkg["bids"]:  # read every bid first: items that every bid leaves out cannot change the order
@@ -675,6 +676,18 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
             findings.append(Finding(code="no_bid_price", severity="critical",
                                     message=f"{bid['vendor']}: no price found in the bid, so it cannot be compared. Check the file, "
                                             f"or ask the vendor for its total price."))
+            continue
+        cur = price_t.value.get("currency") or "USD"
+        if cur != "USD":  # never shown or priced as dollars: US price indices and dollar allowances do not apply
+            reasons.append(f"{bid['vendor']}: priced in {cur}; read, not priced or ranked")
+            no_price.append(bid["vendor"])
+            not_priced_why[bid["vendor"]] = f"priced in {cur} {price_t.value['amount']:,.0f}: read, not priced or ranked"
+            sources.append(price_t.source)
+            findings.append(Finding(code="non_usd_price", severity="critical", sources=[price_t.source],
+                                    message=f"{bid['vendor']}: the price is in {cur} ({cur} {price_t.value['amount']:,.0f}). Fine Print "
+                                            f"prices and ranks US-dollar quotes against US price indices, so this quote's terms are "
+                                            f"read and cited but its price is not converted, priced or ranked. Rupee pricing with IEEMA "
+                                            f"price variation is on the Round 2 list."))
             continue
         two_prices = [f for f in env.findings if f.code == "conflicting_terms" and "price is stated two ways" in f.message]
         alt_sets = any(f.code == "alternate_product_sets" for f in env.findings)
@@ -788,10 +801,22 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         row["true_cost"] = {k: round(fixed + (er.get(k) or 0.0), 0) for k in ("p10", "p50", "p90")}
         rows.append(row)
     rows.sort(key=lambda r: r["true_cost"]["p50"])
+    if not rows:  # nothing could be priced (no price found, or prices not in US dollars): say so, rank nothing
+        why = "; ".join(f"{v}: {not_priced_why.get(v, 'no price found')}" for v in no_price)
+        findings.insert(0, Finding(code="nothing_to_rank", severity="critical",
+                                   message=f"No bid could be priced, so nothing is ranked ({why}). The terms read from each bid are "
+                                           f"listed with their sources; a person compares the prices."))
+        return Envelope(specialist="level_true_cost",
+                        result={"package": package_id, "as_of": as_of.isoformat(), "ranking": [], "breaking_point": None,
+                                "recommended": None, "provisional": {}, "too_close_to_call": False, "ranking_withheld": True,
+                                "what_if": None, "not_compared": no_price, "not_compared_why": not_priced_why,
+                                "assumptions": pkg.get("assumptions", []), "requires_approval": True},
+                        findings=findings, sources=sources, confidence=0.3, needs_human=True, run=run_info,
+                        review_reasons=reasons + ["An award is always approved by a person"])
     what_if = _what_if(rows, curves)
     incomplete = [r for r in rows if r.get("unpriced")]
-    if incomplete and len(rows) >= 2:
-        prov = _provisional(rows, no_price, pkg.get("award_date"))
+    if (incomplete and len(rows) >= 2) or (no_price and rows):
+        prov = _provisional(rows, no_price, pkg.get("award_date"), not_priced_why)
         what = "; ".join(f"{r['vendor']}: {', '.join(r['unpriced'])}" for r in incomplete)
         if prov["settled"]:
             # Every unknown can only add cost to bids that already trail: the order cannot change. Say so, and go on to rank.
@@ -808,7 +833,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                             result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows, "breaking_point": None,
                                     "recommended": None, "provisional": prov, "too_close_to_call": False, "ranking_withheld": True,
                                     "what_if": what_if,
-                                    "not_compared": no_price,
+                                    "not_compared": no_price, "not_compared_why": not_priced_why,
                                     "assumptions": pkg.get("assumptions", []), "requires_approval": True},
                             findings=findings, sources=sources, confidence=0.4, needs_human=True, run=run_info,
                             review_reasons=reasons + ["An award is always approved by a person"])
@@ -882,7 +907,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                             "breaking_point": {k: v for k, v in (bp or {}).items() if k != "message"} or None,
                             "recommended": rows[0]["vendor"] if len(rows) >= 2 and not too_close else None,
                             "single_quote": len(rows) == 1,
-                            "not_compared": no_price,
+                            "not_compared": no_price, "not_compared_why": not_priced_why,
                             "too_close_to_call": too_close,
                             "what_if": what_if,
                             "assumptions": pkg.get("assumptions", []),

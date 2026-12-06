@@ -470,8 +470,9 @@ def extract(doc: Document) -> list[Term]:
         # "AMOUNT DUE: 254,626.58". A plain "Total" or "Subtotal" is skipped: it is often before tax.
         # an amount counts if it looks like money: cents, a $ sign or thousands separators ("1,188,000"), never a bare "12"
         labelled = [(m.group(1), m.group(3)) for m in re.finditer(
-            r"\b(bid amount|grand total|net amount|amount due|total amount|quote total)\s*[:\-]?\s*(US\$|USD\s?|\$)?\s?"
-            r"(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+\.\d{2})\b", s, re.I)
+            r"\b(bid amount|grand total|net amount|amount due|total amount|quote total|(?:total )?(?:offer|quotation|order|contract) value)"
+            r"\s*[:\-]?\s*(US\$|USD\s?|\$|INR\s?|Rs\.?\s?|₹\s?)?\s?"
+            r"(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{2})?|\d+\.\d{2})\b", s, re.I)
             if m.group(2) or "," in m.group(3) or "." in m.group(3)]
         if not labelled:  # table cells extracted out of order: "254,626.58AMOUNT DUE:"
             labelled = [(m.group(2), m.group(1)) for m in re.finditer(r"(\d[\d,]*\.\d{2})\s{0,2}(amount due|grand total|net amount)\s*:", s, re.I)]
@@ -479,8 +480,10 @@ def extract(doc: Document) -> list[Term]:
             # a labelled amount is a price unless the sentence makes it a threshold ("if the net amount exceeds ...")
             if not re.search(r"\bif\b[^.]{0,60}" + re.escape(label_txt) + r"|" + re.escape(label_txt) + r"\s+(?:of|exceeds?|over|above|below)\b", s, re.I):
                 label = label_txt.lower()
-                add(TermType.BID_PRICE, {"amount": float(amount.replace(",", "")), "currency": "USD", "label": label},
-                    f"{'Bid form amount' if label == 'bid amount' else label.capitalize()} USD {amount}", page, line, s, 0.85)
+                near = re.search(re.escape(label_txt) + r".{0,12}", s, re.I)
+                cur = "INR" if near and re.search(r"INR|Rs\b|Rs\.|₹", near.group(0)) else "USD"
+                add(TermType.BID_PRICE, {"amount": float(amount.replace(",", "")), "currency": cur, "label": label},
+                    f"{'Bid form amount' if label == 'bid amount' else label.capitalize()} {cur} {amount}", page, line, s, 0.85)
 
         if re.search(r"\b(?:excluded|not included|excludes|by others|not part of this (?:quote|proposal))\b", low) and not re.search(r"tax", low):
             parts = [x for x in re.split(r"[,;]", low) if not (re.search(r"\bincluded\b", x) and "not included" not in x)]

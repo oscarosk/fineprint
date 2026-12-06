@@ -263,7 +263,9 @@ never leave the machine.
 - The scope reader knows common equipment-supply items (freight, offloading, rigging, start-up, field service, testing,
   training, spares, cable, anchor bolts, bonds ...) and plainly stated other items; it does not yet align line items
   across bids that quote different options or alternates.
-- Scanned PDFs need OCR first. English, US-style documents only so far.
+- Scanned PDFs need OCR first. English, US-style documents only so far: prices are compared in US dollars. A quote in
+  rupees (Rs., INR, ₹, including lakh grouping such as 98,50,000) is read and listed with its source, but not priced or
+  ranked, and is never shown as dollars. IEEMA price variation clauses and dd-mm-yyyy dates are not read yet.
 - Benchmark mode is negotiation evidence, not proof that a contract was breached.
 
 ## Round 2 roadmap

@@ -189,7 +189,8 @@ def _leveling(wb, d: dict) -> None:
             if isinstance(v, float):
                 c.number_format = MONEY
     for k, v in enumerate(d["level"]["result"].get("not_compared") or [], info + len(facts) + 2):
-        _text(ws, k, 1, f"Not compared: {_short(v)} (no price found in the bid)", color=MUTE)
+        why = (d["level"]["result"].get("not_compared_why") or {}).get(v, "no price found in the bid")
+        _text(ws, k, 1, f"Not compared: {_short(v)} ({why})", color=MUTE)
     ws.freeze_panes = "B2"
 
 

@@ -96,3 +96,35 @@ def test_documents_carry_their_own_lines():
         for t in doc["terms"]:
             line = next(p for p in doc["pages"] if p["n"] == t["page"])["lines"][t["line"] - 1]
             assert t["quote"].strip()[:20] in line or line.strip()[:20] in t["quote"]
+
+
+_INR_A = b"""# Shakti Switchgear - Quotation
+Total price: Rs. 1,04,00,000/- (Rupees One Crore Four Lakh only), exclusive of GST @ 18%.
+Freight: Ex-works Pune; freight extra at actuals.
+Payment: 30% advance, 70% before dispatch.
+"""
+_INR_B = b"""# Bharat Electricals - Offer
+Total offer value: INR 98,50,000.00 inclusive of packing.
+Delivery: 14 weeks.
+"""
+
+
+def test_rupee_quotes_are_never_shown_as_dollars():
+    d = web.compare([("files", "a.md", _INR_A), ("files", "b.md", _INR_B)], {})
+    assert not d.get("error"), d
+    r = d["level"]["result"]
+    assert r["ranking"] == [] and r["ranking_withheld"] and not r["too_close_to_call"]
+    assert set(r["not_compared"]) == {"A", "B"}
+    assert all("INR" in why for why in r["not_compared_why"].values())  # both amounts read, Indian grouping included
+    assert "10,400,000" in r["not_compared_why"]["A"] and "9,850,000" in r["not_compared_why"]["B"]
+    assert d["level"]["findings"][0]["code"] == "nothing_to_rank"
+    assert "$10,400,000" not in json.dumps(d) and "$9,850,000" not in json.dumps(d)
+    assert "Too close to call" not in d["brief"]
+
+
+def test_mixed_currencies_rank_only_the_dollar_bids():
+    d = web.compare(_files("bid_b_kestrel.md") + [("files", "a.md", _INR_A)], {})
+    r = d["level"]["result"]
+    assert [x["vendor"] for x in r["ranking"]] == ["Bid B Kestrel"]
+    assert r["not_compared"] == ["A"] and "INR" in r["not_compared_why"]["A"]
+    assert "$10,400,000" not in json.dumps(d)
