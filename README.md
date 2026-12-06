@@ -25,6 +25,7 @@ to make that decision with a buyer:
    **Your quotes** and drop in your own PDF, Excel, Word or scanned quotes (rupee quotes work too). Rules only, $0,
    files deleted after the answer.
 2. **Or one command:** `pip install -e . && fineprint demo` (Python 3.10+, no API key).
+   **Attach it to an agent** (Claude Code shown; any MCP host works): `claude mcp add fineprint -- fineprint-mcp`
 3. **Check the evidence:** two blind tests on real public bid sets, first runs reported as they came out
    ([Glenwood Springs](eval/blind/RESULTS.md), [Bluffton](eval/blind2/RESULTS.md), the second keyed by an agent that
    never saw the code); the [scorecard](docs/SCORECARD.md) has every number and how to re-run it.
