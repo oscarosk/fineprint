@@ -107,7 +107,8 @@ def main() -> int:
     print(f"\nTERMS  {tally['correct']} correct, {tally['wrong']} wrong, {tally['missed']} missed, {tally['false alarm']} false alarms, "
           f"{tally['abstained']} correct abstentions; precision {tally['correct'] / max(claimed, 1):.0%}, recall {tally['correct'] / max(stated, 1):.0%}")
     rows.append({"package": {"recommended": rec, "leader": lead, "pass": ok, "findings": out["findings"]}})
-    (HERE / "results_firstrun_rules.json").write_text(json.dumps({"tally": tally, "rows": rows}, indent=1, default=str), encoding="utf-8")
+    name = "results_afterfix_rules.json" if (HERE / "results_firstrun_rules.json").exists() else "results_firstrun_rules.json"
+    (HERE / name).write_text(json.dumps({"tally": tally, "rows": rows}, indent=1, default=str), encoding="utf-8")
     return 0
 
 

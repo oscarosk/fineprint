@@ -301,7 +301,11 @@ def placeholder_lines(doc: Document, before_page: int | None = None) -> list[tup
     for page, line_no, line in doc.iter_lines():
         if before_page and page >= before_page:
             break
-        if PLACEHOLDER.search(line) and not re.search(r"_{40,}", line):  # long underscore runs are table rules, not blanks
+        if (PLACEHOLDER.search(line) and not re.search(r"_{40,}", line)  # long underscore runs are table rules, not blanks
+                and re.sub(r"[_\s]", "", line)  # a line of blanks only is a signature block for the buyer
+                and not (re.search(r"_{5,}", line) and not re.search(r"\bTBD\b|\bTBA\b|[xX]{3,}|\[|<", line)
+                         and re.search(r"accepted by|signature|signed|p\.?\s?o\.?\s*#|printed (?:name|company)|\bdate\b|\brelease\b|"
+                                       r"approval|\btitle\b|\bname\b", line, re.I))):  # buyer's acceptance fields, not vendor blanks
             hits.append((page, line_no, line.strip()))
     return hits
 

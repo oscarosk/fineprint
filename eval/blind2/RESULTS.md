@@ -26,3 +26,25 @@ What it missed, and why: these are generator quotes in contractor and dealer lay
 - Blank signature lines ("______") are flagged as unfilled placeholders: a false warning to fix.
 
 Any later score on these files is no longer blind and is reported separately below.
+
+## After fixes (not blind), rules only (2026-12-06)
+
+General patterns added, each with a test, and every earlier evaluation re-run unchanged (realdocs dev 100/100,
+held-out 100/96, judge 24/24, Glenwood 22/22 with flags 7/8 and provisional award Wesco, attacks 504/504):
+a bare "Total $X" line read as the price when nothing better is found (the last one, so pre-tax totals are skipped);
+dates like 28-Apr-23 and "Issue Date:"; validity as "good for / guaranteed for / firm for N days"; Net 0; warranty
+periods with no start ("5 year warranty"); "taxes are not included"; "includes all freight" and a priced freight-to-site
+line; lead times per component (the span; the slowest component sets delivery); exclusions read only from their own
+bullet; buyer signature blanks no longer reported as unfilled template text; and a package warning when bids state tax
+differently.
+
+| Measure | First blind run | After fixes (not blind) |
+|---|---|---|
+| Terms found | 4 of 22 (18%) | 20 of 22 (91%) |
+| Wrong / false alarms | 2 / 0 | 0 / 0 |
+| Provisional leader | Blanchard (two prices unread) | **EPS, whose total equals the town's approved amount** |
+| Warnings | blank signature lines (noise) | tax basis differs (EPS's total includes tax; the others exclude it) |
+
+Still missed: EPS's freight (shipping to the vendor's branch for pickup, keyed "not extra") and EPS's "tax included"
+(the key's false; Fine Print reports tax only when it is excluded). Most of the key's warnings (EPS's install
+contradiction, PowerSecure's adders and smaller unit, expiry before the award date) are still not raised.

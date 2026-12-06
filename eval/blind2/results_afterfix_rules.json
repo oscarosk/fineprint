@@ -1,0 +1,399 @@
+{
+ "tally": {
+  "correct": 20,
+  "wrong": 0,
+  "missed": 2,
+  "false alarm": 0,
+  "abstained": 11
+ },
+ "rows": [
+  {
+   "doc": "EPS",
+   "field": "bid_price_usd",
+   "expected": 154802.2,
+   "got": 154802.2,
+   "outcome": "correct"
+  },
+  {
+   "doc": "EPS",
+   "field": "quote_expires",
+   "expected": "2023-05-28",
+   "got": "2023-05-28",
+   "outcome": "correct"
+  },
+  {
+   "doc": "EPS",
+   "field": "price_can_move",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "freight_extra",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "EPS",
+   "field": "lead_time",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "payment_net_days",
+   "expected": 0,
+   "got": 0,
+   "outcome": "correct"
+  },
+  {
+   "doc": "EPS",
+   "field": "warranty",
+   "expected": "5 years",
+   "got": {
+    "months": 60.0,
+    "from": "not stated"
+   },
+   "outcome": "correct"
+  },
+  {
+   "doc": "EPS",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "EPS",
+   "field": "taxes_excluded",
+   "expected": false,
+   "got": null,
+   "outcome": "missed"
+  },
+  {
+   "doc": "EPS",
+   "findings": []
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "bid_price_usd",
+   "expected": [
+    179974.85,
+    190404.85
+   ],
+   "got": 179974.85,
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "quote_expires",
+   "expected": "2023-05-19",
+   "got": "2023-05-19",
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "price_can_move",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "freight_extra",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "lead_time",
+   "expected": [
+    10,
+    50
+   ],
+   "got": [
+    10.0,
+    50.0,
+    "not stated"
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "payment_net_days",
+   "expected": 30,
+   "got": 30,
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "warranty",
+   "expected": "5-year parts / 1-year labor, 1000-hour extended warranty",
+   "got": {
+    "months": 60.0,
+    "from": "not stated"
+   },
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "PowerSecure",
+   "field": "taxes_excluded",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "PowerSecure",
+   "findings": []
+  },
+  {
+   "doc": "Blanchard",
+   "field": "bid_price_usd",
+   "expected": 158609,
+   "got": 158609.0,
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "quote_expires",
+   "expected": "2023-06-15",
+   "got": "2023-06-15",
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "price_can_move",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "tariff_pass_through",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "freight_extra",
+   "expected": false,
+   "got": false,
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "lead_time",
+   "expected": [
+    4,
+    30
+   ],
+   "got": [
+    4.0,
+    30.0,
+    "drawing approval"
+   ],
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "payment_net_days",
+   "expected": 30,
+   "got": 30,
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "warranty",
+   "expected": "5 years",
+   "got": {
+    "months": 60.0,
+    "from": "not stated"
+   },
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "liquidated_damages_present",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "escalation_index_series",
+   "expected": "ABSENT",
+   "got": null,
+   "outcome": "abstained"
+  },
+  {
+   "doc": "Blanchard",
+   "field": "taxes_excluded",
+   "expected": true,
+   "got": true,
+   "outcome": "correct"
+  },
+  {
+   "doc": "Blanchard",
+   "findings": []
+  },
+  {
+   "package": {
+    "recommended": null,
+    "leader": "EPS",
+    "pass": true,
+    "findings": [
+     {
+      "code": "provisional_award",
+      "severity": "warning",
+      "message": "Provisional award: EPS. It leads on every cost that can be priced, by $3,807 over Blanchard. It stays first unless: EPS's price movement before shipment could add more than $3,807, which puts Blanchard first. The one question that settles it: ask EPS for a firm price, or a cap on increases. That is the only open cost that can change the award. EPS's quote expires on 2023-05-28, before the award date: get a written extension first.",
+      "money_usd": 3807.0,
+      "days": null,
+      "due": null,
+      "sources": []
+     },
+     {
+      "code": "cannot_rank_yet",
+      "severity": "critical",
+      "message": "Not a final ranking: some costs that could change the order are not priced yet (EPS: price escalation; Blanchard: excluded offloading). The figures below are lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     },
+     {
+      "code": "exclusion_not_priced",
+      "severity": "info",
+      "message": "Blanchard leaves out installation. No other bid includes it and it is not on your scope list, so it is not priced. Add it to the scope list if you need it.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     },
+     {
+      "code": "quote_expires_before_award",
+      "severity": "critical",
+      "message": "EPS: quote expires in 11 days (2023-05-28), 16 days before the planned award on 2023-06-13. Price and slot can be withdrawn; accept or get a written extension before it lapses.",
+      "money_usd": null,
+      "days": 16,
+      "due": "2023-05-28",
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "EPS.pdf",
+        "page": 1,
+        "line": 1,
+        "quote": "Quote 042823B 28-Apr-23 Name Bluffton Town Hall Genset Turnkey Pricing good for 30 days Net 0 payment terms Item    Qty Total Cost Genset 1 $78,778.00",
+        "url": null,
+        "detail": null
+       },
+       {
+        "kind": "document",
+        "ref": "EPS.pdf",
+        "page": 1,
+        "line": 1,
+        "quote": "Quote 042823B 28-Apr-23 Name Bluffton Town Hall Genset Turnkey Pricing good for 30 days Net 0 payment terms Item    Qty Total Cost Genset 1 $78,778.00",
+        "url": null,
+        "detail": null
+       },
+       {
+        "kind": "user_input",
+        "ref": "award_date",
+        "page": null,
+        "line": null,
+        "quote": null,
+        "url": null,
+        "detail": "2023-06-13"
+       }
+      ]
+     },
+     {
+      "code": "quote_expires_before_award",
+      "severity": "critical",
+      "message": "PowerSecure: quote expires in 2 days (2023-05-19), 25 days before the planned award on 2023-06-13. Price and slot can be withdrawn; accept or get a written extension before it lapses.",
+      "money_usd": null,
+      "days": 25,
+      "due": "2023-05-19",
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "PowerSecure.pdf",
+        "page": 1,
+        "line": 6,
+        "quote": "April 19, 2023",
+        "url": null,
+        "detail": null
+       },
+       {
+        "kind": "document",
+        "ref": "PowerSecure.pdf",
+        "page": 3,
+        "line": 30,
+        "quote": "Proposal price is firm for 30 days.",
+        "url": null,
+        "detail": null
+       },
+       {
+        "kind": "user_input",
+        "ref": "award_date",
+        "page": null,
+        "line": null,
+        "quote": null,
+        "url": null,
+        "detail": "2023-06-13"
+       }
+      ]
+     },
+     {
+      "code": "tax_basis_differs",
+      "severity": "warning",
+      "message": "PowerSecure and Blanchard say tax is not included in the price; EPS does not say so, and may include it. Compare on the same tax basis: confirm whether each total includes tax before awarding.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
+     }
+    ]
+   }
+  }
+ ]
+}

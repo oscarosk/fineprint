@@ -680,6 +680,7 @@ def _level_true_cost(project_path: str, package_id: str, use_llm: bool | None = 
     no_price: list[str] = []
     not_priced_why: dict[str, str] = {}  # vendor -> why it is not compared, when it is not "no price found"
     curves: dict = {}
+    tax_ex: dict[str, bool] = {}
     read_cache = {}
     for bid in pkg["bids"]:  # read every bid first: items that every bid leaves out cannot change the order
         env = read_terms(str(base / bid["file"]), use_llm=use_llm)
@@ -760,6 +761,7 @@ def _level_true_cost(project_path: str, package_id: str, use_llm: bool | None = 
                                             f"the ranking), so this quote's terms are read and cited but its price is not ranked. Ask for "
                                             f"a price in {pkg_cur}, or compare it in its own currency."))
             continue
+        tax_ex[bid["vendor"]] = bool(_first(terms, TermType.TAXES_EXCLUDED))
         two_prices = [f for f in env.findings if f.code == "conflicting_terms" and "price is stated two ways" in f.message]
         alt_sets = any(f.code == "alternate_product_sets" for f in env.findings)
         if alt_sets:
@@ -872,6 +874,15 @@ def _level_true_cost(project_path: str, package_id: str, use_llm: bool | None = 
         row["true_cost"] = {k: round(fixed + (er.get(k) or 0.0), 0) for k in ("p10", "p50", "p90")}
         rows.append(row)
     _price_outliers(rows, findings, reasons)
+    ranked = [r["vendor"] for r in rows]
+    without = [v for v in ranked if tax_ex.get(v)]
+    silent = [v for v in ranked if not tax_ex.get(v)]
+    if without and silent:
+        findings.append(Finding(code="tax_basis_differs", severity="warning",
+            message=f"{_and(without)} {'say' if len(without) > 1 else 'says'} tax is not included in the price; {_and(silent)} "
+                    f"{'do' if len(silent) > 1 else 'does'} not say so, and may include it. Compare on the same tax basis: confirm "
+                    f"whether each total includes tax before awarding."))
+        reasons.append("Bids may be on different tax bases")
     rows.sort(key=lambda r: r["true_cost"]["p50"])
     if not rows:  # nothing could be priced (no price found, or prices not in US dollars): say so, rank nothing
         why = "; ".join(f"{v}: {not_priced_why.get(v, 'no price found')}" for v in no_price)

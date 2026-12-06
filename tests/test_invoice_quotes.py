@@ -64,3 +64,45 @@ def test_alternate_product_sets():
 def test_amount_extracted_before_its_label():
     t, r = terms("SUB-TOTAL:\n0.00TAX: U.S. Dollars 254,626.58AMOUNT DUE: Effective July 1, 2025.\n\nBid Amount: $75,763.61\n")
     assert t["bid_price"].value["amount"] == 254626.58 and [c for c in r["conflicts"] if c["type"] == "bid_price"]
+
+
+def _terms_of(lines):
+    from fineprint.docs import Document, Page
+    from fineprint.extract import rules
+    out = {}
+    for t in rules.extract(Document("q.pdf", [Page(1, lines)])):
+        out.setdefault(t.type.value, t)
+    return out
+
+
+def test_dealer_quote_layout():
+    t = _terms_of(["Quote 042823B 28-Apr-23", "Pricing good for 30 days Net 0 payment terms", "Genset 1 $78,778.00",
+                   "Tax $6,302.20", "Total $154,802.20", "Block heater battery charger, 5 year warr",
+                   "Accepted By:", "______________________ Authorized Signature Date"])
+    assert t["bid_price"].value["amount"] == 154802.20  # the bare total line, the last one
+    assert t["quote_date"].value["date"] == "2023-04-28" and t["quote_validity"].value["days"] == 30
+    assert t["payment_terms"].value["net_days"] == 0
+    assert t["warranty"].value["months"] == 60
+
+
+def test_component_lead_times_and_included_freight():
+    t = _terms_of(["Estimated lead time generator: ~10-12 weeks ATS: ~20 weeks Breaker: ~50 weeks",
+                   "This proposal includes all freight for equipment supplied.", "Estimated taxes are NOT included.",
+                   "Proposal price is firm for 30 days."])
+    assert (t["lead_time"].value["min_weeks"], t["lead_time"].value["max_weeks"]) == (10, 50)
+    assert t["freight_term"].value["freight_payer"] == "seller" and t["taxes_excluded"]
+    assert t["price_basis"].value["basis"] == "firm"
+
+
+def test_buyer_signature_blanks_are_not_unfilled_template_text():
+    from fineprint.docs import Document, Page, placeholder_lines
+    doc = Document("q.pdf", [Page(1, ["ACCEPTED BY:____________ P.O. #:__________ DATE:________",
+                                      "___________________________________   ___________________________________",
+                                      "FUSE SIZE AND SPEED TBD"])])
+    assert [x[2] for x in placeholder_lines(doc)] == ["FUSE SIZE AND SPEED TBD"]
+
+
+def test_bulleted_exclusion_reads_only_its_own_bullet():
+    t = _terms_of(["1 GENERAL  Start-up, testing, and Customer Training  Includes 4-hour load bank test "
+                   " Offloading, setting, installation, and fueling are not included."])
+    assert set(t["exclusion"].value["items"]) == {"offloading", "installation"}

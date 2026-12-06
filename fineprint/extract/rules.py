@@ -166,7 +166,7 @@ def _parse_date(s: str) -> date | None:
     s = s.strip().rstrip(".,")
     us = ("%m/%d/%Y", "%m/%d/%y", "%m-%d-%Y")
     india = ("%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d/%m/%y")
-    for fmt in ("%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y") + ((india + us) if _DAYFIRST["on"] else (us + india)):
+    for fmt in ("%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y", "%d-%b-%y", "%d-%b-%Y") + ((india + us) if _DAYFIRST["on"] else (us + india)):
         try:
             return datetime.strptime(s, fmt).date()
         except ValueError:
@@ -174,7 +174,7 @@ def _parse_date(s: str) -> date | None:
     return None
 
 
-DATE_RE = r"(\d{4}-\d{2}-\d{2}|\d{1,2}[-.]\d{1,2}[-.]\d{4}|[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]{2,8} \d{4}|\d{1,2}/\d{1,2}/\d{4}|\d{1,2}/\d{1,2}/\d{2}\b)"
+DATE_RE = r"(\d{1,2}-[A-Z][a-z]{2}-\d{2,4}\b|\d{4}-\d{2}-\d{2}|\d{1,2}[-.]\d{1,2}[-.]\d{4}|[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]{2,8} \d{4}|\d{1,2}/\d{1,2}/\d{4}|\d{1,2}/\d{1,2}/\d{2}\b)"
 MONEY_RE = r"(?:US\$|USD\s?|\$|INR\s?|Rs\.?\s?|₹)\s?([\d,]+(?:\.\d+)?)"
 
 
@@ -206,6 +206,31 @@ def _heal(text: str) -> str:
     return " ".join(out)
 
 
+def _component_lead_times(sents) -> tuple | None:
+    """Lead times quoted per component ("generator: ~10-12 weeks ATS: ~20 weeks Breaker: ~50 weeks", or one component per
+    line under "Estimated Shipment"). Returns the span across components, since the slowest one sets delivery."""
+    rng = r"~?\s*(\d{1,3})(?:\s*(?:-|–|to)\s*(\d{1,3}))?\s*weeks?\b"
+    for i, (page, line, s) in enumerate(sents):
+        if not re.search(r"lead ?times?|estimated (?:shipment|delivery)|delivery schedule", s, re.I):
+            continue
+        block = [(page, line, s)] + [x for x in sents[i + 1:i + 6] if x[0] == page]
+        found, used = [], []
+        for pg, ln, x in block:
+            if x is not s and not re.match(r"\s*[A-Za-z][\w ()./-]{0,40}:\s*~?\s*\d", x):
+                if found:
+                    break
+                continue
+            for m in re.finditer(r"([A-Za-z][\w ()./-]{0,40}?)\s*:\s*" + rng, x, re.I):
+                found.append((float(m.group(2)), float(m.group(3) or m.group(2))))
+            if found:
+                used.append((pg, ln, x))
+        if len(found) >= 2:
+            head = s.lower()
+            basis = ("drawing approval" if re.search(r"submittal|drawing", head) else "order" if re.search(r"order|aro", head) else "not stated")
+            return (page, line, " ".join(x for _, _, x in used)[:400], min(a for a, _ in found), max(b for _, b in found), basis, len(found))
+    return None
+
+
 def extract(doc: Document) -> list[Term]:
     terms: list[Term] = []
     current = {"healed": None, "original": None}
@@ -229,8 +254,14 @@ def extract(doc: Document) -> list[Term]:
             d = _parse_date(m.group(1))
             if d:
                 add(TermType.QUOTE_DATE, {"date": d.isoformat()}, f"Quote dated {d}", page, line, s, 0.9)
+        elif not any(t.type == TermType.QUOTE_DATE for t in terms) and (
+                (m := re.search(r"\b(?:issue|issued) date\s*[:\-]?\s*" + DATE_RE, s, re.I))
+                or (m := re.match(r"\s*quot(?:e|ation)\s+(?:no\.?\s*|#\s*)?[A-Z0-9][A-Z0-9/-]{2,}\s+" + DATE_RE, s, re.I))):
+            d = _parse_date(m.group(1))
+            if d:
+                add(TermType.QUOTE_DATE, {"date": d.isoformat()}, f"Quote dated {d}", page, line, s, 0.8)
         elif page == 1 and line <= 12 and not any(t.type == TermType.QUOTE_DATE for t in terms):
-            m = re.match(r"\s*(?:date|dated)\s*[:\-]\s*" + DATE_RE + r"\s*$", s, re.I)  # a bare "Date: 02-12-2026" heading the quote
+            m = re.match(r"\s*(?:(?:date|dated)\s*[:\-]\s*)?" + DATE_RE + r"\s*$", s, re.I)  # "Date: 02-12-2026", or a letter's date line
             d = _parse_date(m.group(1)) if m else None
             if d:
                 add(TermType.QUOTE_DATE, {"date": d.isoformat()}, f"Quote dated {d}", page, line, s, 0.8)
@@ -246,8 +277,8 @@ def extract(doc: Document) -> list[Term]:
         if mh and re.search(r"quot|order", low):
             hrs = int(_n(mh.group(1)))
             add(TermType.QUOTE_VALIDITY, {"days": max(1, round(hrs / 24)), "hours": hrs}, f"Quote valid {hrs} hours", page, line, s, 0.85)
-        m = re.search(r"(?:valid|validity|expire[sd]?|open for acceptance)\D{0,40}?" + NUM + PAREN + r"\s*(?:calendar\s+)?days", s, re.I)
-        if m and not md and (re.search(r"quot|proposal|offer|price", low) or re.match(r"\s*validity\s*:", low)):
+        m = re.search(r"(?:valid|validity|expire[sd]?|open for acceptance|good for|guaranteed for|firm for)\D{0,40}?" + NUM + PAREN + r"\s*(?:calendar\s+)?days", s, re.I)
+        if m and not md and (re.search(r"quot|proposal|offer|price|pricing", low) or re.match(r"\s*validity\s*:", low) or re.search(r"\bvalidity\s*:\s*\d", low)):
             days = int(_n(m.group(1)))
             add(TermType.QUOTE_VALIDITY, {"days": days}, f"Quote valid {days} days", page, line, s, 0.9)
 
@@ -259,7 +290,7 @@ def extract(doc: Document) -> list[Term]:
                        r"prices? (?:are|is) subject to change at any time|right to (?:update|revise|change) (?:our |its |the )?pric\w*|"
                        r"(?:may|can) update this quote or pricing", low):
             add(TermType.PRICE_BASIS, {"basis": "seller_revisable"}, "Seller may revise the price before delivery", page, line, s, 0.85)
-        elif re.search(r"\bfirm\b.{0,40}\b(?:price|pricing)|(?:price|prices|pricing) (?:is|are) firm", low) and "provided" not in low[:20]:
+        elif re.search(r"\bfirm\b.{0,40}\b(?:price|pricing)|(?:price|prices|pricing) (?:quoted )?(?:is|are) (?:firm|guaranteed)", low) and "provided" not in low[:20]:
             fm = re.search(r"firm .{0,30}?" + NUM + PAREN + r"\s*(days|months)", s, re.I)
             val = {"basis": "firm"}
             if fm:
@@ -362,7 +393,7 @@ def extract(doc: Document) -> list[Term]:
             add(TermType.ORIGIN, {"place": om.group(1).strip(" ,."), "country": _country(om.group(1))},
                 f"Ships from {om.group(1).strip(' ,.')}", page, line, s, 0.8)
 
-        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}(?:tax|gst)|taxes (?:are )?(?:extra|excluded)|(?:excluding|excl\.?|plus|\+)\s*(?:the\s+)?gst|\bgst\b[^.]{0,20}(?:extra|as applicable|payable extra)", low):
+        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}(?:tax|gst)|taxes (?:are )?(?:extra|excluded)|tax(?:es)? (?:are )?not included|(?:excluding|excl\.?|plus|\+)\s*(?:the\s+)?gst|\bgst\b[^.]{0,20}(?:extra|as applicable|payable extra)", low):
             add(TermType.TAXES_EXCLUDED, {"excluded": True}, "Taxes are not included in the price", page, line, s, 0.85)
 
         # Delivery term. What matters to the buyer is who pays the main freight: delivered terms (DAP, DDP, CPT, CIF, FOB jobsite or
@@ -384,8 +415,12 @@ def extract(doc: Document) -> list[Term]:
             add(TermType.FREIGHT_TERM, v, f"Delivery {code}: " + ("seller pays freight to site" if payer == "seller" else "buyer pays freight"),
                 page, line, s, 0.8)
 
-        if not m:
-            fc = re.search(r"pre-?paid\s*(?:&|and)\s*allow(?:ed)?|\bPPD\s+NO\s+CHG\b|freight\s+(?:is\s+)?(?:prepaid|included)|"
+        fl = not m and re.search(r"\bfreight to (?:the )?(?:job ?site|site|destination|project)\s*\$\s*[\d,]+", s, re.I)
+        if fl and not re.search(r"\bextra\b|not included|by (?:the )?(?:buyer|owner|customer)|optional|option\b", low):
+            add(TermType.FREIGHT_TERM, {"incoterm": None, "text": fl.group(0), "freight_payer": "seller", "freight_included": True},
+                "Freight to site priced in the quote: included", page, line, s, 0.7)
+        elif not m:
+            fc = re.search(r"includes? all freight|all freight (?:is )?included|pre-?paid\s*(?:&|and)\s*allow(?:ed)?|\bPPD\s+NO\s+CHG\b|freight\s+(?:is\s+)?(?:prepaid|included)|"
                            r"pre-?paid\s*(?:&|and)\s*add|\bPP\s?&\s?A\b|prepay and add", s, re.I)
             if fc and not re.search(r"cancel|restock|return", low):
                 buyer = re.search(r"add\b|PP\s?&\s?A", fc.group(0), re.I)
@@ -412,6 +447,12 @@ def extract(doc: Document) -> list[Term]:
                 if key == "from_install_months":
                     rule["install_event"] = ev
             add(TermType.WARRANTY, rule, "Warranty: " + ", ".join(f"{int(v)} months {k.replace('from_','from ').replace('_months','')}" for k, v in rule.items() if k.endswith("_months")) + f", whichever {rule['whichever']}", page, line, s, 0.9)
+
+        if not wm and not any(t.type == TermType.WARRANTY for t in terms):
+            pw = re.search(NUM + PAREN + r"[- ]?(years?|yrs?|months?)\b(?:\s+[\w-]+){0,7}?\s+warr", s, re.I)
+            if pw and not re.search(r"disclaim|no warrant|without warrant", low):
+                mo = _n(pw.group(1)) * (1 if pw.group(2).lower().startswith("m") else 12)
+                add(TermType.WARRANTY, {"months": mo, "from": "not stated"}, f"Warranty {int(mo)} months (start not stated)", page, line, s, 0.7)
 
         m = re.search(r"held|hold", low) and re.search(r"beyond\s+" + NUM + PAREN + r"\s*months?.{0,80}(?:termination|cancel)", s, re.I)
         if m:
@@ -459,7 +500,7 @@ def extract(doc: Document) -> list[Term]:
              or re.search(NUM + PAREN + r"\s*days?\s+(?:from|after|of)\s+(?:the\s+)?(?:" + _fz("date") + r"\s+of\s+(?:the\s+)?)?" + _fz("invoice"), s, re.I))
         if m and re.search(r"payment|invoic|terms", low) and not re.search(r"late|past due|overdue|interest", low[:max(0, m.start())]):
             d = int(_n(m.group(1)))
-            if 0 < d <= 180:
+            if 0 <= d <= 180 and (d > 0 or re.search(r"\bnet\s*0\b", s, re.I)):
                 add(TermType.PAYMENT_TERMS, {"net_days": d}, f"Payment net {d} days", page, line, s, 0.85)
         prev_pay = i > 0 and sents[i - 1][0] == page and re.search(r"payment|invoic|advance|milestone", sents[i - 1][2], re.I)
         if ((re.search(r"payment|invoic|advance|down payment|milestone|progress", low) or (prev_pay and re.match(r"\s*\d{1,3}\s*%", s)))
@@ -507,10 +548,34 @@ def extract(doc: Document) -> list[Term]:
                     f"{'Bid form amount' if label == 'bid amount' else label.capitalize()} {cur} {amount}", page, line, s, 0.85)
 
         if re.search(r"\b(?:excluded|not included|excludes|by others|not part of this (?:quote|proposal))\b", low) and not re.search(r"tax", low):
-            parts = [x for x in re.split(r"[,;]", low) if not (re.search(r"\bincluded\b", x) and "not included" not in x)]
+            # bulleted lists run together into one sentence: read only the bullet that says what is excluded
+            clauses = [c for c in re.split(r"[\uf0b7\uf0d7\uf0a7•▪●■]", low)
+                       if re.search(r"\b(?:excluded|not included|excludes|by others|not part of this (?:quote|proposal))\b", c)] or [low]
+            parts = [x for x in re.split(r"[,;]", " ".join(clauses)) if not (re.search(r"\bincluded\b", x) and "not included" not in x)]
             items = re.findall(r"(freight|shipping|rigging|off-?loading|unloading|start-?up|commissioning|installation|field (?:service|testing)|spare parts|training|storage)", " ".join(parts))
             if items:
                 add(TermType.EXCLUSION, {"items": sorted(set(items))}, "Not included: " + ", ".join(sorted(set(items))), page, line, s, 0.8)
+    if not any(t.type == TermType.BID_PRICE for t in terms):
+        # Contractor and dealer quotes end with a bare "Total $154,802.20" line. Read it only when nothing better was found,
+        # only when the line is the total alone, and take the last one: earlier totals are often before tax or adders.
+        bare = [(pg, ln, x, mm) for pg, ln, x in doc.iter_lines()
+                if (mm := re.match(r"\s*total(?: quote| price| proposal| amount| cost)?\s*[:\-]?\s*(US\$|USD\s?|\$|INR\s?|Rs\.?\s?|₹)\s?"
+                                   r"(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{2})?)\s*$", x, re.I))]
+        if bare:
+            pg, ln, x, mm = bare[-1]
+            cur = "INR" if re.search(r"INR|Rs|₹", mm.group(1)) else "USD"
+            current["healed"] = None
+            add(TermType.BID_PRICE, {"amount": float(mm.group(2).replace(",", "")), "currency": cur, "label": "total"},
+                f"Total {cur} {mm.group(2)}", pg, ln, x, 0.75)
+    if any(t.type == TermType.WARRANTY and "months" not in t.value for t in terms):
+        terms = [t for t in terms if not (t.type == TermType.WARRANTY and "months" in t.value)]  # a stated start beats a bare period
+    comp = _component_lead_times(sents)
+    if comp:
+        terms = [t for t in terms if t.type != TermType.LEAD_TIME]
+        pg, ln, x, lo_w, hi_w, basis, n = comp
+        current["healed"] = None
+        add(TermType.LEAD_TIME, {"min_weeks": lo_w, "max_weeks": hi_w, "from": basis, "components": n},
+            f"Lead time {lo_w:g}-{hi_w:g} weeks across {n} components (the longest sets delivery)", pg, ln, x, 0.75)
     if any(t.type == TermType.FREIGHT_TERM and t.value.get("incoterm") for t in terms):
         # A stated Incoterm (FCA, DAP ...) is the delivery term; "prepaid & add" style codes then only describe billing.
         terms = [t for t in terms if not (t.type == TermType.FREIGHT_TERM and not t.value.get("incoterm"))]

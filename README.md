@@ -195,6 +195,8 @@ with `compare_quote_contents`; it never needs a shared disk.
 | Real vendor proposals, judge simulation | VTC to City of Holland; GE to Greencove (24 fields) | 24/24, contradictions flagged 4/4 |
 | **Fresh blind test**, first run | City of Glenwood Springs 2026-05Q: 4 real competing distributor quotes | **recall 23%**, precision 100%, 0 false alarms, flags 2/8 (with the model: recall 59%, precision 100%, flags 2/8, $0.005 for all four) |
 | Same quotes after fixes (not blind) | as above | 22/22 terms, 0 false alarms, flags 7/8, ranking withheld for the right reasons |
+| **Second blind test**, first run (key written by a separate agent that never saw the code) | Town of Bluffton, SC: 3 real standby-generator quotes | **recall 18%**, 4 correct, 2 wrong, 0 false alarms |
+| Same quotes after fixes (not blind) | as above | 20/22 terms, 0 wrong, 0 false alarms; provisional leader = the town's approved bid |
 
 **Against a plain model prompt.** The same 6 real documents and keys given to Claude Haiku 5.5 with one prompt each
 (with field definitions and the warning categories spelled out): 42/46 terms right with 3 wrong and 3 invented values
