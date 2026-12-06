@@ -165,3 +165,12 @@ def test_bids_far_apart_are_flagged_without_blocking_the_leader():
     f = [x for x in d["level"]["findings"] if x["code"] == "prices_far_apart"]
     assert f and "B" in f[0]["message"] and "C" not in f[0]["message"].split("lowest")[0]
     assert d["level"]["result"]["ranking"][0]["vendor"] == "A"  # a warning, not a block
+
+
+def test_rfq_with_ratings_adds_a_spec_check():
+    rfq = ("rfq_file", "rfq.txt", b"Request for quotation. Scope: freight to site.\nSwitchgear shall be listed to UL 1558.\nBus rated at least 1200 A.")
+    d = web.compare(_files("bid_a_northvolt.md", "bid_b_kestrel.md") + [rfq], {})
+    assert not d.get("error"), d
+    c = d["compliance"]["result"]
+    assert {q["says"] for q in c["requirements"]} >= {"meets UL 1558", "bus rating at least 1200 A"}
+    assert set(c["matrix"]) == set(d["vendors"]) and "Meets the specification?" in d["sheet_md"]

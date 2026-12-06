@@ -125,6 +125,18 @@ def check_scope(document_paths: list[str], scope_checklist: list[str] | None = N
 
 
 @mcp.tool()
+def check_compliance(spec_path: str, document_paths: list[str], vendors: list[str] | None = None) -> dict:
+    """Does each bid meet the specification? Reads the spec's (or RFQ's) ratings and standards: voltage class, BIL,
+    amperes by part (bus, switch, fuse, main, breaker), interrupting kA, kVA, phases, frequency, NEMA type, named
+    standards (IEEE, ANSI, UL, IEC), bus material, named product styles, minimum dimensions. Each bid is marked meets /
+    does not meet / unclear / not stated per requirement, citing the spec line and the bid's own words. A model number
+    is never taken as a rating; 'not stated' goes to a person. Scanned specs are read by OCR."""
+    from fineprint.compliance import check_compliance as _cc
+    return _logged("check_compliance", _cc, files=[spec_path, *document_paths], spec_path=spec_path,
+                   document_paths=document_paths, vendors=vendors)
+
+
+@mcp.tool()
 def compare_quotes(document_paths: list[str], need_by: str | None = None, award_by: str | None = None,
                    energize: str | None = None, allowances: dict[str, float] | None = None,
                    scope_checklist: list[str] | None = None, vendors: list[str] | None = None,

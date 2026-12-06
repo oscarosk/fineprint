@@ -74,6 +74,7 @@ def main() -> int:
             tally["person"] += 1
             rows.append({"req": rid, "vendor": v, "expected": key["vendors"][v][rid]["status"], "got": "person", "outcome": "person"})
     extra = [f"{r['id']} {r['says']} ({r['text'][:60]})" for r in reqs if r["id"] not in used]
+    print(f"REQUIREMENTS read from the spec: {len(reqs)}; lines left to a person: {len(env.result['checked_by_person'])}")
     print(f"\nCOMPLIANCE  {tally['right']} right, {tally['safe']} sent to a person (key: complies), {tally['wrong']} wrong; "
           f"{tally['person']} checks left to a person (not ratings)")
     print(f"EXTRA requirements read that the key does not have: {len(extra)}")

@@ -17,3 +17,26 @@ check_compliance first read these quotes. The code was written before the key wa
 
 Most cells are "not stated": these are distributor quotes that list model numbers, and a model number is never taken
 as a rating. Rexel's quote says "see BOM attached" with no BOM in the file.
+
+## After fixes (not blind), 2026-12-06
+
+Three general changes, each found on this spec and each with a test:
+- Drawing pages are not requirements: on a page where fewer than 40% of lines read as words (a wiring diagram, OCR
+  fragments), ratings label one example, so they go to a person. The 40% was set after seeing this spec's drawing page.
+  A first version of this rule also dropped the spec page itself (its bullets are in Title Case); that run read no
+  requirement at all, which the scorer's "not read" counted as right where the key says "not stated". Caught by reading
+  the output, fixed, and the scorer now prints how many requirements were read.
+- A kVA figure on switchgear is not a rating ("Dead front 15 KVA Pad Mount Switch Gear", the spec's typo for 15 kV): a
+  person checks it, nothing is assumed.
+- A named product ("SMU-20") counts wherever the bid names it, not only when followed by "style".
+
+| Measure | First run | After fixes (not blind) |
+|---|---|---|
+| Requirements read | 11 (7 real + 4 noise) | 7, all real |
+| Right | 24 | 24 |
+| Sent to a person (key: complies) | 4 | 4 |
+| Wrong | 0 | 0 |
+| Extra requirements (noise) | 4 | 0 |
+
+Still sent to a person: the 15 kV voltage class (the spec's only statement of it says "15 KVA"), Western United's bus
+rating ("AMPERES: 600" does not say bus), and Wesco's switch rating.

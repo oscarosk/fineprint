@@ -131,3 +131,28 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
                     + ". Model-only readings are listed for checking and never change prices, rankings or dates._"]
     from fineprint.money import localize
     return localize("\n".join(out) + "\n", lv.result.get("currency", "USD"))
+
+
+def compliance_section(env) -> list[str]:
+    """The spec check as a table: requirement x bid, with the bid's own words for every pass or fail."""
+    r = env.result
+    if not r.get("requirements"):
+        return ["## Meets the specification?", "", "No rating or standard could be read from the specification: a person checks it.", ""]
+    vendors = list(r["matrix"])
+    mark = {"complies": "meets", "deviates": "**does not meet**", "unclear": "unclear", "not stated": "not said"}
+    out = ["## Meets the specification?", "",
+           f"Requirements read from {r['specification']}. *not said*: the bid does not state it; never assumed to comply.", "",
+           "| Requirement | " + " | ".join(vendors) + " |", "|---|" + "---|" * len(vendors)]
+    for q in r["requirements"]:
+        cells = []
+        for v in vendors:
+            c = r["matrix"][v][q["id"]]
+            ev = c["evidence"][0]["source"] if c["evidence"] else None
+            cells.append(mark[c["status"]] + (f" (p.{ev['page']})" if ev else ""))
+        out.append(f"| {q['says']} (p.{q['source']['page']}) | " + " | ".join(cells) + " |")
+    if r.get("checked_by_person"):
+        out += ["", "Checked by a person (not a rating the rules can compare): " + "; ".join(f'"{x[:80]}"' for x in r["checked_by_person"][:8]) + "."]
+    dev = [f for f in env.findings if f.code == "spec_deviation"]
+    if dev:
+        out += ["", "**Stated deviations:**"] + [f"- {f.message}" for f in dev]
+    return out + [""]

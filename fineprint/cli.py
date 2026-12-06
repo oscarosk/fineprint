@@ -10,10 +10,13 @@
       --letters DIR            write a draft letter to each vendor (never sent): what to confirm or negotiate
       --calendar FILE.ics      every date to act on (quote expiries, arrivals, award) as a calendar file
       --xlsx FILE.xlsx         the leveling as an Excel workbook: bids side by side, totals as live formulas, every source
-      --rfq rfq.pdf            read the scope list from the RFQ (known items: freight, start-up, training ...)
+      --rfq rfq.pdf            read the scope list from the RFQ (known items: freight, start-up, training ...), and check
+                               each bid against the ratings and standards it specifies
+      --spec spec.pdf          check each bid against a specification's ratings and standards
       --scope "a,b,c"          your scope list: each item is marked left out / extra cost / included / not said per bid
       --vendors "A,B,C"        vendor names (default: file names)
       --json                   structured output instead of the deal sheet
+  fineprint comply <spec> <bid> [...] [--json]     does each bid meet the spec's ratings and standards?
   fineprint terms <document>                       read the commercial terms of one document
   fineprint deadlines <project.json> <package>     dated risks against the schedule
   fineprint level <project.json> <package>         true-cost ranking (JSON)
@@ -55,7 +58,7 @@ def _allowance(spec: str) -> tuple[str, float]:
 def _compare(args: list[str], use_llm: bool) -> int:
     from fineprint.docs import SUPPORTED, load
     opts = {"--need-by": None, "--award-by": None, "--energize": None, "--index": None, "--vendors": None, "--as-of": None,
-            "--scope": None, "--delay-cost": None, "--rfq": None, "--letters": None, "--calendar": None,
+            "--scope": None, "--delay-cost": None, "--rfq": None, "--spec": None, "--letters": None, "--calendar": None,
             "--xlsx": None}
     files, allowances, as_json, i = [], {}, False, 0
     while i < len(args):
@@ -88,6 +91,11 @@ def _compare(args: list[str], use_llm: bool) -> int:
             return 2
         files = [f for f in files if Path(f).resolve() != Path(opts["--rfq"]).resolve()]  # the RFQ is not a bid
         scope = list(dict.fromkeys(scope + rfq_checklist(load(opts["--rfq"]))))
+    if opts["--spec"]:
+        if not Path(opts["--spec"]).exists():
+            print(f"--spec {opts['--spec']}: file not found")
+            return 2
+        files = [f for f in files if Path(f).resolve() != Path(opts["--spec"]).resolve()]  # the spec is not a bid
     problems = []
     for f in files:
         p = Path(f)
@@ -120,6 +128,11 @@ def _compare(args: list[str], use_llm: bool) -> int:
         _dump(sp.level_true_cost(proj, pkg, use_llm=use_llm))
     else:
         print(report.deal_sheet(proj, pkg, use_llm=use_llm))
+        spec = opts["--spec"] or opts["--rfq"]  # an RFQ often carries the specification too
+        if spec:
+            from fineprint.compliance import check_compliance
+            print("\n".join(report.compliance_section(check_compliance(spec, files, vendors=vendors or
+                  [Path(f).stem.replace("_", " ").title() for f in files]))))
     if opts["--letters"] or opts["--calendar"]:
         nb = sp.negotiation_brief(proj, pkg, use_llm=use_llm)
         if opts["--letters"]:
@@ -150,6 +163,14 @@ def main(argv: list[str] | None = None) -> int:
     cmd = a[0]
     if cmd == "compare":
         return _compare(a[1:], use_llm)
+    if cmd == "comply" and len(a) >= 3:
+        from fineprint.compliance import check_compliance
+        env = check_compliance(a[1], [x for x in a[2:] if not x.startswith("--")])
+        if "--json" in a:
+            _dump(env)
+        else:
+            print("\n".join(report.compliance_section(env)))
+        return 0
     if cmd == "web":
         from fineprint import web
         return web.main(a[1:], use_llm)

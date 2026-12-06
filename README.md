@@ -42,7 +42,7 @@ envelope (result, findings, sources, confidence, needs_human), so other speciali
 |---|---|---|
 | Bid leveling | **Yes, deepest**: true cost with exclusions, escalation from official indices, tariffs, delay and losses; provisional award and the one question that settles it | `level_true_cost`, `compare_quotes` |
 | Schedule and delivery risk | **Partly**: quoted lead time (and when it starts) against the need-by date, quotes expiring before award, hold limits, storage risk, warranty ending before energization | `check_deadlines` |
-| Spec and submittal compliance | **Partly**: each bid's scope against the RFQ's list; not technical ratings | `check_scope` |
+| Spec and submittal compliance | **Yes, ratings and standards**: amperes by part, kA, kV class, BIL, kVA, phases, Hz, NEMA type, IEEE/ANSI/UL/IEC standards (UL 891 offered for UL 1558 is a deviation), bus material, named products; scope against the RFQ's list. A model number is never taken as a rating. Tested on a real scanned spec against four real quotes with an independent key: 0 wrong ([results](eval/compliance/RESULTS.md)) | `check_compliance`, `check_scope` |
 | Lead time prediction | No: quoted lead times are read and checked, not forecast from history | |
 | Product, vendor discovery; vendor pre-qualification | No | |
 | Private deployment | **Partly**: rules mode runs fully offline at $0; no open-weight model yet | `fineprint web`, Docker |
@@ -76,7 +76,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 114 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 117 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -162,6 +162,7 @@ everything at once: compare_quotes          after award, the same engine: audit_
 |---|---|---|
 | `read_terms` | What does this quote commit to? | validity, price basis (firm / price at shipment / seller-revisable / index-linked), index clause (series, share, deadband, cap), delay pricing, tariff pass-through, origin, taxes, delivery term, warranty clock, hold limit, storage risk, liquidated damages, liability cap, payment, lead time, bid price, exclusions. Each with page, line, verbatim quote and confidence; proposal pages win over attached boilerplate, and contradictions are flagged |
 | `check_scope` | What does each bid leave out? | item-by-bid matrix (your checklist, or every item any bid mentions), each cell cited; scope gaps; items the vendor says are "not needed" sent to an engineer; bonds and samples not offered |
+| `check_compliance` | Does each bid meet the specification? | requirement-by-bid matrix: meets / does not meet / unclear / not said, each cell citing the spec line and the bid's own words; lines no rule can compare listed for a person; also run by `fineprint compare --rfq` or `--spec`, `fineprint comply`, and the page when an RFQ is added |
 | `check_deadlines` | Which terms will cost time? | quotes expiring before award, lead time vs need-by, holds beyond the vendor's limit, delay escalation, storage at buyer's risk, warranties ending too soon after energization |
 | `level_true_cost` | Which bid is really cheapest? | ranking by true cost (P10/P50/P90): bid price + priced exclusions + delay escalation + lifetime cost of energy losses + escalation exposure from the official index; breaking point; too-close-to-call hand-off; tariff sensitivity |
 | `audit_claim` | Is this price increase allowed? | **formula mode** (index-linked clause: exact allowed increase and overclaim) or **benchmark mode** (seller sets the price: claim vs official index over the same period, labelled as negotiation evidence) |

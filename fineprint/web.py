@@ -144,7 +144,13 @@ def compare(files: list[tuple[str, str, bytes]], form: dict[str, str], use_llm: 
                                      energize=form.get("energize") or None, index=form.get("index") or None,
                                      allowances=allowances or None, vendors=vendors, workdir=str(work), scope=scope or None,
                                      delay_cost_per_week=delay)
-        return payload(proj, pkg, use_llm=use_llm, hide=str(work))
+        out = payload(proj, pkg, use_llm=use_llm, hide=str(work))
+        if rfq and not out.get("error"):  # the RFQ's ratings and standards, checked against every bid
+            from fineprint.compliance import check_compliance
+            env = check_compliance(str(rfq), paths, vendors=out["vendors"])
+            out["compliance"] = json.loads(json.dumps(env.model_dump(mode="json"), default=str).replace(json.dumps(str(work))[1:-1], ""))
+            out["sheet_md"] += "\n" + "\n".join(report.compliance_section(env))
+        return out
     except Exception as e:  # noqa: BLE001  (the page always gets words, never a stack trace)
         return {"error": f"Something went wrong while comparing ({type(e).__name__}: {str(e)[:200]}). Nothing was kept."}
     finally:

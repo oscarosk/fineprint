@@ -5,12 +5,7 @@
   "wrong": 0,
   "person": 8
  },
- "extra": [
-  "r1 3-phase (THREE PHASE THREE PHASE)",
-  "r3 fuse rating at least 600 A (7 EXAMPLE: \u201c * RMINATIONS Te FUSE ENCLOSURE (200 \u2014 600 AMP))",
-  "r4 main rating at least 200 A (FIG. 34 = 200 AMP MAIN)",
-  "r5 rating at least 15 kVA (Dead front 15 KVA Pad Mount Switch Gear)"
- ],
+ "extra": [],
  "rows": [
   {
    "req": "r2",
@@ -170,8 +165,8 @@
    "req": "r8",
    "vendor": "wesco",
    "expected": "complies",
-   "got": "not stated",
-   "outcome": "safe"
+   "got": "complies",
+   "outcome": "right"
   },
   {
    "req": "r8",
@@ -184,28 +179,28 @@
    "req": "r9",
    "vendor": "border_states",
    "expected": "not stated",
-   "got": "not stated",
+   "got": "not read",
    "outcome": "right"
   },
   {
    "req": "r9",
    "vendor": "rexel",
    "expected": "not stated",
-   "got": "not stated",
+   "got": "not read",
    "outcome": "right"
   },
   {
    "req": "r9",
    "vendor": "wesco",
    "expected": "complies",
-   "got": "complies",
-   "outcome": "right"
+   "got": "not read",
+   "outcome": "safe"
   },
   {
    "req": "r9",
    "vendor": "western_united",
    "expected": "complies",
-   "got": "unclear",
+   "got": "not read",
    "outcome": "safe"
   },
   {

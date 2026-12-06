@@ -548,7 +548,17 @@ function decideStep(){
     ${matrix.length ? `<div class="card"><h3 style="margin-top:0">Where the bids differ in scope</h3><p class="note">“Not said” is never filled in: the bid is silent, so the vendor is asked.</p><div class="tablewrap"><table><thead><tr><th>Item</th>${vendors.map(x => `<th>${esc(short(x))}</th>`).join("")}</tr></thead><tbody>
       ${matrix.map(r => `<tr><td><b>${esc(r.item)}</b></td>${vendors.map(x => { const c = (r.bids || {})[x] || {status: "not_mentioned"}; return `<td><span class="st ${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>${c.quote ? `<span class="cell-quote">p.${c.page} l.${c.line}: “${esc(c.quote.slice(0, 110))}”</span>` : ""}</td>`; }).join("")}</tr>`).join("")}
       </tbody></table></div></div>` : ""}
+    ${complianceHtml()}
     ${nextBtn(2, "Act before signing")}`;
+}
+function complianceHtml(){
+  const C = D.compliance && D.compliance.result; if (!C || !(C.requirements || []).length) return "";
+  const vs = Object.keys(C.matrix || {}), cls = {"complies": "included", "deviates": "excluded", "unclear": "priced_separately", "not stated": "not_mentioned"};
+  const lab = {"complies": "meets", "deviates": "does not meet", "unclear": "unclear", "not stated": "not said"};
+  return `<div class="card"><h3 style="margin-top:0">Does each bid meet the specification?</h3><p class="note">Read from ${esc(C.specification)}. A model number is never taken as a rating: “not said” goes to a person.</p><div class="tablewrap"><table><thead><tr><th>Requirement</th>${vs.map(v => `<th>${esc(short(v))}</th>`).join("")}</tr></thead><tbody>
+    ${C.requirements.map(q => `<tr><td><b>${esc(q.says)}</b><div class="note">p.${q.source.page}: “${esc(q.text.slice(0, 90))}”</div></td>${vs.map(v => { const c = C.matrix[v][q.id], e = (c.evidence || [])[0];
+      return `<td><span class="st ${cls[c.status]}">${lab[c.status]}</span>${e ? `<div class="note">p.${e.source.page}: “${esc(String(e.source.quote).slice(0, 70))}”</div>` : ""}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div>${(C.checked_by_person || []).length ? `<p class="note">Checked by a person: ${C.checked_by_person.slice(0, 6).map(x => "“" + esc(x.slice(0, 60)) + "”").join("; ")}.</p>` : ""}</div>`;
 }
 
 // 4 act
