@@ -12,3 +12,6 @@
 - **Judgment calls the key-writer flagged itself:** PowerSecure's 50% deposit / balance 30 days after delivery is
   keyed as net 30; lead times are min-max across components; Emergency Power Systems ships to its own branch for pickup
   but is keyed as freight not extra. These are scored as written.
+
+- **Page split checked against the PDF (8 pages) before the run:** EPS p.1, PowerSecure pp.2-4, Blanchard pp.5-8, as the
+  key inferred. No expected value was changed. Scoring rules are fixed in run.py, committed with this note before the run.
