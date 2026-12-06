@@ -171,8 +171,65 @@ def negotiation_brief(document_paths: list[str], need_by: str | None = None, awa
     return _logged("negotiation_brief", sp.negotiation_brief, project_path=proj, package_id=pkg, use_llm=use_llm)
 
 
+@mcp.tool()
+def compare_quote_contents(quotes: list[dict], need_by: str | None = None, award_by: str | None = None,
+                           allowances: dict[str, float] | None = None, scope_checklist: list[str] | None = None,
+                           vendors: list[str] | None = None, delay_cost_per_week: float | None = None,
+                           with_negotiation: bool = True) -> dict:
+    """compare_quotes for an agent that is not on the same machine (for example over HTTP): send the quote files
+    themselves. quotes: [{"name": "acme_quote.pdf", "content_base64": "..."}], one per bid (PDF, Excel, Word, CSV or
+    text, at most 12 files and 30 MB). Returns the compare_quotes result; with_negotiation adds the negotiation brief
+    under result.negotiation. The files are written to a temporary folder, read, and deleted before the answer returns."""
+    import base64
+    import re as _re
+    import shutil
+    import tempfile
+    if not quotes or len(quotes) > 12:
+        return _refusal("compare_quote_contents", ["Send between 1 and 12 quote files."])
+    work = Path(tempfile.mkdtemp(prefix="fineprint_mcp_"))
+    try:
+        paths, total = [], 0
+        for i, q in enumerate(quotes):
+            try:
+                data = base64.b64decode(q.get("content_base64") or "", validate=True)
+            except Exception:  # noqa: BLE001
+                return _refusal("compare_quote_contents", [f"Quote {i + 1}: content_base64 is not valid base64."])
+            total += len(data)
+            if total > 30 * 1024 * 1024:
+                return _refusal("compare_quote_contents", ["The files are larger than 30 MB together."])
+            name = _re.sub(r"[^A-Za-z0-9._ -]+", "_", Path(str(q.get("name") or f"quote{i + 1}.txt")).name) or f"quote{i + 1}.txt"
+            p = work / (name if not (work / name).exists() else f"{i + 1}_{name}")
+            p.write_bytes(data)
+            paths.append(str(p))
+        out = compare_quotes(paths, need_by=need_by, award_by=award_by, allowances=allowances, scope_checklist=scope_checklist,
+                             vendors=vendors, delay_cost_per_week=delay_cost_per_week)
+        if with_negotiation and out.get("result") and "ranking" in out["result"]:
+            out["result"]["negotiation"] = negotiation_brief(paths, need_by=need_by, award_by=award_by, allowances=allowances,
+                                                             vendors=vendors, delay_cost_per_week=delay_cost_per_week).get("result")
+        text = json.dumps(out, default=str)
+        for h in (str(work) + os.sep, str(work) + "/", str(work)):  # the server's temporary folder is never shown
+            text = text.replace(json.dumps(h)[1:-1], "")
+        return json.loads(text)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main() -> None:
-    mcp.run()
+    """fineprint-mcp                    stdio, for a local client such as Claude Desktop
+    fineprint-mcp --http [--host H] [--port P]   streamable HTTP at http://H:P/mcp, for an agent on the network"""
+    import sys
+    args = sys.argv[1:]
+    if "--http" not in args:
+        mcp.run()
+        return
+    opt = lambda k, d: args[args.index(k) + 1] if k in args and args.index(k) + 1 < len(args) else d  # noqa: E731
+    host, port = opt("--host", "127.0.0.1"), int(opt("--port", "8765"))
+    print(f"Fine Print MCP over HTTP at http://{host}:{port}/mcp", file=sys.stderr)
+    try:  # MCP Python SDK 2.x
+        mcp.run(transport="streamable-http", host=host, port=port)
+    except TypeError:  # MCP Python SDK 1.x keeps host and port in settings
+        mcp.settings.host, mcp.settings.port = host, port
+        mcp.run(transport="streamable-http")
 
 
 if __name__ == "__main__":

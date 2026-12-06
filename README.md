@@ -47,7 +47,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 100 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 101 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -134,6 +134,7 @@ everything at once: compare_quotes          after award, the same engine: audit_
 | `audit_claim` | Is this price increase allowed? | **formula mode** (index-linked clause: exact allowed increase and overclaim) or **benchmark mode** (seller sets the price: claim vs official index over the same period, labelled as negotiation evidence) |
 | `negotiation_brief` | What do we ask for before signing? | every ask ranked by the money at stake (median and P90), the smallest concession that would change the award, each term against seven manufacturers' standard terms, a draft letter per vendor that quotes only its own words (never sent), and an `.ics` calendar of every date to act on |
 | `compare_quotes` | All of the above from raw files | the leveling result plus the scope matrix, in one call |
+| `compare_quote_contents` | The same, for an agent on another machine | `compare_quotes` plus the negotiation brief, from the files' contents (base64) instead of paths; the files are deleted before the answer returns |
 
 **See it as Amber would:** `python scripts/amber_demo.py` connects to the server over MCP like an outside agent and runs
 one decision step by step (compare, then negotiate), printing every hand-off.
@@ -158,6 +159,10 @@ envelope with `needs_human: true` and the reason, never as an error. Every call 
 On macOS or Linux the command is `/path/to/fineprint/.venv/bin/fineprint-mcp`. Then ask, for example: *"Use
 compare_quotes on these three quote files, need-by 2027-09-15. Which bid is really cheapest, and what does each leave
 out?"*
+
+**Over the network.** `fineprint-mcp --http --port 8765` serves the same tools over streamable HTTP at
+`http://<host>:8765/mcp` (add `--host 0.0.0.0` to listen beyond this machine). An agent elsewhere sends the quote files
+with `compare_quote_contents`; it never needs a shared disk.
 
 ## Why you can trust it
 
