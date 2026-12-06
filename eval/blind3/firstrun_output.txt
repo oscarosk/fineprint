@@ -1,0 +1,231 @@
+
+H1 Total Energy Systems, LLC  (confidence 0.0, needs a person: True)
+  miss  bid_price_usd              expected 17388.0                        got None
+  ok -  quote_expires              expected 'ABSENT'                       got None
+  miss  price_can_move             expected False                          got None
+  ok -  tariff_pass_through        expected 'ABSENT'                       got None
+  ok -  freight_extra              expected 'ABSENT'                       got None
+  ok -  lead_time                  expected 'ABSENT'                       got None
+  ok -  payment_net_days           expected 'ABSENT'                       got None
+  ok -  warranty                   expected 'ABSENT'                       got None
+  ok -  liquidated_damages_present expected 'ABSENT'                       got None
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  ok -  taxes_excluded             expected 'ABSENT'                       got None
+    - [unfilled_placeholder] Unfilled template text on p.1: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.1: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.1: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.2: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.2: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.2: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.3: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.3: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.3: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.4: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.4: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.4: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.5: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.5: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.5: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.6: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.6: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.6: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+  key warning: total_not_on_quote: No estimate states a total; $17,388 is the memo's figure = 3 years x sum of 'Annual Full Service +Semi-Annual Inspection' ($675+$1,217+4x$976=$5,796/y
+  key warning: recommended_scope_excluded: Five of six estimates mark '+2-Hour Load Bank Test' as recommended ($1,112 + 4x$612/yr); with those, 3-yr cost would be ~$28,068, not $17,388. Competi
+  key warning: evergreen_auto_renewal_with_12pct_step: Auto-renews until written notice; 12% increase every 3 years.
+  key warning: no_validity_date: No quote expiry/validity found.
+  key warning: repairs_at_prevailing_rates: Repairs/parts/travel for repairs not covered; billed at prevailing rates; owner pays rental generator during maintenance.
+
+H2 Cummins Sales and Service (Cummins Inc.)  (confidence 0.85, needs a person: True)
+  miss  bid_price_usd              expected 20823.06                       got None
+  miss  quote_expires              expected '2025-09-23'                   got None
+  miss  price_can_move             expected True                           got None
+  ok -  tariff_pass_through        expected 'ABSENT'                       got None
+  ok -  freight_extra              expected 'ABSENT'                       got None
+  ok -  lead_time                  expected 'ABSENT'                       got None
+  ok    payment_net_days           expected 30                             got 30
+  miss  warranty                   expected 'Services free from workmanshi got None
+  FALSE liquidated_damages_present expected 'ABSENT'                       got False
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  miss  taxes_excluded             expected True                           got None
+  key warning: expiry_inconsistent: Header expiry 23-SEP-25 but T&C say valid max 30 days from first-page date (19-Aug-25 -> 2025-09-18).
+  key warning: not_a_firm_offer: Validation period expressly not a firm offer; invoiced prices may vary from quote; right to adjust for input/labor costs.
+  key warning: late_interest_18pct: 18% annual interest on late payments; liability capped at total cost of parts and services.
+
+H3 Wolverine Power Systems  (confidence 0.85, needs a person: True)
+  miss  bid_price_usd              expected 24450.0                        got None
+  miss  quote_expires              expected '2025-09-19'                   got None
+  ok    price_can_move             expected True                           got True
+  ok -  tariff_pass_through        expected 'ABSENT'                       got None
+  ok -  freight_extra              expected 'ABSENT'                       got None
+  ok -  lead_time                  expected 'ABSENT'                       got None
+  ok -  payment_net_days           expected 'ABSENT'                       got None
+  ok -  warranty                   expected 'ABSENT'                       got None
+  ok -  liquidated_damages_present expected 'ABSENT'                       got None
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  ok    taxes_excluded             expected True                           got True
+    - [unfilled_placeholder] Unfilled template text on p.1: "□ Level 2 Maintenance Program on 6 units* $  24,450.00    _____________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.1: "Scheduling Contact:  ________________________________   Phone:  ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.1: "Secondary Phone Number:  ___________________________   Email: ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.1: "City: _________________________ State: _______ Zip Code:  __________________". Ask the vendor to complete it.
+  key warning: option_not_in_total: Optional 2hr Load Bank test on 6 units (Year 1 only) $4,150.00 separate from $24,450.
+  key warning: rates_secured_vs_subject_to_change: Says signing within 30 days secures rates, but also 'subject to change without notice' and surcharges extra.
+  key warning: terms_by_url: Full terms incorporated by reference to wolverinepower.com/PMA, not in packet; prepayment before each inspection.
+
+PACKAGE hamburg_twp_mi_generator_pm_2025  PASS: recommended None, leader None (awarded H1), withheld True
+    - [nothing_to_rank] No bid could be priced, so nothing is ranked (H1: no price found; H2: no price found; H3: no price found). The terms read from each bid are listed with their sources; a person compares the prices.
+    - [unfilled_placeholder] H1: unfilled template text on p.1: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.1: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.1: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.2: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.2: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.2: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.3: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.3: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.3: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.4: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.4: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.4: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.5: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.5: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.5: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.6: "* Please Indicate the Months you would like this work performed. ________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.6: "* Please Indicate the length of Agreement you would like. ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H1: unfilled template text on p.6: "* Purchase Order Number (if applicable) ______________________". Ask the vendor to complete it.
+    - [no_bid_price] H1: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.
+    - [no_bid_price] H2: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.
+    - [unfilled_placeholder] H3: unfilled template text on p.1: "□ Level 2 Maintenance Program on 6 units* $  24,450.00    _____________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H3: unfilled template text on p.1: "Scheduling Contact:  ________________________________   Phone:  ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H3: unfilled template text on p.1: "Secondary Phone Number:  ___________________________   Email: ___________________________". Ask the vendor to complete it.
+    - [unfilled_placeholder] H3: unfilled template text on p.1: "City: _________________________ State: _______ Zip Code:  __________________". Ask the vendor to complete it.
+    - [no_bid_price] H3: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.
+
+T1 Howard Industries / Howard Power Solutions  (confidence 0.83, needs a person: True)
+  miss  bid_price_usd              expected [1046000, 1098300]             got None
+  miss  quote_expires              expected '2023-04-27'                   got None
+  miss  price_can_move             expected True                           got None
+  FALSE tariff_pass_through        expected 'ABSENT'                       got True
+  WRONG freight_extra              expected False                          got True
+  miss  lead_time                  expected [75, 80]                       got None
+  ok    payment_net_days           expected 30                             got 30
+  ok    warranty                   expected '1 year standard; 5-year avail got {'whichever': 'first', 'from_shipment_months': 12.0}
+  miss  liquidated_damages_present expected True                           got None
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  ok    taxes_excluded             expected True                           got True
+    - [conflicting_terms] The document states warranty two ways: 'Warranty: 12 months from shipment, whichever first' (p.12 (standard terms)) and 'Warranty: 60 months from shipment, whichever first' (p.17 (standard terms)). Ne
+  key warning: two_prices: Base $1,046,000 vs awarded $1,098,300 (base + $52,300 five-year warranty adder).
+  key warning: price_not_firm: Escalation Policy EP-8 makes price adjustable; no index named.
+  key warning: delivery_conflict: Proposal: delivery Sept 2024 / field assembly Oct 15, 2024 vs owner form 'Delivery Period: May 2024'.
+  key warning: tax_conflict: Howard says taxes not included, but signed bid form says prices include any and all sums payable.
+  key warning: payment_conflict: Howard 100% net 30 vs Materials Contract 95% within 30 days / 5% after energization.
+  key warning: date_typo: Recommendation letter cites proposal 'dated March 28, 2022' (proposal is 3/28/2023).
+  key warning: ld_cap_and_storage: LD capped at 10%; storage 1%/month (min $1,500) if shipment delayed; exceptions on UL, relays, wire lugs.
+
+T2 GE-Prolec (via HV Sales)  (confidence 0.82, needs a person: True)
+  ok    bid_price_usd              expected 972551                         got 972551.0
+  ok -  quote_expires              expected 'ABSENT'                       got None
+  ok -  price_can_move             expected 'ABSENT'                       got None
+  ok -  tariff_pass_through        expected 'ABSENT'                       got None
+  miss  freight_extra              expected False                          got None
+  WRONG lead_time                  expected [124, 126]                     got (34.0, 38.0, 'order')
+  miss  payment_net_days           expected 30                             got None
+  FALSE warranty                   expected 'ABSENT'                       got {'months': 48.0, 'from': 'not stated'}
+  WRONG liquidated_damages_present expected True                           got False
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  miss  taxes_excluded             expected False                          got None
+    - [unfilled_placeholder] Unfilled template text on p.1: "_1 _______ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.1: "_2 ________ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.1: "_1_0_3_.2 _____ kW, per unit". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.1: "_3 _______ kW, per unit". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.1: "installation is excluded. The Adder, per unit, is $ __________ (per unit).". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.2: "Materialman will provide transportation to the Delivery Site by _T_ru_ck _____ (e.g., truck, rail, o". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.2: "An alternate Delivery Period of Not considered to _________ isproposedbythe". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.2: "$ ___________ is offered.". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.2: "installation of the transformer is _r_so __________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.6: "ADDRESS: ___________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.6: "FAX: __________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.7: "AGREEMENT made as of ________ , between Tupelo Water and Light (hereinafter called the". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.7: "______________ (hereinafter called the "Materialman"), a corporation organized and". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.7: "existing under the laws of the State of ________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.8: "Type/Print: ____________ _ Type/Print: Matt Webb". Ask the vendor to complete it.
+  key warning: missing_warranty_adder: 5-year warranty adder left blank; not comparable to others' warranty-inclusive totals.
+  key warning: longest_lead_time: 124-126 weeks vs 75-100 for others; lowest price but worst schedule.
+  key warning: exceptions_and_vendor_terms: 'Exceptions listed into proposal' and GE Standard terms-PGE2023 referenced.
+
+T3 Pennsylvania Transformer Technology (rep: Curtis H. Stout of TN)  (confidence 0.78, needs a person: True)
+  miss  bid_price_usd              expected [1368139, 1438139]             got None
+  ok -  quote_expires              expected 'ABSENT'                       got None
+  ok -  price_can_move             expected 'ABSENT'                       got None
+  ok -  tariff_pass_through        expected 'ABSENT'                       got None
+  miss  freight_extra              expected False                          got None
+  miss  lead_time                  expected [96, 100]                      got None
+  ok -  payment_net_days           expected 'ABSENT'                       got None
+  WRONG warranty                   expected '5-year warranty adder $70,000 got {'months': 48.0, 'from': 'not stated'}
+  WRONG liquidated_damages_present expected True                           got False
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  miss  taxes_excluded             expected False                          got None
+    - [unfilled_placeholder] Unfilled template text on p.2: "----=2~.4 _____ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.2: "_ _ 7~1~.o"--_____ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.2: "----=2~.4 _____ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.3: "An alternate Delivery Period of NI A to ____ _____ is proposed by". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.3: "TBD (provide name of Field Service Firm).". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.3: "installation of the transformer is ~3-~3~1~-2=6 _ _______ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.7: "CONTACT: __ D_a~v_id~S_n~ip~e~s _______ _ TELEPHONE: ----------". Ask the vendor to complete it.
+  key warning: two_prices: $1,368,139 base vs $1,438,139 with 5-yr warranty in tab.
+  key warning: exceptions_per_attached: Exceptions 'per attached'.
+  key warning: lead_time_is_shipment: 96-100 wks is to shipment, not field assembly completion as the form asks.
+
+T4 Virginia Transformer Corp (Virginia-Georgia Transformer)  (confidence 0.83, needs a person: True)
+  ok    bid_price_usd              expected [1349263, 1389741]             got 1349263.0
+  ok -  quote_expires              expected 'ABSENT'                       got None
+  ok -  price_can_move             expected 'ABSENT'                       got None
+  ok -  tariff_pass_through        expected 'ABSENT'                       got None
+  miss  freight_extra              expected False                          got None
+  ok    lead_time                  expected [80, 85]                       got (80.0, 85.0, 'order')
+  ok -  payment_net_days           expected 'ABSENT'                       got None
+  WRONG warranty                   expected '5-year warranty adder $40,478 got {'months': 48.0, 'from': 'not stated'}
+  WRONG liquidated_damages_present expected True                           got False
+  ok -  escalation_index_series    expected 'ABSENT'                       got None
+  miss  taxes_excluded             expected False                          got None
+    - [unfilled_placeholder] Unfilled template text on p.2: "The place of manufacture for the Proposal is __ P_o_c_a_t_e_llo---'-, l_d_a_h_o _____ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.7: "BY: _ __,E=r ..... ic....,H~ill _________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] Unfilled template text on p.7: "CONTACT: __ J_e_s_s_e_H_a_ll ______ _". Ask the vendor to complete it.
+  key warning: none_major: Exceptions 'NONE'; payment by reference to Materials Contract 00531.
+
+PACKAGE tupelo_ms_power_transformer_2023  PASS: recommended None, leader 'T2' (awarded T1), withheld True
+    - [provisional_award] Provisional award: T2. It leads on every cost that can be priced, by $376,712 over T4. It stays first unless: T2's price movement before shipment could add more than $376,712, which puts T4 first; T4 overtakes only if its price falls more t
+    - [cannot_rank_yet] Not a final ranking: some costs that could change the order are not priced yet (T2: price escalation; T4: price escalation). The figures below are lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person
+    - [excluded_by_every_bid] Every bid leaves out installation. Assuming it costs about the same whoever wins, it does not change the order, so it is not priced here. Budget it separately, or give an allowance to price it.
+    - [conflicting_terms] T1: the document states warranty two ways: 'Warranty: 12 months from shipment, whichever first' (p.12 (standard terms)) and 'Warranty: 60 months from shipment, whichever first' (p.17 (standard terms)). Neither is assumed: get the vendor to 
+    - [no_bid_price] T1: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.
+    - [unfilled_placeholder] T2: unfilled template text on p.1: "_1 _______ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.1: "_2 ________ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.1: "_1_0_3_.2 _____ kW, per unit". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.1: "_3 _______ kW, per unit". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.1: "installation is excluded. The Adder, per unit, is $ __________ (per unit).". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.2: "Materialman will provide transportation to the Delivery Site by _T_ru_ck _____ (e.g., truck, rail, o". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.2: "An alternate Delivery Period of Not considered to _________ isproposedbythe". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.2: "$ ___________ is offered.". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.2: "installation of the transformer is _r_so __________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.6: "ADDRESS: ___________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.6: "FAX: __________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.7: "AGREEMENT made as of ________ , between Tupelo Water and Light (hereinafter called the". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.7: "______________ (hereinafter called the "Materialman"), a corporation organized and". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.7: "existing under the laws of the State of ________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] T2: unfilled template text on p.8: "Type/Print: ____________ _ Type/Print: Matt Webb". Ask the vendor to complete it.
+    - [validity_unknown] T2: no quote validity found; confirm in writing how long the price and slot are held.
+    - [no_late_delivery_remedy] T2: no liquidated damages; a late delivery costs the vendor nothing.
+    - [unfilled_placeholder] T3: unfilled template text on p.2: "----=2~.4 _____ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] T3: unfilled template text on p.2: "_ _ 7~1~.o"--_____ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] T3: unfilled template text on p.2: "----=2~.4 _____ kW". Ask the vendor to complete it.
+    - [unfilled_placeholder] T3: unfilled template text on p.3: "An alternate Delivery Period of NI A to ____ _____ is proposed by". Ask the vendor to complete it.
+    - [unfilled_placeholder] T3: unfilled template text on p.3: "TBD (provide name of Field Service Firm).". Ask the vendor to complete it.
+    - [unfilled_placeholder] T3: unfilled template text on p.3: "installation of the transformer is ~3-~3~1~-2=6 _ _______ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] T3: unfilled template text on p.7: "CONTACT: __ D_a~v_id~S_n~ip~e~s _______ _ TELEPHONE: ----------". Ask the vendor to complete it.
+    - [no_bid_price] T3: no price found in the bid, so it cannot be compared. Check the file, or ask the vendor for its total price.
+    - [unfilled_placeholder] T4: unfilled template text on p.2: "The place of manufacture for the Proposal is __ P_o_c_a_t_e_llo---'-, l_d_a_h_o _____ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] T4: unfilled template text on p.7: "BY: _ __,E=r ..... ic....,H~ill _________ _". Ask the vendor to complete it.
+    - [unfilled_placeholder] T4: unfilled template text on p.7: "CONTACT: __ J_e_s_s_e_H_a_ll ______ _". Ask the vendor to complete it.
+    - [validity_unknown] T4: no quote validity found; confirm in writing how long the price and slot are held.
+    - [no_late_delivery_remedy] T4: no liquidated damages; a late delivery costs the vendor nothing.
+
+TERMS  9 correct, 7 wrong, 23 missed, 3 false alarms, 35 correct abstentions; precision 47%, recall 23%
