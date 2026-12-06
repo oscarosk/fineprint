@@ -1,0 +1,268 @@
+{
+ "tally": {
+  "right": 24,
+  "safe": 4,
+  "wrong": 0,
+  "person": 8
+ },
+ "extra": [
+  "r1 3-phase (THREE PHASE THREE PHASE)",
+  "r3 fuse rating at least 600 A (7 EXAMPLE: \u201c * RMINATIONS Te FUSE ENCLOSURE (200 \u2014 600 AMP))",
+  "r4 main rating at least 200 A (FIG. 34 = 200 AMP MAIN)",
+  "r5 rating at least 15 kVA (Dead front 15 KVA Pad Mount Switch Gear)"
+ ],
+ "rows": [
+  {
+   "req": "r2",
+   "vendor": "border_states",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r2",
+   "vendor": "rexel",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r2",
+   "vendor": "wesco",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r2",
+   "vendor": "western_united",
+   "expected": "complies",
+   "got": "not stated",
+   "outcome": "safe"
+  },
+  {
+   "req": "r3",
+   "vendor": "border_states",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r3",
+   "vendor": "rexel",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r3",
+   "vendor": "wesco",
+   "expected": "complies",
+   "got": "not stated",
+   "outcome": "safe"
+  },
+  {
+   "req": "r3",
+   "vendor": "western_united",
+   "expected": "complies",
+   "got": "complies",
+   "outcome": "right"
+  },
+  {
+   "req": "r4",
+   "vendor": "border_states",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r4",
+   "vendor": "rexel",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r4",
+   "vendor": "wesco",
+   "expected": "complies",
+   "got": "complies",
+   "outcome": "right"
+  },
+  {
+   "req": "r4",
+   "vendor": "western_united",
+   "expected": "complies",
+   "got": "complies",
+   "outcome": "right"
+  },
+  {
+   "req": "r5",
+   "vendor": "border_states",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r5",
+   "vendor": "rexel",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r5",
+   "vendor": "wesco",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r5",
+   "vendor": "western_united",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r7",
+   "vendor": "border_states",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r7",
+   "vendor": "rexel",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r7",
+   "vendor": "wesco",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r7",
+   "vendor": "western_united",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r8",
+   "vendor": "border_states",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r8",
+   "vendor": "rexel",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r8",
+   "vendor": "wesco",
+   "expected": "complies",
+   "got": "not stated",
+   "outcome": "safe"
+  },
+  {
+   "req": "r8",
+   "vendor": "western_united",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r9",
+   "vendor": "border_states",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r9",
+   "vendor": "rexel",
+   "expected": "not stated",
+   "got": "not stated",
+   "outcome": "right"
+  },
+  {
+   "req": "r9",
+   "vendor": "wesco",
+   "expected": "complies",
+   "got": "complies",
+   "outcome": "right"
+  },
+  {
+   "req": "r9",
+   "vendor": "western_united",
+   "expected": "complies",
+   "got": "unclear",
+   "outcome": "safe"
+  },
+  {
+   "req": "r1",
+   "vendor": "border_states",
+   "expected": "not stated",
+   "got": "person",
+   "outcome": "person"
+  },
+  {
+   "req": "r1",
+   "vendor": "rexel",
+   "expected": "not stated",
+   "got": "person",
+   "outcome": "person"
+  },
+  {
+   "req": "r1",
+   "vendor": "wesco",
+   "expected": "complies",
+   "got": "person",
+   "outcome": "person"
+  },
+  {
+   "req": "r1",
+   "vendor": "western_united",
+   "expected": "complies",
+   "got": "person",
+   "outcome": "person"
+  },
+  {
+   "req": "r6",
+   "vendor": "border_states",
+   "expected": "complies",
+   "got": "person",
+   "outcome": "person"
+  },
+  {
+   "req": "r6",
+   "vendor": "rexel",
+   "expected": "not stated",
+   "got": "person",
+   "outcome": "person"
+  },
+  {
+   "req": "r6",
+   "vendor": "wesco",
+   "expected": "deviates",
+   "got": "person",
+   "outcome": "person"
+  },
+  {
+   "req": "r6",
+   "vendor": "western_united",
+   "expected": "complies",
+   "got": "person",
+   "outcome": "person"
+  }
+ ]
+}

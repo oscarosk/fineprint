@@ -1,0 +1,35 @@
+  right r2 border_states   expected not stated  got not stated
+  right r2 rexel           expected not stated  got not stated
+  right r2 wesco           expected not stated  got not stated
+  safe  r2 western_united  expected complies    got not stated
+  right r3 border_states   expected not stated  got not stated
+  right r3 rexel           expected not stated  got not stated
+  safe  r3 wesco           expected complies    got not stated
+  right r3 western_united  expected complies    got complies
+  right r4 border_states   expected not stated  got not stated
+  right r4 rexel           expected not stated  got not stated
+  right r4 wesco           expected complies    got complies
+  right r4 western_united  expected complies    got complies
+  right r5 border_states   expected not stated  got not stated
+  right r5 rexel           expected not stated  got not stated
+  right r5 wesco           expected not stated  got not stated
+  right r5 western_united  expected not stated  got not stated
+  right r7 border_states   expected not stated  got not stated
+  right r7 rexel           expected not stated  got not stated
+  right r7 wesco           expected not stated  got not stated
+  right r7 western_united  expected not stated  got not stated
+  right r8 border_states   expected not stated  got not stated
+  right r8 rexel           expected not stated  got not stated
+  safe  r8 wesco           expected complies    got not stated
+  right r8 western_united  expected not stated  got not stated
+  right r9 border_states   expected not stated  got not stated
+  right r9 rexel           expected not stated  got not stated
+  right r9 wesco           expected complies    got complies
+  safe  r9 western_united  expected complies    got unclear
+
+COMPLIANCE  24 right, 4 sent to a person (key: complies), 0 wrong; 8 checks left to a person (not ratings)
+EXTRA requirements read that the key does not have: 4
+    r1 3-phase (THREE PHASE THREE PHASE)
+    r3 fuse rating at least 600 A (7 EXAMPLE: “ * RMINATIONS Te FUSE ENCLOSURE (200 — 600 AMP))
+    r4 main rating at least 200 A (FIG. 34 = 200 AMP MAIN)
+    r5 rating at least 15 kVA (Dead front 15 KVA Pad Mount Switch Gear)
