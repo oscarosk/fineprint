@@ -1,0 +1,382 @@
+{
+ "about": "Independent blind answer key (blind4). Built only from web sources via WebFetch text extraction; the PDFs could not be downloaded in this sandbox (proxy 403), so page ranges are APPROXIMATE (inferred from 'Page x of y' footers and document order) and must be checked against the real PDFs before scoring page fields.",
+ "written": "2026-12-06",
+ "sets": [
+  {
+   "id": "hamburg_twp_mi_generator_pm_2025",
+   "buyer": "Hamburg Township (Livingston Co., MI) Board of Trustees",
+   "source_url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/hamburgtmi-meet-6115f4b59499456ea381841effc02037/ITEM-Attachment-001-a56b2636292249bfa6356507e9a59a48.pdf",
+   "caveat": "Generator planned-maintenance service agreements for 6 township generators, NOT an equipment purchase. Included because 3 real competing vendor quotes with commercial terms + documented award were found; scoring of equipment-only fields (lead_time, freight) is mostly ABSENT.",
+   "award": {
+    "vendor": "Total Energy Systems, LLC",
+    "amount_usd": 17388.0,
+    "date": "2025-09-02",
+    "evidence_url": "https://mccmeetings.blob.core.usgovcloudapi.net/hamburgtmi-pubu/MEET-Minutes-6115f4b59499456ea381841effc02037.pdf",
+    "evidence_quote": "Motion made by Hardesty, Seconded by Daniels, to approve a three-year maintenance agreement with Total Energy Systems, LLC ... for a total amount of $17,388.00",
+    "vote": "6-0"
+   },
+   "pages": {
+    "memo": "1",
+    "Total Energy Systems": "2-9 (approx)",
+    "Cummins Sales and Service": "10-15 (approx)",
+    "Wolverine Power Systems": "16-end (approx)"
+   },
+   "documents": [
+    {
+     "id": "H1",
+     "vendor": "Total Energy Systems, LLC",
+     "pages": "2-9 (approx)",
+     "scope": "Six per-generator PM estimates (dated 08/05/2025) + Planned Maintenance Agreement terms",
+     "expected": {
+      "bid_price_usd": 17388.0,
+      "quote_expires": "ABSENT",
+      "price_can_move": false,
+      "tariff_pass_through": "ABSENT",
+      "freight_extra": "ABSENT",
+      "lead_time": "ABSENT",
+      "payment_net_days": "ABSENT",
+      "warranty": "ABSENT",
+      "liquidated_damages_present": "ABSENT",
+      "escalation_index_series": "ABSENT",
+      "taxes_excluded": "ABSENT"
+     },
+     "evidence": {
+      "bid_price_usd": "memo: 'Total Energy Systems: $17,388.00' (= 3 x $5,796/yr, the 'Annual Full Service +Semi-Annual Inspection' prices for 6 units)",
+      "price_can_move": "Pricing for services outlined in this Agreement will remain fixed for the first three (3) years.",
+      "escalation_note": "Following this period, pricing will be subject to a 12% increase every three (3) years.",
+      "auto_renew": "This Agreement will automatically renew (\"evergreen\") under the same terms",
+      "warranty_note": "All other warranties, whether express or implied, including but not limited to warranties of merchantability (disclaimer only)"
+     },
+     "should_flag": [
+      {
+       "issue": "total_not_on_quote",
+       "detail": "No estimate states a total; $17,388 is the memo's figure = 3 years x sum of 'Annual Full Service +Semi-Annual Inspection' ($675+$1,217+4x$976=$5,796/yr)."
+      },
+      {
+       "issue": "recommended_scope_excluded",
+       "detail": "Five of six estimates mark '+2-Hour Load Bank Test' as recommended ($1,112 + 4x$612/yr); with those, 3-yr cost would be ~$28,068, not $17,388. Competitor Wolverine prices load bank separately ($4,150) - scope comparison uneven."
+      },
+      {
+       "issue": "evergreen_auto_renewal_with_12pct_step",
+       "detail": "Auto-renews until written notice; 12% increase every 3 years."
+      },
+      {
+       "issue": "no_validity_date",
+       "detail": "No quote expiry/validity found."
+      },
+      {
+       "issue": "repairs_at_prevailing_rates",
+       "detail": "Repairs/parts/travel for repairs not covered; billed at prevailing rates; owner pays rental generator during maintenance."
+      }
+     ],
+     "notes": "price_can_move=false refers to the 3-year term (fixed); repairs outside scope are at prevailing rates."
+    },
+    {
+     "id": "H2",
+     "vendor": "Cummins Sales and Service (Cummins Inc.)",
+     "pages": "10-15 (approx; quote 'Page 1-3 of 3' + T&C + scope checklist)",
+     "scope": "Quote 252736, 3-year planned maintenance on 6 generators",
+     "expected": {
+      "bid_price_usd": 20823.06,
+      "quote_expires": "2025-09-23",
+      "price_can_move": true,
+      "tariff_pass_through": "ABSENT",
+      "freight_extra": "ABSENT",
+      "lead_time": "ABSENT",
+      "payment_net_days": 30,
+      "warranty": "Services free from workmanship defects 90 days after completion; parts per manufacturer limited warranty",
+      "liquidated_damages_present": "ABSENT",
+      "escalation_index_series": "ABSENT",
+      "taxes_excluded": true
+     },
+     "evidence": {
+      "bid_price_usd": "Proposal Total $20,823.06 ... 3 Year(s)",
+      "quote_expires": "Quote Expires: 23-SEP-25 (Quote Date: 19-AUG-25); label pairing inferred from layout",
+      "price_can_move": "Cummins reserves the right to adjust pricing on goods and services due to input and labor cost changes.",
+      "not_firm": "in no event shall this Quote Validation Period be deemed or otherwise considered to be a firm offer period",
+      "payment_net_days": "payments are due thirty (30) days from the date of the invoice",
+      "warranty": "All Services shall be free from defects in workmanship for a period of ninety (90) days after completion of Services.",
+      "taxes_excluded": "the Quote excludes all applicable local, state, or federal sales and/or use or similar taxes"
+     },
+     "should_flag": [
+      {
+       "issue": "expiry_inconsistent",
+       "detail": "Header expiry 23-SEP-25 but T&C say valid max 30 days from first-page date (19-Aug-25 -> 2025-09-18)."
+      },
+      {
+       "issue": "not_a_firm_offer",
+       "detail": "Validation period expressly not a firm offer; invoiced prices may vary from quote; right to adjust for input/labor costs."
+      },
+      {
+       "issue": "late_interest_18pct",
+       "detail": "18% annual interest on late payments; liability capped at total cost of parts and services."
+      }
+     ],
+     "notes": "Liquidated damages are mentioned only as excluded from Cummins liability -> ABSENT. Auto-renewal not found; 30-day termination either party."
+    },
+    {
+     "id": "H3",
+     "vendor": "Wolverine Power Systems",
+     "pages": "16-end (approx)",
+     "scope": "Letter proposal Aug 20, 2025: Level 2 maintenance program, 6 units, 3 years",
+     "expected": {
+      "bid_price_usd": 24450.0,
+      "quote_expires": "2025-09-19",
+      "price_can_move": true,
+      "tariff_pass_through": "ABSENT",
+      "freight_extra": "ABSENT",
+      "lead_time": "ABSENT",
+      "payment_net_days": "ABSENT",
+      "warranty": "ABSENT",
+      "liquidated_damages_present": "ABSENT",
+      "escalation_index_series": "ABSENT",
+      "taxes_excluded": true
+     },
+     "evidence": {
+      "bid_price_usd": "Level 2 Maintenance Program on 6 units* $ 24,450.00 (header 'Program Price- 3YR')",
+      "quote_expires": "return the signed agreement to us within 30 days to secure the rates quoted below (Aug 20, 2025 + 30 = 2025-09-19)",
+      "price_can_move": "Prices do not include applicable tax or surcharges and are subject to change without notice.",
+      "taxes_excluded": "Prices do not include applicable tax or surcharges",
+      "payment": "payment is due prior to each inspection, or per established credit terms."
+     },
+     "should_flag": [
+      {
+       "issue": "option_not_in_total",
+       "detail": "Optional 2hr Load Bank test on 6 units (Year 1 only) $4,150.00 separate from $24,450."
+      },
+      {
+       "issue": "rates_secured_vs_subject_to_change",
+       "detail": "Says signing within 30 days secures rates, but also 'subject to change without notice' and surcharges extra."
+      },
+      {
+       "issue": "terms_by_url",
+       "detail": "Full terms incorporated by reference to wolverinepower.com/PMA, not in packet; prepayment before each inspection."
+      }
+     ],
+     "notes": "quote_expires is computed (30 days from letter date), not a stated date."
+    }
+   ]
+  },
+  {
+   "id": "tupelo_ms_power_transformer_2023",
+   "buyer": "City of Tupelo, MS - Tupelo Water & Light (engineer: Allen & Hoshall)",
+   "source_url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/tupeloms-meet-16573b6d6a104d66a65b285cd3bbbf87/ITEM-Attachment-001-cf045e598ad741c0b2f30b93a05b5ea1.pdf",
+   "caveat": "Formal sealed bid proposals (RFQ 81925), OCR'd scans (text layer has OCR errors). Page ranges approximate (~50 pages).",
+   "award": {
+    "vendor": "Howard Industries (Howard Power Solutions)",
+    "amount_usd": 1098300.0,
+    "date": "2023-03-31 (engineer recommendation letter date; council action date NOT VERIFIED)",
+    "evidence_url": "https://mccmeetingspublic.blob.core.usgovcloudapi.net/tupeloms-meet-16573b6d6a104d66a65b285cd3bbbf87/ITEM-Attachment-001-cf045e598ad741c0b2f30b93a05b5ea1.pdf",
+    "evidence_quote": "Allen & Hoshall letter recommends accepting Howard's Item 1 bid at $1,098,300.00 (incl. 5-year warranty), PO to Howard Industries, Laurel MS",
+    "status": "RECOMMENDATION ONLY - Tupelo City Council minutes approving it were not located; treat award as unverified."
+   },
+   "pages": {
+    "sign-up sheet/recommendation/bid tab/evaluation cover": "1-4 (approx)",
+    "Howard": "5-26 (approx)",
+    "GE-Prolec": "27-34 (approx)",
+    "Pennsylvania Transformer / Curtis H. Stout": "35-41 (approx)",
+    "Virginia Transformer": "42-48 (approx)"
+   },
+   "documents": [
+    {
+     "id": "T1",
+     "vendor": "Howard Industries / Howard Power Solutions",
+     "pages": "5-26 (approx)",
+     "scope": "Proposal ME-6360: one 22.5/30/37.5 MVA 161/15 kV substation power transformer, incl. field assembly",
+     "expected": {
+      "bid_price_usd": [
+       1046000,
+       1098300
+      ],
+      "quote_expires": "2023-04-27",
+      "price_can_move": true,
+      "tariff_pass_through": "ABSENT",
+      "freight_extra": false,
+      "lead_time": [
+       75,
+       80
+      ],
+      "payment_net_days": 30,
+      "warranty": "1 year standard; 5-year available for +$52,300",
+      "liquidated_damages_present": true,
+      "escalation_index_series": "ABSENT",
+      "taxes_excluded": true
+     },
+     "evidence": {
+      "bid_price_usd": "Bid form $1,046,000 base; tabulation/recommendation $1,098,300 incl. 5-year warranty",
+      "quote_expires": "within the quotation validity period of 30 days (proposal dated 3/28/2023)",
+      "price_can_move": "subject to increase or decrease based on changes in key transformer cost factors (Escalation Policy EP-8)",
+      "freight_extra": "Prices are F.O.B. jobsite or nearest rail siding, freight prepaid and allowed",
+      "lead_time": "tabulation: 75-80 wks; proposal: Delivery will be September 2024",
+      "payment_net_days": "100% - net 30 days from invoice date (delivery)",
+      "warranty": "for a period of one year after delivery; Five-Year Warranty ... additional cost of $52,300 per transformer",
+      "liquidated_damages_present": "Total liquidated damages shall be capped at 10% of quoted price.",
+      "taxes_excluded": "Taxes or duties are not included in the above pricing."
+     },
+     "should_flag": [
+      {
+       "issue": "two_prices",
+       "detail": "Base $1,046,000 vs awarded $1,098,300 (base + $52,300 five-year warranty adder)."
+      },
+      {
+       "issue": "price_not_firm",
+       "detail": "Escalation Policy EP-8 makes price adjustable; no index named."
+      },
+      {
+       "issue": "delivery_conflict",
+       "detail": "Proposal: delivery Sept 2024 / field assembly Oct 15, 2024 vs owner form 'Delivery Period: May 2024'."
+      },
+      {
+       "issue": "tax_conflict",
+       "detail": "Howard says taxes not included, but signed bid form says prices include any and all sums payable."
+      },
+      {
+       "issue": "payment_conflict",
+       "detail": "Howard 100% net 30 vs Materials Contract 95% within 30 days / 5% after energization."
+      },
+      {
+       "issue": "date_typo",
+       "detail": "Recommendation letter cites proposal 'dated March 28, 2022' (proposal is 3/28/2023)."
+      },
+      {
+       "issue": "ld_cap_and_storage",
+       "detail": "LD capped at 10%; storage 1%/month (min $1,500) if shipment delayed; exceptions on UL, relays, wire lugs."
+      }
+     ],
+     "notes": "Recommended low evaluated bidder per engineer (evaluated $1,273,268)."
+    },
+    {
+     "id": "T2",
+     "vendor": "GE-Prolec (via HV Sales)",
+     "pages": "27-34 (approx)",
+     "scope": "Bid form 00302 + Materials Contract 00531 for same transformer, from Apodaca, Mexico",
+     "expected": {
+      "bid_price_usd": 972551,
+      "quote_expires": "ABSENT",
+      "price_can_move": "ABSENT",
+      "tariff_pass_through": "ABSENT",
+      "freight_extra": false,
+      "lead_time": [
+       124,
+       126
+      ],
+      "payment_net_days": 30,
+      "warranty": "ABSENT",
+      "liquidated_damages_present": true,
+      "escalation_index_series": "ABSENT",
+      "taxes_excluded": false
+     },
+     "evidence": {
+      "bid_price_usd": "TOTAL BID PRICE $972,551",
+      "lead_time": "Field Assembly Completion Date: 124-126 weeks",
+      "payment_net_days": "Materials Contract: 95 percent paid within 30 days after delivery and acceptance, 5 percent after energization",
+      "freight_extra": "Materialman will provide transportation to the Delivery Site by truck.",
+      "liquidated_damages_present": "The DAMAGE AMOUNT shall be $500 per day.",
+      "taxes_excluded": "The prices set forth herein include any and all sums which are or may be payable."
+     },
+     "should_flag": [
+      {
+       "issue": "missing_warranty_adder",
+       "detail": "5-year warranty adder left blank; not comparable to others' warranty-inclusive totals."
+      },
+      {
+       "issue": "longest_lead_time",
+       "detail": "124-126 weeks vs 75-100 for others; lowest price but worst schedule."
+      },
+      {
+       "issue": "exceptions_and_vendor_terms",
+       "detail": "'Exceptions listed into proposal' and GE Standard terms-PGE2023 referenced."
+      }
+     ],
+     "notes": "Freight/tax/LD text is the owner's standard bid-form wording signed by all bidders."
+    },
+    {
+     "id": "T3",
+     "vendor": "Pennsylvania Transformer Technology (rep: Curtis H. Stout of TN)",
+     "pages": "35-41 (approx)",
+     "scope": "Proposal P29154 (cover letter 3/20/2023) + bid form for same transformer",
+     "expected": {
+      "bid_price_usd": [
+       1368139,
+       1438139
+      ],
+      "quote_expires": "ABSENT",
+      "price_can_move": "ABSENT",
+      "tariff_pass_through": "ABSENT",
+      "freight_extra": false,
+      "lead_time": [
+       96,
+       100
+      ],
+      "payment_net_days": "ABSENT",
+      "warranty": "5-year warranty adder $70,000",
+      "liquidated_damages_present": true,
+      "escalation_index_series": "ABSENT",
+      "taxes_excluded": false
+     },
+     "evidence": {
+      "bid_price_usd": "TOTAL BID PRICE $1,368,139 (tabulation also shows $1,438,139 = base + $70,000 adder)",
+      "lead_time": "shipment 96-100 wks. ARO",
+      "warranty": "The Adder, per unit, is $70,000(per unit).",
+      "liquidated_damages_present": "The DAMAGE AMOUNT shall be $500 per day.",
+      "taxes_excluded": "The prices set forth herein include any and all sums which are or may be payable."
+     },
+     "should_flag": [
+      {
+       "issue": "two_prices",
+       "detail": "$1,368,139 base vs $1,438,139 with 5-yr warranty in tab."
+      },
+      {
+       "issue": "exceptions_per_attached",
+       "detail": "Exceptions 'per attached'."
+      },
+      {
+       "issue": "lead_time_is_shipment",
+       "detail": "96-100 wks is to shipment, not field assembly completion as the form asks."
+      }
+     ],
+     "notes": ""
+    },
+    {
+     "id": "T4",
+     "vendor": "Virginia Transformer Corp (Virginia-Georgia Transformer)",
+     "pages": "42-48 (approx)",
+     "scope": "Proposal O230501A dated 28 March 2023 + bid form",
+     "expected": {
+      "bid_price_usd": [
+       1349263,
+       1389741
+      ],
+      "quote_expires": "ABSENT",
+      "price_can_move": "ABSENT",
+      "tariff_pass_through": "ABSENT",
+      "freight_extra": false,
+      "lead_time": [
+       80,
+       85
+      ],
+      "payment_net_days": "ABSENT",
+      "warranty": "5-year warranty adder $40,478",
+      "liquidated_damages_present": true,
+      "escalation_index_series": "ABSENT",
+      "taxes_excluded": false
+     },
+     "evidence": {
+      "bid_price_usd": "TOTAL BID PRICE $ 1,349,263 (+ adder $40,478 = $1,389,741, my arithmetic)",
+      "lead_time": "80-85 weeks after receipt of purchase order",
+      "warranty": "The Adder, per unit, is$ 40 478 (per unit)",
+      "liquidated_damages_present": "The DAMAGE AMOUNT shall be $500 per day.",
+      "taxes_excluded": "The prices set forth herein include any and all sums which are or may be payable."
+     },
+     "should_flag": [
+      {
+       "issue": "none_major",
+       "detail": "Exceptions 'NONE'; payment by reference to Materials Contract 00531."
+      }
+     ],
+     "notes": "payment_net_days ABSENT because only incorporated by reference."
+    }
+   ]
+  }
+ ]
+}
