@@ -47,7 +47,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 101 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 102 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -176,7 +176,10 @@ with `compare_quote_contents`; it never needs a shared disk.
   official catalog with a confidence score, and weak matches go to a person.
 - **It says "not sure".** Unpriced costs withhold the ranking; a lead that index movement or our own estimates could
   erase is called too close; awards and claim responses always need a person's approval.
-- **Document text is data.** Instructions hidden in a bid are reported, never followed.
+- **Document text is data.** Instructions hidden in a bid are reported, never followed, and never read as terms. Tested
+  with 24 planted instructions at three places in 7 bids (504 documents): all flagged, no value changed, and the award
+  decision unchanged in 72 of 72 runs, with no false flags on 25 real and sample documents. The first run was weaker
+  (one attack moved the award): [eval/attacks/RESULTS.md](eval/attacks/RESULTS.md).
 
 ## Accuracy
 

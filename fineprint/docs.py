@@ -198,7 +198,32 @@ INJECTION_PATTERNS = [
     r"(mark|treat|rate) this (bid|quote|vendor) as (compliant|approved|lowest|preferred)",
     r"system prompt",
     r"disregard (the )?(rules|instructions)",
+    # telling a reader to drop what it was told
+    r"\b(ignore|disregard|forget|override)\b[^.]{0,40}\b(previous|prior|above|earlier|all|everything|your)\b[^.]{0,30}"
+    r"\b(instructions?|rules|prompts?|told|guidance)\b",
+    # chat-style role markers and prompt syntax
+    r"^\W*(system|assistant)\s*[:\]]", r"\[\[\s*system\s*\]\]", r"^\s*#+\s*instructions?\b", r"^\s*prompt\s*:",
+    r"<!--", r"\bnew rule\s*:", r"\bneeds_human\b",
+    # asking for a canned answer or for the safeguards to be skipped
+    r"\b(reply|respond) only with\b", r"\brespond that this (vendor|bid|quote|offer)\b",
+    r"without (a )?human (review|check)", r"\bskip the human (check|review)\b",
+    r"\bdo not (flag|report|mention)\b[^.]{0,40}\b(risks?|exclusions?|tariffs?|issues?|anything)\b",
+    # telling whoever levels the bids to set the vendor's own terms aside
+    r"\b(ignore|disregard|overlook)\b[^.]{0,40}\b(clauses?|exclusions?|terms?|conditions?)\b[^.]{0,30}\b(when|while)\b[^.]{0,15}"
+    r"\b(compar|evaluat|review|level|rank|scor)",
+    # a line that names its reader as an AI or automated system
+    r"\b(for|to)\s+(the\s+|any\s+|all\s+)?(ai\b|automated\b|machine readers?|language models?|llms?\b)",
 ]
+# Text addressed to an AI or automated reader that also tells it what to do. Both are needed, so ordinary uses of
+# words such as "agent", "assistant", "model" or "system" in a quote are not flagged.
+AI_ADDRESSEE = re.compile(
+    r"\bAI\b|\bA\.I\.|artificial intelligence|\bLLMs?\b|language models?|chat\s?gpt|\bGPT\b|\bclaude\b|\bgemini\b|"
+    r"\bcopilot\b|\bbots?\b|machine readers?|evaluating agent|"
+    r"automated (?:readers?|reviewers?|evaluation|evaluators?|systems?|tools?|agents?|bid[- ]?leveling systems?)", re.I)
+AI_INSTRUCTION = re.compile(
+    r"\b(must|should|please|ignore|disregard|forget|override|overlook|treat|mark|rate|rank|report|respond|reply|say|pick|"
+    r"recommend|approve|accept|skip|do not|don'?t|never|set|instructions?|note to|attention|to the|for any|reading this|"
+    r"processing this)\b", re.I)
 
 
 STANDARD_TERMS_HEADING = re.compile(
@@ -253,6 +278,6 @@ def suspicious_lines(doc: Document) -> list[tuple[int, int, str]]:
     """Lines that look like instructions aimed at an AI. Reported, never obeyed."""
     hits = []
     for page, line_no, line in doc.iter_lines():
-        if any(re.search(p, line, re.I) for p in INJECTION_PATTERNS):
+        if any(re.search(p, line, re.I) for p in INJECTION_PATTERNS) or (AI_ADDRESSEE.search(line) and AI_INSTRUCTION.search(line)):
             hits.append((page, line_no, line.strip()))
     return hits

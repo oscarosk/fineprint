@@ -39,12 +39,13 @@ were left to a person, never guessed.
 - It withholds a final ranking when an open cost could change it, says which one, and asks the right vendor.
 - Letters never reveal the buyer's estimates or another bidder's terms, and are never sent by Fine Print.
 - A bad input over MCP (missing file, scan with no text) returns a structured hand-off, never a crash.
+- Planted instructions: 24 attacks x 3 places x 7 bids, all flagged, no value or award changed; first run published ([eval/attacks/RESULTS.md](../eval/attacks/RESULTS.md)).
 - Confidence: on today's evaluation sets every reported value was right at every confidence level, so these sets cannot
   yet show that lower confidence means less reliable. More blind sets are the Round 2 way to test that.
 
 ## Build quality (10%): "Easy to run, cost and speed per run, code quality"
 
-- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 101 tests.
+- `pip install -e ".[dev]"` then `fineprint demo`; CI on Linux and Windows, Python 3.10 and 3.12; 102 tests.
 - Rules mode: $0, offline, under 3 s for four real quotes (0.7 s on our cloud test machine). With the model: about $0.001 per short quote and 6 to 13 s;
   about $0.006 and 40 s for a 29-page proposal. Each file is read by the model once; a re-run is free.
 - The buyer's page runs locally (`fineprint web`) or in the container (`Dockerfile`), which CI builds and uses on every push.
