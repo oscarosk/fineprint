@@ -1,5 +1,8 @@
 # Spec-compliance test: Glenwood Springs 2026-05Q (real spec, four real quotes)
 
+Source (public record, City of Glenwood Springs, CO): https://www.cogs.us/DocumentCenter/View/10653/32526_Haga_CORA_2026-05Q
+(RFQ and spec pages 1-7; the quotes are split from the same file by eval/blind/split.py).
+
 The city's one-page switchgear specification is a scanned page, read by OCR. The key was written by a separate agent
 that never saw Fine Print's code (key.json); the key and the scoring rules (run.py) were committed (4bc9863) before
 check_compliance first read these quotes. The code was written before the key was seen.
