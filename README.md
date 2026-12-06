@@ -265,7 +265,7 @@ never leave the machine.
   across bids that quote different options or alternates.
 - **Currencies:** a package quoted wholly in rupees is compared in rupees (₹, lakh/crore grouping, GST, FOR/Ex-works,
   day-first dates). An IEEMA price variation clause is read and its ceiling bounds the risk, but IEEMA index movement is
-  not priced (IEEMA publishes its indices to members; there is no public series to load). Bids in a different currency
+  not priced (IEEMA publishes the index values in monthly circulars that Fine Print does not load yet). Bids in a different currency
   from the rest are read and cited but never converted: the exchange rate would decide the ranking.
 - Scanned PDFs need OCR first. English documents only.
 - Benchmark mode is negotiation evidence, not proof that a contract was breached.
