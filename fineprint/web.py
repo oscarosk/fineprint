@@ -62,6 +62,8 @@ def payload(project_path: str, package_id: str, use_llm: bool = False, hide: str
                      "flags": [f.model_dump(mode="json") for f in env.findings]})
     brief = nb.model_dump(mode="json")
     brief["result"].pop("level", None)  # already in "level"
+    from fineprint.money import localize
+    docs = localize(docs, lv.result.get("currency", "USD"))
     out = {"package": package_id, "vendors": [b["vendor"] for b in pkg["bids"]],
            "files": [Path(b["file"]).name for b in pkg["bids"]],
            "documents": docs, "level": lv.model_dump(mode="json"), "brief": brief, "scope": sc.model_dump(mode="json"), "sheet_md": sheet,

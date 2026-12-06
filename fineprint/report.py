@@ -126,7 +126,8 @@ def deal_sheet(project_path: str, package_id: str, use_llm: bool | None = None) 
     run = lv.run or {}
     if run.get("model_seconds") is not None:
         reused = run.get("model_reads_reused") or 0
-        out += ["", f"_Read by the rules and the model {run['model']}: ${run['cost_usd']:.4f}, {run['model_seconds']:.0f} s of model time"
+        out += ["", f"_Read by the rules and the model {run['model']}: US${run['cost_usd']:.4f}, {run['model_seconds']:.0f} s of model time"
                     + (f"; {reused} reading(s) reused from an earlier read of the same file" if reused else "")
                     + ". Model-only readings are listed for checking and never change prices, rankings or dates._"]
-    return "\n".join(out) + "\n"
+    from fineprint.money import localize
+    return localize("\n".join(out) + "\n", lv.result.get("currency", "USD"))

@@ -154,9 +154,19 @@ def origin_from_table(doc: Document) -> list[tuple[int, int, str, str]]:
     return out
 
 
+_DAYFIRST = {"on": False}  # set per document: Indian quotes write 02-12-2026 for 2 December
+
+
+def dayfirst_doc(text: str) -> bool:
+    """Indian documents (rupees, GST, lakh/crore) write dates day first."""
+    return bool(re.search(r"\bINR\b|\bRs\.?\s?\d|₹|\bGST\b|\blakhs?\b|\bcrores?\b|\bIEEMA\b", text, re.I))
+
+
 def _parse_date(s: str) -> date | None:
     s = s.strip().rstrip(".,")
-    for fmt in ("%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y", "%m/%d/%Y", "%m/%d/%y"):
+    us = ("%m/%d/%Y", "%m/%d/%y", "%m-%d-%Y")
+    india = ("%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d/%m/%y")
+    for fmt in ("%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%d %B %Y", "%d %b %Y") + ((india + us) if _DAYFIRST["on"] else (us + india)):
         try:
             return datetime.strptime(s, fmt).date()
         except ValueError:
@@ -164,7 +174,7 @@ def _parse_date(s: str) -> date | None:
     return None
 
 
-DATE_RE = r"(\d{4}-\d{2}-\d{2}|[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]{2,8} \d{4}|\d{1,2}/\d{1,2}/\d{4}|\d{1,2}/\d{1,2}/\d{2}\b)"
+DATE_RE = r"(\d{4}-\d{2}-\d{2}|\d{1,2}[-.]\d{1,2}[-.]\d{4}|[A-Z][a-z]{2,8}\.? \d{1,2}, \d{4}|\d{1,2} [A-Z][a-z]{2,8} \d{4}|\d{1,2}/\d{1,2}/\d{4}|\d{1,2}/\d{1,2}/\d{2}\b)"
 MONEY_RE = r"(?:US\$|USD\s?|\$|INR\s?|Rs\.?\s?|₹)\s?([\d,]+(?:\.\d+)?)"
 
 
@@ -205,6 +215,7 @@ def extract(doc: Document) -> list[Term]:
         terms.append(Term(type=t, value=value, summary=summary, source=_src(doc, page, line, quote), confidence=conf,
                           default_clause=bool(DEFAULT_CLAUSE.search(quote))))
 
+    _DAYFIRST["on"] = dayfirst_doc(doc.text)
     sents = list(_sentences(doc))
     for i, (page, line, s) in enumerate(sents):
         original = s
@@ -218,6 +229,11 @@ def extract(doc: Document) -> list[Term]:
             d = _parse_date(m.group(1))
             if d:
                 add(TermType.QUOTE_DATE, {"date": d.isoformat()}, f"Quote dated {d}", page, line, s, 0.9)
+        elif page == 1 and line <= 12 and not any(t.type == TermType.QUOTE_DATE for t in terms):
+            m = re.match(r"\s*(?:date|dated)\s*[:\-]\s*" + DATE_RE + r"\s*$", s, re.I)  # a bare "Date: 02-12-2026" heading the quote
+            d = _parse_date(m.group(1)) if m else None
+            if d:
+                add(TermType.QUOTE_DATE, {"date": d.isoformat()}, f"Quote dated {d}", page, line, s, 0.8)
 
         mv = re.search(r"valid from\s*:?\s*" + DATE_RE + r"\s*to\s*:?\s*" + DATE_RE, s, re.I)
         md = (mv or re.search(r"(?:validity(?: of (?:the )?(?:quote|quotation|proposal|offer))?|(?:quote|quotation|proposal|offer) (?:is )?valid (?:until|through|thru)|"
@@ -250,17 +266,20 @@ def extract(doc: Document) -> list[Term]:
                 val["firm_for"] = {"amount": _n(fm.group(1)), "unit": fm.group(2).lower()}
             add(TermType.PRICE_BASIS, val, "Firm price" + (f" for {int(val['firm_for']['amount'])} {val['firm_for']['unit']}" if fm else ""), page, line, s, 0.75)
 
-        if (re.search(r"(?:adjust|escalat)\w*.{0,120}(?:producer price index|\bppi\b|\bWPU[0-9A-Z]+|\bPCU[0-9A-Z]+|price index)", s, re.I)
+        ieema = re.search(r"\bIEEMA\b", s) and re.search(r"price variation|\bPVC\b|price adjustment", s, re.I)
+        if (ieema or re.search(r"(?:adjust|escalat)\w*.{0,120}(?:producer price index|\bppi\b|\bWPU[0-9A-Z]+|\bPCU[0-9A-Z]+|price index)", s, re.I)
                 or re.search(r"(?:producer price index|\bppi\b|\bWPU[0-9A-Z]+|\bPCU[0-9A-Z]+|price index|transformer index)[^.]{0,80}?\bto (?:adjust|escalat)", s, re.I)):
             ctx = (s + " " + nxt).strip() if re.search(r"adjust|exceed|cap|maximum", nxt, re.I) else s
             val = {"index_text": ctx}
+            if ieema:
+                val["scheme"] = "IEEMA price variation"
             sid = re.search(r"\b(WPU[0-9A-Z]{2,10}|PCU[0-9A-Z]{6,14})\b", s)
             if sid:
                 val["series_id"] = sid.group(1)
             sh = re.search(r"(\d{1,3})\s*%\s*(?:of the (?:contract |purchase )?price|of the price)?\s*(?:is|shall be)?\s*(?:subject to|adjustable|eligible)", s, re.I)
             if sh:
                 val["adjustable_share"] = int(sh.group(1)) / 100
-            cap = re.search(r"(?:cap(?:ped)?|maximum|not (?:to )?exceed)\D{0,20}(\d{1,2}(?:\.\d+)?)\s*%", ctx, re.I)
+            cap = re.search(r"(?:cap(?:ped)?|ceiling|maximum|not (?:to )?exceed)\D{0,20}(\d{1,2}(?:\.\d+)?)\s*%", ctx, re.I)
             if cap:
                 val["cap_pct"] = float(cap.group(1))
             db = re.search(r"(?:deadband|threshold|exceeds?)\D{0,20}(?:±|\+/-)?\s*(\d{1,2}(?:\.\d+)?)\s*%", ctx, re.I)
@@ -269,7 +288,8 @@ def extract(doc: Document) -> list[Term]:
             base = re.search(r"base (?:index|month)[^.]{0,40}?((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}|\d{4}-\d{2})", s, re.I)
             if base:
                 val["base_month_text"] = base.group(1)
-            add(TermType.ESCALATION_INDEX, val, "Index-linked price adjustment", page, line, ctx, 0.8)
+            add(TermType.ESCALATION_INDEX, val, ("IEEMA price variation clause" if ieema else "Index-linked price adjustment")
+                + (f", capped at {val['cap_pct']:g}%" if val.get("cap_pct") is not None else ""), page, line, ctx, 0.8)
             add(TermType.PRICE_BASIS, {"basis": "index_linked"}, "Price adjusts with an official index", page, line, s, 0.8)
 
         m = re.search(r"(\d{1,2}(?:\.\d+)?)\s*%\s*per month(?: or fraction thereof)?.{0,80}?(?:maximum|up to)(?: a maximum)? of\s*" + NUM + PAREN + r"\s*months", s, re.I)
@@ -281,7 +301,7 @@ def extract(doc: Document) -> list[Term]:
         # Lead time: "50-55 weeks from order acknowledgement", "14 months from drawing approval", "16-18 weeks ARO".
         if not re.search(r"drawings? (?:will be|are|is) (?:typically )?(?:submitted|supplied|provided)|approval drawings?\s+\d|"
                          r"instruction books|field service|notice|cancel|restock|storage", low):
-            lt = (re.search(NUM + PAREN + r"\s*(?:-|–|to)\s*" + NUM + PAREN + r"\s*(weeks?|months?)\s*(?:ARO|after receipt of (?:the )?(?:purchase )?order|from (?:the )?(?:receipt of )?(?:purchase )?order|from order acknowledg\w*|after order acknowledg\w*|from (?:the )?drawing approval|after (?:the )?(?:receipt of )?approved drawings|from (?:the )?(?:release|approval))", s, re.I)
+            lt = (re.search(NUM + PAREN + r"\s*(?:-|–|to)\s*" + NUM + PAREN + r"\s*(weeks?|months?)\s*(?:ARO|after receipt of (?:the )?(?:purchase )?order|from (?:the )?(?:receipt of )?(?:purchase )?order|from (?:the )?receipt of (?:[\w-]+ ){1,3}(?:purchase )?order|from (?:the )?(?:date of )?(?:the )?PO\b|from order acknowledg\w*|after order acknowledg\w*|from (?:the )?drawing approval|after (?:the )?(?:receipt of )?approved drawings|from (?:the )?(?:release|approval))", s, re.I)
                   or re.search(r"(?:delivery|lead) time[^.:]{0,40}?(?:from|after) (?:the )?(drawing approval|order|receipt of order|order acknowledg\w*)\s*[:\-]?\s*" + NUM + PAREN + r"\s*(weeks?|months?)", s, re.I))
             if lt:
                 g = lt.groups()
@@ -306,7 +326,7 @@ def extract(doc: Document) -> list[Term]:
                     f"Ready to ship {dd}" if "deliver" not in sd.group(0).lower() else f"Delivery {dd}", page, line, s, 0.85)
         if not any(t.type == TermType.LEAD_TIME for t in terms):
             m4 = re.search(NUM + PAREN + r"\s*(weeks?|months?)\s+(?:after|from)\s+(?:the\s+)?(?:receipt of\s+)?(approved drawings|drawing approval|"
-                           r"order acknowledg\w*|(?:receipt of\s+)?(?:the\s+)?(?:purchase\s+)?order|ARO)\b", s, re.I)
+                           r"order acknowledg\w*|(?:receipt of\s+)?(?:the\s+)?(?:purchase\s+)?order|ARO|PO)\b", s, re.I)
             if m4 and re.search(r"ship|deliver|lead|ready|readiness", low) and not re.search(r"notice|cancel|restock|storage|warrant", low):
                 f = 4.345 if m4.group(2).lower().startswith("month") else 1.0
                 w = round(_n(m4.group(1)) * f, 1)
@@ -342,20 +362,21 @@ def extract(doc: Document) -> list[Term]:
             add(TermType.ORIGIN, {"place": om.group(1).strip(" ,."), "country": _country(om.group(1))},
                 f"Ships from {om.group(1).strip(' ,.')}", page, line, s, 0.8)
 
-        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}tax|taxes (?:are )?(?:extra|excluded)", low):
+        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}(?:tax|gst)|taxes (?:are )?(?:extra|excluded)|(?:excluding|excl\.?|plus|\+)\s*(?:the\s+)?gst|\bgst\b[^.]{0,20}(?:extra|as applicable|payable extra)", low):
             add(TermType.TAXES_EXCLUDED, {"excluded": True}, "Taxes are not included in the price", page, line, s, 0.85)
 
         # Delivery term. What matters to the buyer is who pays the main freight: delivered terms (DAP, DDP, CPT, CIF, FOB jobsite or
         # destination, 'prepaid and allowed') put it on the seller; FCA, EXW, FOB origin and 'prepaid and add' put it on the buyer.
         # Cancellation schedules ('based on EXW factory') are not delivery terms.
-        m = re.search(r"\b(F\.?O\.?B\.?|FCA|EXW|Ex[- ]?Works|DAP|DDP|CIF|CPT)\b[^.;]{0,60}", s)
+        m = re.search(r"\b(F\.?O\.?B\.?|FCA|EXW|(?i:Ex[- ]?Works)|DAP|DDP|CIF|CPT|F\.?O\.?R\.?(?=\s+(?:(?:project |our |your |the )?site|destination|delivered)))\b[^.;]{0,60}", s)
         if m and not re.search(r"cancel|restock|\breturn(?:ed|s)? (?:goods|material|product|shipment)|\brma\b", low) and (not re.search(r"delivered to (?:the )?(?:job ?)?site", low) or re.search(r"pre-?paid", low)):
             code = m.group(1).upper().replace(".", "").replace(" ", "").replace("-", "")
             code = "EXW" if code == "EXWORKS" else code
             near = low[m.start(): m.start() + 120]
             included = re.search(r"pre-?paid\s*(?:and|&)\s*allowed|freight (?:is )?included|freight allowed", low)
             buyer_pays = re.search(r"pre-?paid\s*(?:and|&)\s*add|freight (?:is )?not included|freight (?:will be )?invoiced|collect\b", low)
-            delivered = code in ("DAP", "DDP", "CPT", "CIF") or (code == "FOB" and re.search(r"job ?site|destination|delivered", near))
+            buyer_pays = buyer_pays or re.search(r"freight[^.]{0,40}\bextra\b|extra at actuals", low)
+            delivered = code in ("DAP", "DDP", "CPT", "CIF", "FOR") or (code == "FOB" and re.search(r"job ?site|destination|delivered", near))
             payer = "buyer" if buyer_pays else "seller" if (included or delivered) else "buyer"
             v = {"incoterm": code, "text": m.group(0).strip(), "freight_payer": payer}
             if included:

@@ -109,17 +109,44 @@ Delivery: 14 weeks.
 """
 
 
-def test_rupee_quotes_are_never_shown_as_dollars():
+def test_rupee_package_is_ranked_in_rupees():
     d = web.compare([("files", "a.md", _INR_A), ("files", "b.md", _INR_B)], {})
     assert not d.get("error"), d
     r = d["level"]["result"]
-    assert r["ranking"] == [] and r["ranking_withheld"] and not r["too_close_to_call"]
-    assert set(r["not_compared"]) == {"A", "B"}
-    assert all("INR" in why for why in r["not_compared_why"].values())  # both amounts read, Indian grouping included
-    assert "10,400,000" in r["not_compared_why"]["A"] and "9,850,000" in r["not_compared_why"]["B"]
-    assert d["level"]["findings"][0]["code"] == "nothing_to_rank"
-    assert "$10,400,000" not in json.dumps(d) and "$9,850,000" not in json.dumps(d)
-    assert "Too close to call" not in d["brief"]
+    assert r["currency"] == "INR"
+    assert [x["vendor"] for x in r["ranking"]][0] == "B"  # 98.5 lakh beats 1.04 crore before any extras
+    s = json.dumps(d, ensure_ascii=False)
+    assert "₹98,50,000" in s and "₹1,04,00,000" in s and "₹5,50,000" in s  # lakh grouping, never dollars
+    assert "$9,850,000" not in s and "$10,400,000" not in s and "$550,000" not in s
+    assert "WPU1175" not in " ".join(r["assumptions"])  # US indices are not applied to rupee prices
+    assert "₹" in d["sheet_md"] and "$9" not in d["sheet_md"]
+
+
+def test_ieema_clause_ceiling_and_indian_dates():
+    from fineprint.docs import Document, Page
+    from fineprint.extract import rules
+    doc = Document("q.md", [Page(1, ["Date: 02-12-2026", "Total price: Rs. 1,04,00,000/- exclusive of GST @ 18%.",
+                                     "Price variation: as per IEEMA price variation clause, base date 01-11-2026, ceiling 10%.",
+                                     "Freight: Ex-works Pune; freight extra at actuals.", "Delivery: 16-18 weeks from receipt of techno-commercially clear purchase order."])])
+    t = {x.type.value: x for x in rules.extract(doc)}
+    assert t["quote_date"].value["date"] == "2026-12-02"  # day first in an Indian quote
+    assert t["escalation_index"].value["cap_pct"] == 10 and "IEEMA" in t["escalation_index"].value["scheme"]
+    assert t["taxes_excluded"].value["excluded"] and t["freight_term"].value["freight_payer"] == "buyer"
+    assert t["lead_time"].value["max_weeks"] == 18
+
+
+def test_us_dates_stay_month_first():
+    from fineprint.docs import Document, Page
+    from fineprint.extract import rules
+    doc = Document("q.md", [Page(1, ["Quote date: 02/12/2026", "Total price: $100,000"])])
+    t = {x.type.value: x for x in rules.extract(doc)}
+    assert t["quote_date"].value["date"] == "2026-02-12"
+
+
+def test_letters_never_ask_for_a_past_reply_date():
+    d = web.compare([("files", "a.md", _INR_A), ("files", "b.md", _INR_B)], {})
+    for text in d["brief"]["result"]["letters"].values():
+        assert "Please reply by [date]" in text
 
 
 def test_mixed_currencies_rank_only_the_dollar_bids():

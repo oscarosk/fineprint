@@ -263,13 +263,14 @@ never leave the machine.
 - The scope reader knows common equipment-supply items (freight, offloading, rigging, start-up, field service, testing,
   training, spares, cable, anchor bolts, bonds ...) and plainly stated other items; it does not yet align line items
   across bids that quote different options or alternates.
-- Scanned PDFs need OCR first. English, US-style documents only so far: prices are compared in US dollars. A quote in
-  rupees (Rs., INR, ₹, including lakh grouping such as 98,50,000) is read and listed with its source, but not priced or
-  ranked, and is never shown as dollars. IEEMA price variation clauses and dd-mm-yyyy dates are not read yet.
+- **Currencies:** a package quoted wholly in rupees is compared in rupees (₹, lakh/crore grouping, GST, FOR/Ex-works,
+  day-first dates). An IEEMA price variation clause is read and its ceiling bounds the risk, but IEEMA index movement is
+  not priced (IEEMA publishes its indices to members; there is no public series to load). Bids in a different currency
+  from the rest are read and cited but never converted: the exchange rate would decide the ranking.
+- Scanned PDFs need OCR first. English documents only.
 - Benchmark mode is negotiation evidence, not proof that a contract was breached.
 
 ## Round 2 roadmap
 
 Align line items and alternates across bids (the one warning the blind test still misses); a locally served open-weight
-reader; lead-time forecasting from delivery history; the claim audit as its own product; India price variation formulas
-(IEEMA) and INR contracts; scanned PDFs and email quotes; hand-off into Amber's own bid leveling and delivery schedule.
+reader; lead-time forecasting from delivery history; the claim audit as its own product; IEEMA index data for rupee contracts; scanned PDFs and email quotes; hand-off into Amber's own bid leveling and delivery schedule.

@@ -191,7 +191,14 @@ def brief(level_env: Envelope, terms_by_vendor: dict[str, list[Term]], award_dat
     if top:
         findings.insert(0, Finding(code="top_asks", severity="info", money_usd=round(sum(a["value_usd"] for a in top), 0),
                                    message="Worth the most to negotiate: " + "; ".join(f"{a['vendor']}: {a['ask']} (about ${a['value_usd']:,.0f})" for a in top) + "."))
-    letters = {v: letter(v, [a for a in asks if a["vendor"] == v], award_date) for v in sorted({a["vendor"] for a in asks})}
+    letters = {v: letter(v, [a for a in asks if a["vendor"] == v], award_date,
+                         date.fromisoformat(level_env.result["as_of"]) if level_env.result.get("as_of") else None) for v in sorted({a["vendor"] for a in asks})}
+    cur = level_env.result.get("currency", "USD")
+    if cur != "USD":
+        from fineprint.money import localize
+        asks, flips, letters = localize(asks, cur), localize(flips, cur), localize(letters, cur)
+        for f in findings:
+            f.message = localize(f.message, cur)
     return Envelope(specialist="negotiation_brief",
                     result={"leader": leader["vendor"] if leader else None, "leader_is_provisional": bool(withheld),
                             "asks": asks, "concessions_that_change_the_award": flips, "letters": letters,
@@ -209,11 +216,12 @@ def _clip(text: str, limit: int = 200) -> str:
     return t[:limit].rsplit(" ", 1)[0].rstrip(",;:") + " …"
 
 
-def letter(vendor: str, asks: list[dict], award_date: date | None) -> str:
+def letter(vendor: str, asks: list[dict], award_date: date | None, as_of: date | None = None) -> str:
     """A draft clarification and negotiation letter to one vendor. Never sent by Fine Print."""
     if not asks:
         return ""
-    reply_by = (award_date - timedelta(days=5)).isoformat() if award_date else "[date]"
+    due = award_date - timedelta(days=5) if award_date else None
+    reply_by = due.isoformat() if due and (as_of is None or due > as_of) else "[date]"  # never a date already past
     lines = [f"To: {vendor}", "Subject: Your quotation: points to confirm before award", "",
              "Thank you for your quotation. Before we can make an award we need your answer on the points below.", ""]
     for i, a in enumerate(asks, 1):  # the vendor's own words only: never our estimates or another bidder's terms

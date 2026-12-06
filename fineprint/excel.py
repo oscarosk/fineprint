@@ -21,7 +21,9 @@ HEAD_FILL = PatternFill("solid", fgColor="14213D")
 LEAD_FILL = PatternFill("solid", fgColor="FBF1DA")
 TOTAL_FILL = PatternFill("solid", fgColor="EFECE4")
 THIN = Side(style="thin", color="D6D1C4")
-MONEY = '$#,##0;($#,##0);"-"'
+MONEY_USD = '$#,##0;($#,##0);"-"'
+MONEY_INR = '[>=10000000]"₹"##\\,##\\,##\\,##0;[>=100000]"₹"##\\,##\\,##0;"₹"##,##0'  # lakh and crore grouping
+MONEY = MONEY_USD
 STATUS = {"excluded": "left out", "priced_separately": "extra cost", "buyer_task": "your task", "not_needed": "not needed",
           "included": "included", "not_mentioned": "not said"}
 
@@ -279,6 +281,9 @@ def _findings(wb, d: dict) -> None:
 
 
 def workbook(d: dict) -> bytes:
+    global MONEY
+    cur = ((d.get("level") or {}).get("result") or {}).get("currency", "USD")
+    MONEY = MONEY_INR if cur == "INR" else MONEY_USD
     wb = Workbook()
     _summary(wb, d)
     _leveling(wb, d)

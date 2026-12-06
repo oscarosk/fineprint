@@ -338,7 +338,9 @@ def _provisional(rows: list[dict], no_price: list[str] | None = None, award_date
     flips, asks = [], []
     lead_late = any(x.startswith("lateness") for x in lead.get("unpriced", []))
     lead_items = [name(x) for x in lead.get("unpriced", []) if x != "price escalation" and not x.startswith("lateness")]
-    lead_moves = "price escalation" in lead.get("unpriced", [])
+    cap = (lead.get("escalation") or {}).get("cap_amount")
+    gap1 = lb[1]["true_cost"]["p50"] - lead["true_cost"]["p50"] if len(lb) > 1 else None
+    lead_moves = "price escalation" in lead.get("unpriced", []) and not (cap is not None and gap1 is not None and cap < gap1)
     what_lead = _and(lead_items + (["price movement before shipment"] if lead_moves else []) + (["late delivery"] if lead_late else []))
     for r in lb[1:]:
         gap = r["true_cost"]["p50"] - lead["true_cost"]["p50"]
@@ -395,7 +397,15 @@ def _escalation_range(terms: list[Term], price: float, series_id: str | None, as
         mm = catalog.match(ix_t.value["index_text"])
         sid = mm.series_id if mm.confidence >= 0.6 else None
     if not sid:
-        return {"basis": basis, "p10": None, "p50": None, "p90": None, "note": "no official index matched; needs a person"}
+        out = {"basis": basis, "p10": None, "p50": None, "p90": None, "note": "no official index matched; needs a person"}
+        if basis == "index_linked" and ix_t and ix_t.value.get("cap_pct") is not None:
+            cap = float(ix_t.value["cap_pct"])
+            out.update(cap_pct=cap, cap_amount=round(price * cap / 100, 0),
+                       note=(f"{ix_t.value.get('scheme', 'price variation clause')}: Fine Print has no data for this index, so the "
+                             f"movement is not priced; the clause caps increases at {cap:g}% (at most ${price * cap / 100:,.0f})"))
+        elif ix_t and ix_t.value.get("scheme"):
+            out["note"] = f"{ix_t.value['scheme']} with no ceiling stated: Fine Print has no data for this index; needs a person"
+        return out
     try:
         s = load_series(sid)
     except FileNotFoundError:
@@ -611,6 +621,20 @@ def quick_project(files: list[str], need_by: str | None = None, award_by: str | 
 
 
 def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = None) -> Envelope:
+    """Level a package. Bids are compared in their own currency: a package quoted wholly in rupees is ranked in rupees.
+    Bids in a different currency from the rest are read and cited but never converted, priced or ranked."""
+    from fineprint.money import localize
+    env = _level_true_cost(project_path, package_id, use_llm)
+    cur = env.result.get("currency", "USD")
+    if cur != "USD":
+        env.result = localize(env.result, cur)
+        for f in env.findings:
+            f.message = localize(f.message, cur)
+        env.review_reasons = localize(env.review_reasons, cur)
+    return env
+
+
+def _level_true_cost(project_path: str, package_id: str, use_llm: bool | None = None) -> Envelope:
     base = Path(project_path).parent
     proj = json.loads(Path(project_path).read_text())
     pkg = dict(next(p for p in proj["packages"] if p["id"] == package_id))
@@ -627,6 +651,17 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
         sc = bid_scope(str(base / bid["file"]))
         read_cache[bid["file"]] = (env, excluded_scope(terms, sc), {x["key"] for x in sc if x["status"] == "included" and x["key"]})
     allow = pkg.get("allowances", {})
+    curs = []
+    for v in read_cache.values():
+        pt = next((Term(**t) for t in v[0].result["terms"] if t["type"] == TermType.BID_PRICE.value and t.get("extracted_by") != "llm"), None)
+        if pt:
+            curs.append(pt.value.get("currency") or "USD")
+    pkg_cur = curs[0] if curs and all(c == curs[0] for c in curs) else "USD"  # mixed currencies: rank the dollar bids only
+    if pkg_cur != "USD":
+        pkg["index_series"] = None  # US price indices do not apply to rupee prices
+        pkg["assumptions"] = [x for x in pkg.get("assumptions", []) if "benchmarked on" not in x and "No official price index" not in x] + [
+            f"Every bid is priced in {pkg_cur}, so the bids are compared in {pkg_cur}, unconverted. US price indices are not used: "
+            f"a price variation clause (such as IEEMA's) is read and its ceiling is applied, but its index movement is not priced."]
     reads = [v[0].run or {} for v in read_cache.values()]
     run_info = {"model": next((r["model"] for r in reads if r.get("model")), None),
                 "cost_usd": round(sum(r.get("cost_usd") or 0.0 for r in reads), 5)}
@@ -678,16 +713,16 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                                             f"or ask the vendor for its total price."))
             continue
         cur = price_t.value.get("currency") or "USD"
-        if cur != "USD":  # never shown or priced as dollars: US price indices and dollar allowances do not apply
+        if cur != pkg_cur:  # never converted: a rate the buyer did not choose would decide the ranking
             reasons.append(f"{bid['vendor']}: priced in {cur}; read, not priced or ranked")
             no_price.append(bid["vendor"])
             not_priced_why[bid["vendor"]] = f"priced in {cur} {price_t.value['amount']:,.0f}: read, not priced or ranked"
             sources.append(price_t.source)
             findings.append(Finding(code="non_usd_price", severity="critical", sources=[price_t.source],
-                                    message=f"{bid['vendor']}: the price is in {cur} ({cur} {price_t.value['amount']:,.0f}). Fine Print "
-                                            f"prices and ranks US-dollar quotes against US price indices, so this quote's terms are "
-                                            f"read and cited but its price is not converted, priced or ranked. Rupee pricing with IEEMA "
-                                            f"price variation is on the Round 2 list."))
+                                    message=f"{bid['vendor']}: the price is in {cur} ({cur} {price_t.value['amount']:,.0f}) while the other "
+                                            f"bids are in {pkg_cur}. Fine Print does not convert currencies (the exchange rate would decide "
+                                            f"the ranking), so this quote's terms are read and cited but its price is not ranked. Ask for "
+                                            f"a price in {pkg_cur}, or compare it in its own currency."))
             continue
         two_prices = [f for f in env.findings if f.code == "conflicting_terms" and "price is stated two ways" in f.message]
         alt_sets = any(f.code == "alternate_product_sets" for f in env.findings)
@@ -807,7 +842,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                                    message=f"No bid could be priced, so nothing is ranked ({why}). The terms read from each bid are "
                                            f"listed with their sources; a person compares the prices."))
         return Envelope(specialist="level_true_cost",
-                        result={"package": package_id, "as_of": as_of.isoformat(), "ranking": [], "breaking_point": None,
+                        result={"package": package_id, "currency": pkg_cur, "as_of": as_of.isoformat(), "ranking": [], "breaking_point": None,
                                 "recommended": None, "provisional": {}, "too_close_to_call": False, "ranking_withheld": True,
                                 "what_if": None, "not_compared": no_price, "not_compared_why": not_priced_why,
                                 "assumptions": pkg.get("assumptions", []), "requires_approval": True},
@@ -830,7 +865,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                         f"below are lower bounds. Supply them (need-by date, allowances or index) and run again, or have a person decide."))
             reasons.append("Ranking withheld: unpriced costs could change the order")
             return Envelope(specialist="level_true_cost",
-                            result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows, "breaking_point": None,
+                            result={"package": package_id, "currency": pkg_cur, "as_of": as_of.isoformat(), "ranking": rows, "breaking_point": None,
                                     "recommended": None, "provisional": prov, "too_close_to_call": False, "ranking_withheld": True,
                                     "what_if": what_if,
                                     "not_compared": no_price, "not_compared_why": not_priced_why,
@@ -903,7 +938,7 @@ def level_true_cost(project_path: str, package_id: str, use_llm: bool | None = N
                                     sources=[s for s in sources if s.kind == "index"][:1]))
     conf = (0.8 if not reasons else 0.6) if not too_close else 0.5
     return Envelope(specialist="level_true_cost",
-                    result={"package": package_id, "as_of": as_of.isoformat(), "ranking": rows,
+                    result={"package": package_id, "currency": pkg_cur, "as_of": as_of.isoformat(), "ranking": rows,
                             "breaking_point": {k: v for k, v in (bp or {}).items() if k != "message"} or None,
                             "recommended": rows[0]["vendor"] if len(rows) >= 2 and not too_close else None,
                             "single_quote": len(rows) == 1,
