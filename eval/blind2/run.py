@@ -64,6 +64,7 @@ def score(field, exp, got) -> str:
 
 
 def main() -> int:
+    use_llm = "--llm" in sys.argv  # rules + model reading (needs ANTHROPIC_API_KEY); reported separately
     key = json.loads((HERE / "key.json").read_text(encoding="utf-8"))
     tally = {k: 0 for k in ("correct", "wrong", "missed", "false alarm", "abstained")}
     rows = []
@@ -72,7 +73,7 @@ def main() -> int:
         if not path.exists():
             print(f"missing {path}: run split.py first")
             return 1
-        env = sp.read_terms(str(path))
+        env = sp.read_terms(str(path), use_llm=use_llm)
         got = observe(env)
         qd = next((t["value"]["date"] for t in env.result["terms"] if t["type"] == "quote_date"), None)
         if "quote_expires" not in got and got.get("quote_validity_days") and qd:
@@ -91,7 +92,7 @@ def main() -> int:
         for fl in d.get("should_flag", []):
             print(f"  key warning: {fl['issue']}: {fl['detail'][:150]}")
     files = [str(HERE / "docs" / FILES[d["id"]]) for d in key["documents"]]
-    argv = ["compare", *files, "--vendors", ",".join(FILES), "--as-of", "2023-05-17", "--award-by", "2023-06-13", "--json"]
+    argv = ["compare", *files, "--vendors", ",".join(FILES), "--as-of", "2023-05-17", "--award-by", "2023-06-13", "--json"] + (["--llm"] if use_llm else [])
     buf = io.StringIO()
     with redirect_stdout(buf):
         cli.main(argv)
@@ -107,7 +108,8 @@ def main() -> int:
     print(f"\nTERMS  {tally['correct']} correct, {tally['wrong']} wrong, {tally['missed']} missed, {tally['false alarm']} false alarms, "
           f"{tally['abstained']} correct abstentions; precision {tally['correct'] / max(claimed, 1):.0%}, recall {tally['correct'] / max(stated, 1):.0%}")
     rows.append({"package": {"recommended": rec, "leader": lead, "pass": ok, "findings": out["findings"]}})
-    name = "results_afterfix_rules.json" if (HERE / "results_firstrun_rules.json").exists() else "results_firstrun_rules.json"
+    name = ("results_rules_llm.json" if use_llm else
+            "results_afterfix_rules.json" if (HERE / "results_firstrun_rules.json").exists() else "results_firstrun_rules.json")
     (HERE / name).write_text(json.dumps({"tally": tally, "rows": rows}, indent=1, default=str), encoding="utf-8")
     return 0
 
