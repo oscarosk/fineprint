@@ -457,7 +457,7 @@ function setTab(sample){
 }
 $("tabOwn").onclick = () => setTab(false);
 $("tabSample").onclick = () => setTab(true);
-$("heroSample").onclick = () => { setTab(true); $("goSample").click(); };
+$("heroSample").onclick = () => { setTab(true); document.getElementById("inputCard").scrollIntoView({behavior: "smooth", block: "start"}); $("goSample").click(); };
 $("heroOwn").onclick = () => { setTab(false); document.getElementById("inputCard").scrollIntoView({behavior: "smooth", block: "start"}); };
 document.querySelector("header.top .logo").style.cursor = "pointer";
 document.querySelector("header.top .logo").onclick = () => { document.body.classList.remove("running"); $("app").classList.add("hidden"); window.scrollTo(0, 0); };
@@ -491,14 +491,14 @@ $("go").onclick = async () => {
   files.forEach(f => fd.append("quotes", f, f.name));
   if ($("rfq").files[0]) fd.append("rfq_file", $("rfq").files[0], $("rfq").files[0].name);
   ["need_by","award_by","delay_cost","vendors","scope","allowances"].forEach(k => fd.append(k, $(k).value));
-  busy(true, CFG.model ? "Reading the quotes (the model takes 10–40 s per quote)…" : "Reading the quotes…");
+  busy(true, (CFG.model ? "Reading the quotes (the model takes 10–40 s per quote)…" : "Reading the quotes…") + " If the page has been idle, the free server takes up to a minute to wake up.");
   try { const d = await (await fetch("api/compare", {method: "POST", body: fd})).json(); busy(false); d.error ? fail(d) : start(d); }
   catch (e) { busy(false); fail({error: "The server did not answer. Is fineprint web still running?"}); }
 };
 $("goSample").onclick = async () => {
   const k = $("sampleSel").value;
   if (!CFG.live) { start(CFG.data[k]); return; }
-  busy(true, "Reading the sample bids…");
+  busy(true, "Reading the sample bids… If the page has been idle, the free server takes up to a minute to wake up.");
   try { const d = await (await fetch("api/sample?package=" + encodeURIComponent(k))).json(); busy(false); d.error ? fail(d) : start(d); }
   catch (e) { busy(false); fail({error: "The server did not answer."}); }
 };
