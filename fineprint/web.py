@@ -71,7 +71,15 @@ def payload(project_path: str, package_id: str, use_llm: bool = False, hide: str
     lt = forecast_lead_time([str(base / b["file"]) for b in pkg["bids"]], vendors=[b["vendor"] for b in pkg["bids"]],
                             award_date=pkg.get("award_date"), need_by=pkg.get("need_on_site"),
                             transit_weeks=round(pkg["transit_days"] / 7, 1) if pkg.get("transit_days") else None)
-    out = {"package": package_id, "prequal": pq.model_dump(mode="json"), "leadtime": lt.model_dump(mode="json"), "vendors": [b["vendor"] for b in pkg["bids"]],
+    memo = ""
+    try:
+        from fineprint.award import award_package
+        aw = award_package([str(base / b["file"]) for b in pkg["bids"]], vendors=[b["vendor"] for b in pkg["bids"]],
+                           need_by=pkg.get("need_on_site"), award_by=pkg.get("award_date"), use_llm=False)
+        memo = (aw.result or {}).get("memo_markdown", "")
+    except Exception:  # the memo is an extra; never fail the page for it
+        memo = ""
+    out = {"package": package_id, "award_memo_md": memo, "prequal": pq.model_dump(mode="json"), "leadtime": lt.model_dump(mode="json"), "vendors": [b["vendor"] for b in pkg["bids"]],
            "files": [Path(b["file"]).name for b in pkg["bids"]],
            "documents": docs, "level": lv.model_dump(mode="json"), "brief": brief, "scope": sc.model_dump(mode="json"), "sheet_md": sheet,
            "mode": "rules + model" if use_llm else "rules only", "seconds": round(time.time() - t0, 2)}

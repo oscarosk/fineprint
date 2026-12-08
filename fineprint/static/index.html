@@ -779,7 +779,7 @@ function actStep(){
         <div class="downloads"><button class="btn ghost" id="cp">Copy</button><button class="btn ghost" id="dlL">Download</button>
           ${nb.calendar_ics ? '<button class="btn ghost" id="dlCal">Dates to act on (.ics)</button>' : ""}</div></div>
         <div class="card"><h3 style="margin-top:0">The whole deal sheet</h3><p class="note">Everything in these four steps with every source: the Excel workbook re-levels with live formulas when you change an allowance; the deal sheet is what an agent such as Amber receives from the same tools.</p>
-          <div class="downloads"><button class="btn" id="dlXlsx">Leveling workbook (Excel)</button><button class="btn ghost" id="dlMd">Deal sheet (.md)</button><button class="btn ghost" id="dlJson">All results (.json)</button></div>
+          <div class="downloads"><button class="btn" id="dlXlsx">Leveling workbook (Excel)</button><button class="btn ghost" id="dlMd">Deal sheet (.md)</button>${D.award_memo_md ? '<button class="btn ghost" id="dlMemo">Award memo (.md)</button>' : ""}<button class="btn ghost" id="dlJson">All results (.json)</button></div>
           <details style="margin-top:10px"><summary>Read it here</summary><div class="md">${md(D.sheet_md || "")}</div></details></div>
       </div></div>`;
 }
@@ -795,6 +795,7 @@ function bindAct(){
   if ($("dlL")) $("dlL").onclick = () => download(short(cur[0]).replace(/[^A-Za-z0-9]+/g, "_") + "_letter.txt", cur[1]);
   if ($("dlCal")) $("dlCal").onclick = () => download("fineprint_dates.ics", nb.calendar_ics, "text/calendar");
   $("dlMd").onclick = () => download("deal_sheet.md", D.sheet_md, "text/markdown");
+  if ($("dlMemo")) $("dlMemo").onclick = () => download("award_memo.md", D.award_memo_md, "text/markdown");
   $("dlXlsx").onclick = async () => {
     if (!CFG.live) { const a = document.createElement("a"); a.href = `fineprint_${D.package}.xlsx`; a.download = `fineprint_${D.package}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); return; }
     $("dlXlsx").textContent = "Building…";

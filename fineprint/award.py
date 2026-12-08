@@ -42,6 +42,7 @@ def award_package(document_paths: list[str], vendors: list[str] | None = None, n
     from fineprint.compliance import check_compliance
     from fineprint.leadtime import _wk, forecast_lead_time
     from fineprint.prequal import prequalify_vendor
+    from fineprint.money import localize
     t0 = time.time()
     lev = _compare(document_paths, need_by=need_by, award_by=award_by, vendors=vendors, allowances=allowances,
                    delay_cost_per_week=delay_cost_per_week, use_llm=use_llm)
@@ -160,7 +161,7 @@ def award_package(document_paths: list[str], vendors: list[str] | None = None, n
     reasons = list(dict.fromkeys(lev.get("review_reasons", []) + pq.review_reasons + (comp.review_reasons if comp else [])))
     return Envelope(specialist="award_package",
                     result={"cost_leader": leader, "basis": basis, "put_forward": put_forward,
-                            "on_hold": [{"vendor": v, "why": w} for v, w in skipped], "memo_markdown": "\n".join(lines),
+                            "on_hold": [{"vendor": v, "why": w} for v, w in skipped], "memo_markdown": localize("\n".join(lines), r.get("currency") or "USD"),
                             "leveling": r, "prequalification": pq.result, "lead_time": lt.result,
                             "compliance": comp.result if comp else None},
                     findings=findings, sources=[Source(**s) for s in lev.get("sources", [])][:200] + pq.sources[:100],

@@ -174,3 +174,10 @@ def test_rfq_with_ratings_adds_a_spec_check():
     c = d["compliance"]["result"]
     assert {q["says"] for q in c["requirements"]} >= {"meets UL 1558", "bus rating at least 1200 A"}
     assert set(c["matrix"]) == set(d["vendors"]) and "Meets the specification?" in d["sheet_md"]
+
+
+def test_award_memo_ships_with_the_sample():
+    from fineprint import web
+    d = web.sample("SWGR-1")
+    assert d["award_memo_md"].startswith("# Award memo")
+    assert "Harbor" in d["award_memo_md"]

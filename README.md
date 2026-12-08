@@ -34,7 +34,9 @@ to make that decision with a buyer:
 3. **Check the evidence:** three blind tests on real public bid sets, first runs reported as they came out, including one with wrong values
    ([Glenwood Springs](eval/blind/RESULTS.md), [Bluffton](eval/blind2/RESULTS.md), [Hamburg and Tupelo](eval/blind3/RESULTS.md); the
    second and third keyed by an agent that never saw the code); a [judge-style test](eval/judgesim/RESULTS.md) on four new quotes in four
-   formats (first run 32 of 36 fields, 0 wrong); the [scorecard](docs/SCORECARD.md) has every number and how to re-run it.
+   formats (first run 32 of 36 fields, 0 wrong) and a [second one](eval/judgesim2/RESULTS.md) on four more, including a rupee
+   quote (first run 22 of 41, 0 wrong; 40 of 41 after general fixes); a [confidence check](eval/calibration/RESULTS.md) that says plainly
+   the score does not yet separate right from wrong; the [scorecard](docs/SCORECARD.md) has every number and how to re-run it.
 
 ## The 30-second version, on real documents
 
@@ -118,7 +120,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 133 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 136 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)

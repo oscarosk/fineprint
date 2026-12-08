@@ -1,0 +1,654 @@
+{
+ "bands": [
+  {
+   "band": "0.85 and above",
+   "n": 52,
+   "right": 50,
+   "bad": 2
+  },
+  {
+   "band": "0.75 to 0.84",
+   "n": 34,
+   "right": 33,
+   "bad": 1
+  },
+  {
+   "band": "below 0.75",
+   "n": 4,
+   "right": 4,
+   "bad": 0
+  }
+ ],
+ "records": [
+  {
+   "set": "judge",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "escalation_index_series",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "freight_extra",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "freight_incoterm",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "warranty",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "payment_milestones_pct",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "payment_net_days",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "guaranteed_losses_kw",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "lead_time",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "taxes_excluded",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "quote_validity_days",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "tariff_pass_through",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "freight_incoterm",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "warranty",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "payment_net_days",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "payment_milestones_pct",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "liquidated_damages_present",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "liability_cap",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "taxes_excluded",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "judge",
+   "field": "lead_time",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "tariff_pass_through",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "freight_extra",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "lead_time",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "tariff_pass_through",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "freight_extra",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "tariff_pass_through",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "freight_extra",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "lead_time",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "tariff_pass_through",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind",
+   "field": "lead_time",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "payment_net_days",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "warranty",
+   "outcome": "correct",
+   "confidence": 0.7,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "freight_extra",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "lead_time",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "payment_net_days",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "warranty",
+   "outcome": "correct",
+   "confidence": 0.7,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "taxes_excluded",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "freight_extra",
+   "outcome": "correct",
+   "confidence": 0.7,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "lead_time",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "payment_net_days",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "warranty",
+   "outcome": "correct",
+   "confidence": 0.7,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind2",
+   "field": "taxes_excluded",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "quote_expires",
+   "outcome": "wrong",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "payment_net_days",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "liquidated_damages_present",
+   "outcome": "false alarm",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "taxes_excluded",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "taxes_excluded",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "quote_expires",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "price_can_move",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "tariff_pass_through",
+   "outcome": "false alarm",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "freight_extra",
+   "outcome": "correct",
+   "confidence": 0.75,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "payment_net_days",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "warranty",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "liquidated_damages_present",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "taxes_excluded",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "liquidated_damages_present",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "lead_time",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "liquidated_damages_present",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "bid_price_usd",
+   "outcome": "correct",
+   "confidence": 0.9,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "lead_time",
+   "outcome": "correct",
+   "confidence": 0.85,
+   "doc_needs_person": true
+  },
+  {
+   "set": "blind3",
+   "field": "liquidated_damages_present",
+   "outcome": "correct",
+   "confidence": 0.8,
+   "doc_needs_person": true
+  }
+ ]
+}
