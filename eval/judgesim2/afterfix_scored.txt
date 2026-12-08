@@ -1,0 +1,43 @@
+OK  e_bharat_inr.md      bid_price            key=4875000  got=4875000.0
+OK  e_bharat_inr.md      currency             key=INR  got=INR
+OK  e_bharat_inr.md      validity             key={'days': 60}  got={'days': 60}
+OK  e_bharat_inr.md      price_basis          key=index_linked  got=index_linked
+OK  e_bharat_inr.md      lead_time            key={'min_weeks': 16, 'max_weeks': 18, 'from': 'order'}  got={'min_weeks': 16.0, 'max_weeks': 18.0, 'from': 'order'}
+OK  e_bharat_inr.md      liquidated_damages   key=present  got=present
+OK  e_bharat_inr.md      payment_deposit_pct  key=10  got=10
+OK  e_bharat_inr.md      taxes_excluded       key=True  got=True
+OK  e_bharat_inr.md      exclusions           key=['installation', 'unloading']  got=['installation', 'unloading']
+XX  e_bharat_inr.md      warranty_months      key=18  got=12.0
+OK  f_northstar_gen.txt  bid_price            key=412600  got=412600.0
+OK  f_northstar_gen.txt  currency             key=USD  got=USD
+OK  f_northstar_gen.txt  validity             key={'days': 90}  got={'days': 90}
+OK  f_northstar_gen.txt  price_basis          key=firm  got=firm
+OK  f_northstar_gen.txt  lead_time            key={'min_weeks': 34, 'max_weeks': 34, 'from': 'order'}  got={'min_weeks': 34.0, 'max_weeks': 34.0, 'from': 'order'}
+OK  f_northstar_gen.txt  liquidated_damages   key=not stated  got=not stated
+OK  f_northstar_gen.txt  payment_deposit_pct  key=25  got=25
+OK  f_northstar_gen.txt  taxes_excluded       key=True  got=True
+OK  f_northstar_gen.txt  exclusions           key=['fuel', 'installation', 'start-up']  got=['fuel', 'installation', 'start-up']
+OK  f_northstar_gen.txt  warranty_months      key=24  got=24.0
+OK  g_ridgeline_xfmr.md  bid_price            key=2310000  got=2310000.0
+OK  g_ridgeline_xfmr.md  currency             key=USD  got=USD
+OK  g_ridgeline_xfmr.md  validity             key={'days': 30}  got={'days': 30}
+OK  g_ridgeline_xfmr.md  price_basis          key=index_linked  got=index_linked
+OK  g_ridgeline_xfmr.md  lead_time            key={'min_weeks': 110, 'max_weeks': 120, 'from': 'drawing approval'}  got={'min_weeks': 110.0, 'max_weeks': 120.0, 'from': 'drawing approval'}
+OK  g_ridgeline_xfmr.md  liquidated_damages   key=present  got=present
+OK  g_ridgeline_xfmr.md  payment_deposit_pct  key=15  got=15
+OK  g_ridgeline_xfmr.md  taxes_excluded       key=False  got=False
+OK  g_ridgeline_xfmr.md  exclusions           key=['field testing', 'oil filling', 'rigging']  got=['field testing', 'oil filling', 'rigging']
+OK  g_ridgeline_xfmr.md  warranty_months      key=60  got=60.0
+OK  g_ridgeline_xfmr.md  losses_kw            key={'no_load': 38.5, 'load': 212.0}  got={'no_load': 38.5, 'load': 212.0}
+OK  h_cobalt_ups.md      bid_price            key=687300  got=687300.0
+OK  h_cobalt_ups.md      currency             key=USD  got=USD
+OK  h_cobalt_ups.md      validity             key={'date': '2027-01-15'}  got={'expires': '2027-01-15'}
+OK  h_cobalt_ups.md      price_basis          key=price_at_shipment  got=price_at_shipment
+OK  h_cobalt_ups.md      lead_time            key={'min_weeks': 20, 'max_weeks': 24, 'from': 'order'}  got={'min_weeks': 20.0, 'max_weeks': 24.0, 'from': 'order'}
+OK  h_cobalt_ups.md      liquidated_damages   key=refused  got=refused
+OK  h_cobalt_ups.md      payment_deposit_pct  key=0  got=0
+OK  h_cobalt_ups.md      taxes_excluded       key=True  got=True
+OK  h_cobalt_ups.md      exclusions           key=['batteries', 'freight', 'start-up']  got=['batteries', 'freight', 'start-up']
+OK  h_cobalt_ups.md      warranty_months      key=12  got=12.0
+
+40 of 41 fields right

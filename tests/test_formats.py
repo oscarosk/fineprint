@@ -139,3 +139,21 @@ def test_judge_style_layouts(tmp_path):
     wb.save(x)
     T = {t["type"]: t["value"] for t in read_terms(str(x), use_llm=False).result["terms"]}
     assert T["bid_price"]["amount"] == 1243750 and T["taxes_excluded"]["excluded"]
+
+
+def test_judge_style_layouts_2(tmp_path):
+    """Wording from judge-style test 2: words between 'total' and 'price', acceptance window, firm wording, tax 'is not included'."""
+    from fineprint.specialists import read_terms
+    p = tmp_path / "e.md"
+    p.write_text("Offer dated 01.12.2026\nTotal Ex-works price: Rs. 48,75,000/-\nGST @ 18% extra as applicable.\n"
+                 "Delivery: 16-18 weeks from the date of receipt of techno-commercially clear PO.\n"
+                 "Unloading and installation at site are not in our scope.\n", encoding="utf-8")
+    T = {t["type"]: t["value"] for t in read_terms(str(p), use_llm=False).result["terms"]}
+    assert T["bid_price"]["amount"] == 4875000 and T["bid_price"]["currency"] == "INR"
+    assert T["lead_time"]["min_weeks"] == 16 and set(T["exclusion"]["items"]) >= {"unloading", "installation"}
+    q = tmp_path / "f.txt"
+    q.write_text("Equipment as specified ............................ $412,600.00\n\nThis proposal is firm (no escalation) and may be "
+                 "accepted within ninety (90) days.\nApplicable sales tax is not included.\n", encoding="utf-8")
+    T = {t["type"]: t["value"] for t in read_terms(str(q), use_llm=False).result["terms"]}
+    assert T["bid_price"]["amount"] == 412600 and T["quote_validity"]["days"] == 90
+    assert T["price_basis"]["basis"] == "firm" and T["taxes_excluded"]["excluded"]

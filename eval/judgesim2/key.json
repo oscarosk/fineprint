@@ -1,0 +1,50 @@
+{
+  "written": "2026-12-08 ~20:55 IST, before the documents were run. Developer-written judge-style test 2: Indian rupee quote, generator, transformer with loss guarantees, UPS; wording not used in development. Not independent.",
+  "bids": {
+    "e_bharat_inr.md": {
+      "bid_price": 4875000, "currency": "INR",
+      "validity": {"days": 60},
+      "price_basis": "index_linked",
+      "lead_time": {"min_weeks": 16, "max_weeks": 18, "from": "order"},
+      "liquidated_damages": "present",
+      "payment_deposit_pct": 10,
+      "taxes_excluded": true,
+      "exclusions": ["unloading", "installation"],
+      "warranty_months": 18
+    },
+    "f_northstar_gen.txt": {
+      "bid_price": 412600, "currency": "USD",
+      "validity": {"days": 90},
+      "price_basis": "firm",
+      "lead_time": {"min_weeks": 34, "max_weeks": 34, "from": "order"},
+      "liquidated_damages": "not stated",
+      "payment_deposit_pct": 25,
+      "taxes_excluded": true,
+      "exclusions": ["fuel", "start-up", "installation"],
+      "warranty_months": 24
+    },
+    "g_ridgeline_xfmr.md": {
+      "bid_price": 2310000, "currency": "USD",
+      "validity": {"days": 30},
+      "price_basis": "index_linked",
+      "lead_time": {"min_weeks": 110, "max_weeks": 120, "from": "drawing approval"},
+      "liquidated_damages": "present",
+      "payment_deposit_pct": 15,
+      "taxes_excluded": false,
+      "exclusions": ["rigging", "oil filling", "field testing"],
+      "warranty_months": 60,
+      "losses_kw": {"no_load": 38.5, "load": 212.0}
+    },
+    "h_cobalt_ups.md": {
+      "bid_price": 687300, "currency": "USD",
+      "validity": {"date": "2027-01-15"},
+      "price_basis": "price_at_shipment",
+      "lead_time": {"min_weeks": 20, "max_weeks": 24, "from": "order"},
+      "liquidated_damages": "refused",
+      "payment_deposit_pct": 0,
+      "taxes_excluded": true,
+      "exclusions": ["batteries", "start-up", "freight"],
+      "warranty_months": 12
+    }
+  }
+}

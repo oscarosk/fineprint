@@ -34,7 +34,8 @@ def _fz(word: str) -> str:
 
 EVENTS = {"installation": "installation", "install": "installation", "commissioning": "commissioning", "startup": "start-up",
           "start-up": "start-up", "energization": "energization", "energisation": "energization",
-          "initial operation": "initial operation", "first use": "first use", "shipment": "shipment", "delivery": "delivery"}
+          "initial operation": "initial operation", "first use": "first use", "shipment": "shipment", "delivery": "delivery",
+          "supply": "shipment", "dispatch": "shipment"}
 EVENT_RE = "(" + "|".join(_fz(e) for e in sorted(EVENTS, key=len, reverse=True)) + ")"
 
 
@@ -111,7 +112,7 @@ def _sentences(doc: Document):
 
 _LABEL = re.compile(r"^\s*[-*]?\s*\**[A-Za-z][A-Za-z0-9 /()&'-]{1,40}\**\s*:\s*\S")
 _END = re.compile(r"(?<!\bU\.S)(?<!\b[A-Z])(?<!\bNo)(?<!\be\.g)(?<!\bi\.e)(?<!\bInc)(?<!\bCo)(?<!\bvs)"
-                  r"(?<!\bMfg)(?<!\bCorp)(?<!\bLtd)(?<!\bLLC)(?<!\bBros)(?<!\bDept)(?<!\bSt)(?<!\bArt)(?<!\bSec)[.;](\s|$)")
+                  r"(?<!\bMfg)(?<!\bCorp)(?<!\bLtd)(?<!\bLLC)(?<!\bBros)(?<!\bDept)(?<!\bSt)(?<!\bArt)(?<!\bSec)(?<!\bRs)(?<!\bNos)(?<!\bapprox)[.;](\s|$)")
 
 
 US_STATES = r"\b(?:A[LKZR]|C[AOT]|DE|FL|GA|HI|I[DLNA]|K[SY]|LA|M[EDAINSOT]|N[EVHJMYCD]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[TA]|W[AVIY])\b"
@@ -282,8 +283,8 @@ def extract(doc: Document) -> list[Term]:
         sec = re.search(r"within\s+" + NUM + PAREN + r"\s*days\s+to\s+secure\s+(?:the\s+)?(?:rates|prices|pricing)", s, re.I)
         if sec:
             add(TermType.QUOTE_VALIDITY, {"days": int(_n(sec.group(1)))}, f"Quote valid {int(_n(sec.group(1)))} days", page, line, s, 0.8)
-        m = re.search(r"(?:valid|validity|expire[sd]?|open for acceptance|good for|guaranteed for|firm for)\D{0,40}?" + NUM + PAREN + r"\s*(?:calendar\s+)?days", s, re.I)
-        if m and not md and (re.search(r"quot|proposal|offer|price|pricing", low) or re.match(r"\s*validity\s*:", low) or re.search(r"\bvalidity\s*:\s*\d", low)):
+        m = re.search(r"(?:valid|validity|expire[sd]?|open for acceptance|good for|guaranteed for|firm for|accepted within|acceptance within)\D{0,40}?" + NUM + PAREN + r"\s*(?:calendar\s+)?days", s, re.I)
+        if m and not md and (re.search(r"quot|proposal|offer|price|pricing|\bbid\b", low) or re.match(r"\s*validity\s*:", low) or re.search(r"\bvalidity\s*:\s*\d", low)):
             days = int(_n(m.group(1)))
             add(TermType.QUOTE_VALIDITY, {"days": days}, f"Quote valid {days} days", page, line, s, 0.9)
 
@@ -296,7 +297,8 @@ def extract(doc: Document) -> list[Term]:
                        r"(?:may|can) update this quote or pricing|pric\w*[^.]{0,60}subject to (?:the |our )?(?:attached )?(?:escalation|price adjustment) polic|"
                        r"right to adjust pric\w*|prices? invoiced[^.]{0,60}may vary", low):
             add(TermType.PRICE_BASIS, {"basis": "seller_revisable"}, "Seller may revise the price before delivery", page, line, s, 0.85)
-        elif re.search(r"\bfirm\b.{0,40}\b(?:price|pricing)|(?:price|prices|pricing) (?:quoted )?(?:is|are) (?:firm|guaranteed)", low) and "provided" not in low[:20]:
+        elif re.search(r"\bfirm\b.{0,40}\b(?:price|pricing)|(?:price|prices|pricing) (?:quoted )?(?:is|are) (?:firm|guaranteed)|"
+                       r"(?:proposal|quotation|quote|offer|bid) (?:is|are) firm\b|\bno escalation\b|\bnot subject to escalation\b", low) and "provided" not in low[:20]:
             fm = re.search(r"firm .{0,30}?" + NUM + PAREN + r"\s*(days|months)", s, re.I)
             val = {"basis": "firm"}
             if fm:
@@ -338,7 +340,7 @@ def extract(doc: Document) -> list[Term]:
         # Lead time: "50-55 weeks from order acknowledgement", "14 months from drawing approval", "16-18 weeks ARO".
         if not re.search(r"drawings? (?:will be|are|is) (?:typically )?(?:submitted|supplied|provided)|approval drawings?\s+\d|"
                          r"instruction books|field service|notice|cancel|restock|storage|shop drawings|provide [\w\" ]{0,30}drawings", low):
-            lt = (re.search(NUM + PAREN + r"\s*(?:-|–|to)\s*" + NUM + PAREN + r"\s*(weeks?|wks?\.?|months?)\s*(?:ARO|after receipt of (?:the )?(?:purchase )?order|from (?:the )?(?:receipt of )?(?:purchase )?order|from (?:the )?receipt of (?:[\w-]+ ){1,3}(?:purchase )?order|from (?:the )?(?:date of )?(?:the )?PO\b|from order acknowledg\w*|after order acknowledg\w*|from (?:the )?drawing approval|after (?:the )?(?:receipt of )?approved drawings|from (?:the )?(?:release|approval))", s, re.I)
+            lt = (re.search(NUM + PAREN + r"\s*(?:-|–|to)\s*" + NUM + PAREN + r"\s*(weeks?|wks?\.?|months?)\s*(?:ARO|after receipt of (?:the )?(?:purchase )?order|from (?:the )?(?:receipt of )?(?:purchase )?order|from (?:the )?receipt of (?:[\w-]+ ){1,3}(?:purchase )?order|from (?:the )?(?:date of )?(?:the )?PO\b|from (?:the )?date of receipt of (?:[\w-]+ ){0,3}(?:purchase )?(?:order|PO)\b|after (?:the )?approval of (?:the )?drawings|from order acknowledg\w*|after order acknowledg\w*|from (?:the )?drawing approval|after (?:the )?(?:receipt of )?approved drawings|from (?:the )?(?:release|approval))", s, re.I)
                   or re.search(r"(?:delivery|lead) time[^.:]{0,40}?(?:from|after) (?:the )?(drawing approval|order|receipt of order|order acknowledg\w*)\s*[:\-]?\s*" + NUM + PAREN + r"\s*(weeks?|months?)", s, re.I))
             if lt:
                 g = lt.groups()
@@ -363,7 +365,7 @@ def extract(doc: Document) -> list[Term]:
                     f"Ready to ship {dd}" if "deliver" not in sd.group(0).lower() else f"Delivery {dd}", page, line, s, 0.85)
         if not any(t.type == TermType.LEAD_TIME for t in terms):
             m4 = re.search(NUM + PAREN + r"\s*(weeks?|months?)\s+(?:after|from)\s+(?:the\s+)?(?:receipt of\s+)?(approved drawings|drawing approval|"
-                           r"order acknowledg\w*|(?:receipt of\s+)?(?:the\s+)?(?:purchase\s+)?order|ARO|PO)\b", s, re.I)
+                           r"order acknowledg\w*|(?:receipt of\s+)?(?:(?:the|an?)\s+)?(?:[\w-]+\s+){0,2}?(?:purchase\s+)?order|ARO|PO)\b", s, re.I)
             if m4 and re.search(r"ship|deliver|lead|ready|readiness", low) and not re.search(r"notice|cancel|restock|storage|warrant", low):
                 f = 4.345 if m4.group(2).lower().startswith("month") else 1.0
                 w = round(_n(m4.group(1)) * f, 1)
@@ -399,7 +401,7 @@ def extract(doc: Document) -> list[Term]:
             add(TermType.ORIGIN, {"place": om.group(1).strip(" ,."), "country": _country(om.group(1))},
                 f"Ships from {om.group(1).strip(' ,.')}", page, line, s, 0.8)
 
-        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}(?:tax|gst)|tax(?:es)?(?: and duties)? (?:are )?(?:extra|excluded)|tax(?:es)? (?:are )?not included|^\s*(?:sales )?tax(?:es)?\s*[:|]?\s+(?:excluded|extra|not included)\s*\.?$|excludes all applicable[^.]{0,60}tax|(?:excluding|excl\.?|plus|\+)\s*(?:the\s+)?gst|\bgst\b[^.]{0,20}(?:extra|as applicable|payable extra)", low):
+        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}(?:tax|gst)|tax(?:es)?(?: and duties)? (?:are )?(?:extra|excluded)|tax(?:es)? (?:are |is )?not included|^\s*(?:sales )?tax(?:es)?\s*[:|]?\s+(?:excluded|extra|not included)\s*\.?$|excludes all applicable[^.]{0,60}tax|(?:excluding|excl\.?|plus|\+)\s*(?:the\s+)?gst|\bgst\b[^.]{0,20}(?:extra|as applicable|payable extra)", low):
             add(TermType.TAXES_EXCLUDED, {"excluded": True}, "Taxes are not included in the price", page, line, s, 0.85)
 
         # Delivery term. What matters to the buyer is who pays the main freight: delivered terms (DAP, DDP, CPT, CIF, FOB jobsite or
@@ -439,12 +441,12 @@ def extract(doc: Document) -> list[Term]:
                 add(TermType.FREIGHT_TERM, v, "Freight " + ("prepaid and added to the invoice: buyer pays" if buyer else "prepaid by the seller: included"),
                     page, line, s, 0.75)
 
-        wm = list(re.finditer(NUM + PAREN + r"\s*(months?|years?)\s+(?:from|after)\s+(?:the\s+)?(?:" + _fz("date") + r"\s+of\s+)?(?:the\s+)?(?:first\s+(?=energi|operation|commission))?"
+        wm = list(re.finditer(NUM + PAREN + r"\s*(months?|years?)(?:\s+(?!from\b|after\b)[\w&]+){0,3}?\s+(?:from|after)\s+(?:the\s+)?(?:" + _fz("date") + r"\s+of\s+)?(?:the\s+)?(?:first\s+(?=energi|operation|commission))?"
                               + EVENT_RE, s, re.I))
         prv = sents[i - 1][2].lower() if i > 0 and sents[i - 1][0] == page else ""
         cap_w = re.search(r"not (?:to )?exceed\s+" + NUM + PAREN + r"\s*(months?|years?)\s+(?:from|after)\s+(?:the\s+)?(?:" + _fz("date") + r"\s+of\s+)?"
                           r"(?:the\s+)?(" + _fz("shipment") + "|" + _fz("delivery") + ")", s, re.I)
-        if wm and ("warrant" in low or "warrant" in prv):
+        if wm and ("warrant" in low or "warrant" in prv or re.match(r"\s*(?:\d+\.\s*)?guarantee(?: period)?\s*:", low)):
             rule = {"whichever": "later" if re.search(r"\blater\b", low) else "first"}
             if cap_w:
                 rule["from_shipment_months"] = _n(cap_w.group(1)) * (12 if cap_w.group(2).lower().startswith("year") else 1)
@@ -535,7 +537,7 @@ def extract(doc: Document) -> list[Term]:
                 add(TermType.GUARANTEED_LOSSES, {"kind": key, "kw": float(lm.group(1).replace(",", ""))},
                     f"Guaranteed {key.replace('_', '-')} losses {lm.group(1)} kW", page, line, s, 0.85)
 
-        m = (re.search(r"(?:total|lump[- ]sum|bid|quoted|contract|unit|base|net|selling|extended)\s+price[^0-9$₹]{0,25}" + MONEY_RE, s, re.I)
+        m = (re.search(r"(?:total|lump[- ]sum|bid|quoted|contract|unit|base|net|selling|extended)(?:\s+[\w-]+){0,2}?\s+price[^0-9$₹]{0,25}" + MONEY_RE, s, re.I)
              or re.search(r"(?:base|extended|total)\s+price\b.{0,240}?\b1\s+" + MONEY_RE + r"\s+(?:US\$|USD\s?|\$)\s?\1\b", s, re.I))
         threshold = re.search(r"\bif\b[^.]{0,60}(?:price|value|amount)[^.]{0,20}(?:is|exceeds?)|or more\b|or less\b|\bexceed|minimum|"
                               r"less than|greater than|\bprice\b[^.]{0,30}\bmeans\b|\bper (?:po|order|invoice)\b|\bfee of\b|\bcharge of\b|\bup to\b", low)
@@ -562,12 +564,16 @@ def extract(doc: Document) -> list[Term]:
                 add(TermType.BID_PRICE, {"amount": float(amount.replace(",", "")), "currency": cur, "label": label},
                     f"{'Bid form amount' if label == 'bid amount' else label.capitalize()} {cur} {amount}", page, line, s, 0.85)
 
-        if re.search(r"\b(?:excluded|not included|excludes|by others|not part of this (?:quote|proposal))\b", low) and not re.search(r"tax", low):
+        if re.search(r"\b(?:excluded|not included|excludes|by others|not part of this (?:quote|proposal)|not in (?:our|the seller'?s|the vendor'?s|the supplier'?s) scope|"
+                     r"(?:owner|buyer|purchaser|customer) to (?:furnish|provide|supply))\b", low) and not re.search(r"tax", low):
             # bulleted lists run together into one sentence: read only the bullet that says what is excluded
             clauses = [c for c in re.split(r"[\uf0b7\uf0d7\uf0a7•▪●■]", low)
-                       if re.search(r"\b(?:excluded|not included|excludes|by others|not part of this (?:quote|proposal))\b", c)] or [low]
+                       if re.search(r"\b(?:excluded|not included|excludes|by others|not part of this (?:quote|proposal)|not in (?:our|the seller'?s|the vendor'?s|the supplier'?s) scope|"
+                                    r"(?:owner|buyer|purchaser|customer) to (?:furnish|provide|supply))\b", c)] or [low]
             parts = [x for x in re.split(r"[,;]", " ".join(clauses)) if not (re.search(r"\bincluded\b", x) and "not included" not in x)]
-            items = re.findall(r"(freight|shipping|rigging|off-?loading|unloading|start-?up|commissioning|installation|field (?:service|testing)|spare parts|training|storage)", " ".join(parts))
+            items = re.findall(r"(freight|shipping|rigging|off-?loading|unloading|start-?up|commissioning|installation|field (?:service|testing)|spare parts|training|storage|"
+                               r"\bfuel\b|batter(?:y|ies)|oil filling)", " ".join(parts))
+            items = ["batteries" if x.startswith("batter") else x for x in items]
             if items:
                 add(TermType.EXCLUSION, {"items": sorted(set(items))}, "Not included: " + ", ".join(sorted(set(items))), page, line, s, 0.8)
     if not any(t.type == TermType.BID_PRICE for t in terms):
@@ -587,6 +593,13 @@ def extract(doc: Document) -> list[Term]:
             found = [(pg, ln, x, mm.group(1) or "", mm.group(2)) for pg, ln, x in doc.iter_lines()
                      if (mm := re.match(r"(?:\s*\d+\s{2,})?\s*(?:grand )?total(?: price| bid| amount)?\s*(?:\((US\$|USD|INR)\))?\s{2,}"
                                         r"(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{2})?)\s*$", x, re.I))]
+        if not found:  # one priced line and no label: "Equipment as specified ........ $412,600.00", "| Transformer, delivered on pad | $2,310,000 |"
+            cand = [(pg, ln, x, mm.group(1), mm.group(2)) for pg, ln, x in doc.iter_lines()
+                    if (mm := re.search(r"(US\$|USD\s?|\$)\s?(\d{1,3}(?:,\d{3})+(?:\.\d{2})?)\s*\|?\s*$", x))
+                    and (re.search(r"\.{5,}|\|", x)) and float(mm.group(2).replace(",", "")) >= 10000
+                    and not re.search(r"insur|liabilit|bond|damage|limit|per (?:day|week|month)|cap\b|deposit|minimum|tax", x, re.I)]
+            if len({c[4] for c in cand}) == 1:
+                found = cand[:1]
         if found:
             pg, ln, x, sym, amount = found[-1]
             cur = "INR" if re.search(r"INR|Rs|₹", sym) or re.search(r"\b(?:INR|Rs\.?)\b|₹|lakh|crore", doc.text[:4000]) else "USD"
