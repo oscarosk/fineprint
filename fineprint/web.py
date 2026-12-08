@@ -64,7 +64,14 @@ def payload(project_path: str, package_id: str, use_llm: bool = False, hide: str
     brief["result"].pop("level", None)  # already in "level"
     from fineprint.money import localize
     docs = localize(docs, lv.result.get("currency", "USD"))
-    out = {"package": package_id, "vendors": [b["vendor"] for b in pkg["bids"]],
+    from fineprint.prequal import prequalify_vendor
+    pq = prequalify_vendor([str(base / b["file"]) for b in pkg["bids"]], vendors=[b["vendor"] for b in pkg["bids"]],
+                           award_date=pkg.get("award_date"))
+    from fineprint.leadtime import forecast_lead_time
+    lt = forecast_lead_time([str(base / b["file"]) for b in pkg["bids"]], vendors=[b["vendor"] for b in pkg["bids"]],
+                            award_date=pkg.get("award_date"), need_by=pkg.get("need_on_site"),
+                            transit_weeks=round(pkg["transit_days"] / 7, 1) if pkg.get("transit_days") else None)
+    out = {"package": package_id, "prequal": pq.model_dump(mode="json"), "leadtime": lt.model_dump(mode="json"), "vendors": [b["vendor"] for b in pkg["bids"]],
            "files": [Path(b["file"]).name for b in pkg["bids"]],
            "documents": docs, "level": lv.model_dump(mode="json"), "brief": brief, "scope": sc.model_dump(mode="json"), "sheet_md": sheet,
            "mode": "rules + model" if use_llm else "rules only", "seconds": round(time.time() - t0, 2)}
@@ -171,6 +178,26 @@ def _parse_multipart(content_type: str, body: bytes) -> tuple[list[tuple[str, st
     return files, form
 
 
+_RUNS: dict[str, int] = {}
+
+
+def hosted_model_on() -> bool:
+    """On the hosted copy, the model reader may be switched on for uploads with FINEPRINT_HOSTED_LLM=1 and an API key,
+    within a daily cap of uploads (FINEPRINT_LLM_DAILY_RUNS, default 150: about $1 a day at Claude Haiku 5.5 prices).
+    Past the cap, uploads are read by rules only, and the page says so."""
+    if not (os.getenv("FINEPRINT_HOSTED_LLM") and os.getenv("ANTHROPIC_API_KEY")):
+        return False
+    from datetime import date as _date
+    return _RUNS.get(_date.today().isoformat(), 0) < int(os.getenv("FINEPRINT_LLM_DAILY_RUNS", "150"))
+
+
+def _count_run() -> None:
+    from datetime import date as _date
+    k = _date.today().isoformat()
+    _RUNS.clear() if k not in _RUNS else None
+    _RUNS[k] = _RUNS.get(k, 0) + 1
+
+
 def make_handler(use_llm: bool = False):
     class Handler(BaseHTTPRequestHandler):
         server_version = "fineprint"
@@ -194,7 +221,7 @@ def make_handler(use_llm: bool = False):
             path = self.path.split("?")[0]
             if path in ("/", "/index.html"):
                 html = PAGE.read_text(encoding="utf-8").replace("/*FINEPRINT_CONFIG*/", "window.FP_CONFIG = " + json.dumps(
-                    {"live": True, "samples": SAMPLES, "model": use_llm,
+                    {"live": True, "samples": SAMPLES, "model": use_llm or hosted_model_on(),
                      "hosted": bool(os.getenv("FINEPRINT_HOSTED"))}) + ";")
                 self._send(200, html.encode("utf-8"), "text/html; charset=utf-8")
             elif path.startswith("/api/sample"):
@@ -231,7 +258,10 @@ def make_handler(use_llm: bool = False):
             if "multipart/form-data" not in ctype:
                 return self._json({"error": "Send the quotes as a form upload."}, 400)
             files, form = _parse_multipart(ctype, self.rfile.read(n))
-            self._json(compare(files, form, use_llm=use_llm))
+            on = use_llm or hosted_model_on()
+            if on and not use_llm:
+                _count_run()
+            self._json(compare(files, form, use_llm=on))
 
     return Handler
 

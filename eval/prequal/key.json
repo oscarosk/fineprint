@@ -1,0 +1,20 @@
+{
+  "written": "2026-12-08 ~19:00 IST, before any pre-qualification code existed, by the developer reading each bid (not independent; see PROTOCOL.md)",
+  "check": "terms_position: whose terms the bid says govern. own = the bid says the seller's terms apply, govern or are incorporated; accepts_buyer = the bid says it agrees to the buyer's contract terms; both = it says both (a conflict a person must settle); silent = neither.",
+  "bids": {
+    "eval/blind/docs/border_states.pdf": {"terms_position": "own", "where": "p2: 'To access Border States Terms and Conditions of Sale, please go to'"},
+    "eval/blind/docs/rexel.pdf": {"terms_position": "own", "where": "p7: 'All sales are subject to Rexel's Terms & Conditions of Sale'"},
+    "eval/blind/docs/wesco.pdf": {"terms_position": "own", "where": "p1: 'By accepting this quotation and/or placing an order, you agree that the Wesco terms and conditions'"},
+    "eval/blind/docs/western_united.pdf": {"terms_position": "silent"},
+    "eval/blind2/docs/Blanchard.pdf": {"terms_position": "own", "where": "p4: 'Terms and Conditions' section of Blanchard Machinery Company"},
+    "eval/blind2/docs/EPS.pdf": {"terms_position": "silent", "where": "only a blank buyer acceptance line"},
+    "eval/blind2/docs/PowerSecure.pdf": {"terms_position": "silent", "where": "deposit-acceptance condition, no terms of sale invoked"},
+    "eval/blind3/docs/H1.pdf": {"terms_position": "own", "where": "p7: 'included by reference to this agreement and supersede any other terms'"},
+    "eval/blind3/docs/H2.pdf": {"terms_position": "own", "where": "p4: Cummins planned maintenance agreement terms 'shall constitute the entire agreement'"},
+    "eval/blind3/docs/H3.pdf": {"terms_position": "own", "where": "p1: 'This agreement is subject to our full Terms and Conditions'"},
+    "eval/blind3/docs/T1.pdf": {"terms_position": "both", "where": "p3: Howard terms 'shall apply'; p6: 'The Material man agrees to the terms and conditions of the Document 00531'"},
+    "eval/blind3/docs/T2.pdf": {"terms_position": "both", "where": "p2: 'agrees to the terms and conditions of the Document 00531'; p5: 'GE Standard terms-PGE2023'"},
+    "eval/blind3/docs/T3.pdf": {"terms_position": "both", "where": "p3: 'agrees to the terms and conditions of the Document 00531 - MATERIALS CONTRACT. *per attached'"},
+    "eval/blind3/docs/T4.pdf": {"terms_position": "accepts_buyer", "where": "p3: 'The Materialman agrees to the terms and conditions of the Document 00531'"}
+  }
+}

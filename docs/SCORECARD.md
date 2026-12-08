@@ -12,6 +12,7 @@ It gives no score: that is for the judges.
 | **Blind test**: four real competing distributor quotes and the city's actual award (Glenwood Springs 2026-05Q); key committed before the first run | `python eval/blind/run.py`, `eval/blind/RESULTS.md` | first run 23% recall, 0 wrong values; after general fixes (not blind) 22 of 22, 7 of 8 warnings; provisional award **Wesco = the city's award** |
 | **Second blind test**: three real standby-generator quotes (Town of Bluffton, SC); answer key written by a separate agent that never saw the code, committed with the scorer before the run | `python eval/blind2/run.py`, `eval/blind2/RESULTS.md` | first run 18% recall, 2 wrong, 0 false alarms; after general fixes (not blind) 20 of 22, 0 wrong; provisional leader **= the town's approved bid** |
 | **Third blind test**: Hamburg Township, MI (3 generator-service quotes, board award) and Tupelo Water & Light, MS (4 scanned bids for a 161 kV transformer, engineer's recommendation); independent key committed with the scorer before the run | `python eval/blind3/run.py`, `eval/blind3/RESULTS.md` | first run **precision 47%, recall 23%, 7 wrong**; after general fixes (not blind) 21 right, 1 wrong, precision 88% |
+| Pre-qualification, whose terms govern, on the same 14 real bids; developer key written before the code (**not blind**) | `python eval/prequal/run.py`, `eval/prequal/RESULTS.md` | 14 of 14 first run; 2 of 2 on two real proposals not used to write the rules |
 | Sample package, hand-labelled | `python eval/run_eval.py` | 28 of 28 terms, 6 of 6 checks |
 | Eight bids in four formats (PDF, Excel, Word, text) | `pytest tests/test_formats.py` | every bid shown, no silent drop |
 
@@ -31,6 +32,9 @@ to a person, never guessed.
 | True cost as a range, and the index rise at which the winner changes, in plain money | same deal sheet |
 | Arrival date per bid, lateness priced with your cost of delay | `--need-by 2027-09-15 --delay-cost 50000` |
 | **What to negotiate**, ranked by money, and the smallest concession that changes the award | "Negotiate before you sign" section |
+| **Can each bidder be awarded?** Whose terms govern, quote open at award, exceptions, insurance, bonding, licence, signature, the RFQ's requirements, and a name screen against a sanctions list you supply | `fineprint prequal bids/*.pdf --award-by 2026-03-10 --list sdn.csv` |
+| **When will it really arrive?** Each quoted lead time against the public market range (cited), P10/P50/P90 planning weeks, arrival dates, which point misses the need-by date | `fineprint leadtime bids/*.pdf --award-by 2026-03-10 --need-by 2027-01-15` |
+| **Bids to an award memo in one call**: cost leader, whether it can be awarded, the next bidder if it is on hold, what to settle | `fineprint award bids/*.pdf --award-by 2026-03-10` |
 | A draft letter per vendor (quotes only its own words) and a calendar of action dates | `--letters out/ --calendar dates.ics` |
 | Works on the files buyers actually have: PDF, Excel, CSV, Word, a folder, an RFQ | `fineprint compare bids/` |
 

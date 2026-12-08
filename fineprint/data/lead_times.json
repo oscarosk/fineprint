@@ -1,0 +1,176 @@
+{
+ "_about": "Public market lead-time references, weeks from order, compiled 2026-12-08 from the sources named on each row. They are what the market reported, not Fine Print's estimates; each row keeps its source, date and exact scope. Refresh this file as new surveys come out.",
+ "categories": {
+  "lv_switchgear": {
+   "label": "low-voltage switchgear and switchboards (600 V class)",
+   "match": "(?:low[- ]voltage|\\b480\\s*V|\\b600\\s*V|\\bLV\\b).{0,40}(?:switchgear|switchboard)|(?:switchgear|switchboard).{0,40}(?:low[- ]voltage|\\b480\\s*V|\\b600\\s*V)|\\bUL\\s*1558\\b|\\bUL\\s*891\\b|switchboard",
+   "refs": [
+    {
+     "low": 20,
+     "high": 44,
+     "what": "standard switchgear, 2026",
+     "source": "eCommerce Fastlane, 'Electrical Panel Lead Times in 2026' (3 Jun 2026)",
+     "url": "https://ecommercefastlane.com/electrical-panel-lead-times-contractors-facility-managers/"
+    },
+    {
+     "avg": 44,
+     "what": "switchgear, average, Q2 2025 survey",
+     "source": "Wood Mackenzie, 'Mind the gap: tackling supply-chain challenges in the electric T&D sector'",
+     "url": "https://www.woodmac.com/news/opinion/mind-the-gap-tackling-supply-chain-challenges-in-the-electric-td-sector/"
+    }
+   ]
+  },
+  "mv_switchgear": {
+   "label": "medium-voltage switchgear (5-38 kV)",
+   "match": "(?:medium[- ]voltage|\\bMV\\b|\\b(?:5|15|25|27|35|38)\\s*kV).{0,60}(?:switchgear|switch(?:es)?\\b|metal[- ](?:clad|enclosed))|(?:switchgear|metal[- ](?:clad|enclosed)).{0,60}(?:\\b(?:5|15|25|27|35|38)\\s*kV|medium[- ]voltage)",
+   "refs": [
+    {
+     "low": 52,
+     "high": 80,
+     "what": "15 kV class medium-voltage switchgear, from active manufacturer slot reservations, June 2026",
+     "source": "Terrapin Construction Group, as reported by Industrial Sage, 'Switchgear Lead Times 2026'",
+     "url": "https://www.industrialsage.com/switchgear-lead-times-2026/",
+     "kv": [
+      2.4,
+      27
+     ]
+    },
+    {
+     "low": 78,
+     "high": 104,
+     "what": "38 kV class switchgear, 2026",
+     "source": "Industrial Sage, 'Switchgear Lead Times 2026'",
+     "url": "https://www.industrialsage.com/switchgear-lead-times-2026/",
+     "kv": [
+      27.1,
+      38
+     ]
+    }
+   ]
+  },
+  "distribution_transformer": {
+   "label": "distribution and pad-mount transformers",
+   "match": "pad[- ]?mount|distribution transformer|(?:\\b\\d{2,4}\\s*kVA\\b).{0,40}transformer|transformer.{0,40}\\b\\d{2,4}\\s*kVA\\b",
+   "refs": [
+    {
+     "low": 40,
+     "high": 65,
+     "what": "pad-mount distribution transformers, 2026 procurement ranges",
+     "source": "Terrapin Construction Group, as reported by Foley & Lardner",
+     "url": "https://www.foley.com/?p=125261"
+    },
+    {
+     "avg": 30,
+     "what": "distribution transformers, all classes, average, Q2 2025 survey",
+     "source": "Wood Mackenzie, as reported by EEPower (27 Aug 2025)",
+     "url": "https://eepower.com/market-insights/transformer-supply-chain-woes-persist-as-energy-demand-grows/"
+    }
+   ]
+  },
+  "power_transformer": {
+   "label": "power and substation transformers (above about 10 MVA, 69 kV and up)",
+   "match": "(?:power|substation|step[- ]?up|GSU|auto)[- ]?transformer|transformer.{0,60}(?:\\b\\d{2,3}\\s*MVA\\b|\\b(?:69|115|138|161|230|345|500)\\s*kV)|(?:\\b\\d{2,3}\\s*MVA\\b|\\b(?:69|115|138|161|230|345|500)\\s*kV).{0,60}transformer",
+   "refs": [
+    {
+     "avg": 128,
+     "what": "power transformers, average, Q2 2025 survey",
+     "source": "Wood Mackenzie, as reported by EEPower (27 Aug 2025)",
+     "url": "https://eepower.com/market-insights/transformer-supply-chain-woes-persist-as-energy-demand-grows/"
+    },
+    {
+     "low": 104,
+     "high": 156,
+     "what": "power transformers and GSUs, 'sustained lead times of 2 to 3 years', Sept 2025",
+     "source": "Wood Mackenzie, 'Making the connection' executive summary (Sept 2025)",
+     "url": "https://www.powermag.com/wp-content/uploads/2026/01/making-the-connection-executive-summary-september-2025.pdf"
+    },
+    {
+     "avg": 160,
+     "what": "generator step-up transformers, Q1 2026 (above 160 weeks)",
+     "source": "Wood Mackenzie, as reported by Cybernews",
+     "url": "https://cybernews.com/tech/data-center-power-utilities-grid-equipment/"
+    }
+   ]
+  },
+  "generator_small": {
+   "label": "standby diesel generators up to 1,000 kW",
+   "match": "generator|genset|gen[- ]set",
+   "kw_max": 1000,
+   "refs": [
+    {
+     "low": 12,
+     "high": 26,
+     "what": "25-400 kW standby diesel, 2026",
+     "source": "Global Power Supply, 'Generator Lead Times in 2026'",
+     "url": "https://globalpwr.com/blog/generator-lead-times-in-2026",
+     "kw": [
+      25,
+      400
+     ]
+    },
+    {
+     "low": 12,
+     "high": 30,
+     "what": "500-600 kW standby diesel, 2026",
+     "source": "Global Power Supply, 'Generator Lead Times in 2026'",
+     "url": "https://globalpwr.com/blog/generator-lead-times-in-2026",
+     "kw": [
+      500,
+      600
+     ]
+    },
+    {
+     "low": 12,
+     "high": 39,
+     "what": "750-1000 kW standby diesel, 2026",
+     "source": "Global Power Supply, 'Generator Lead Times in 2026'",
+     "url": "https://globalpwr.com/blog/generator-lead-times-in-2026",
+     "kw": [
+      750,
+      1000
+     ]
+    }
+   ]
+  },
+  "generator_large": {
+   "label": "large standby generators above 1,000 kW (data center class)",
+   "match": "generator|genset|gen[- ]set",
+   "kw_min": 1001,
+   "refs": [
+    {
+     "low": 52,
+     "high": 70,
+     "what": "1250-3250 kW standby diesel, 2026",
+     "source": "Global Power Supply, 'Generator Lead Times in 2026'",
+     "url": "https://globalpwr.com/blog/generator-lead-times-in-2026"
+    },
+    {
+     "low": 72,
+     "high": 104,
+     "what": "data center generators, average range",
+     "source": "Stream Data Centers, as reported by pv magazine USA (9 Apr 2025)",
+     "url": "https://pv-magazine-usa.com/2025/04/09/generac-unveils-high-capacity-generator-line-for-data-centers"
+    },
+    {
+     "low": 50,
+     "high": 80,
+     "what": "mid-megawatt diesel generators, through 2026",
+     "source": "Highways Today, 'Standby Power Moves to the Centre of the AI Data Centre Buildout' (12 Aug 2026)",
+     "url": "https://highways.today/2026/08/12/standby-power-ai-data-centre/"
+    }
+   ]
+  },
+  "hv_breaker": {
+   "label": "high-voltage circuit breakers",
+   "match": "(?:high[- ]voltage|\\b(?:69|115|138|161|230|345)\\s*kV).{0,40}(?:circuit )?breaker|(?:circuit )?breaker.{0,40}\\b(?:69|115|138|161|230|345)\\s*kV",
+   "refs": [
+    {
+     "avg": 125,
+     "what": "high-voltage circuit breakers, second half 2025",
+     "source": "Wood Mackenzie, as reported by Cybernews",
+     "url": "https://cybernews.com/tech/data-center-power-utilities-grid-equipment/"
+    }
+   ]
+  }
+ }
+}

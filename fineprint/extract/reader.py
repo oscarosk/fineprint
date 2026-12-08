@@ -27,7 +27,7 @@ def read(doc: Document, use_llm: bool | None = None) -> dict:
     if use_llm is None:
         use_llm = llm.available()
     key = (doc.name, getattr(doc, "kind", "text"), hashlib.sha256(doc.text.encode("utf-8")).hexdigest(), bool(use_llm),
-           llm.MODEL if use_llm else None)
+           llm._model() if use_llm else None)
     if key in _READ:
         out = copy.deepcopy(_READ[key])
         if out["run"].get("llm"):  # no new model call: nothing more to pay

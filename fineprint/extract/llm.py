@@ -50,6 +50,10 @@ If the document states the same term twice with different values (for example a 
 _MEMORY: dict[str, dict] = {}
 
 
+class _Done(Exception):
+    """The local reply is in; skip the cloud call."""
+
+
 def _cache_dir() -> Path | None:
     """Replies are kept so the same document, prompt and model are read once: re-running a comparison is instant and free,
     and gives the same answer. FINEPRINT_NO_CACHE=1 turns the disk copy off (the evals do, so their timings are real)."""
@@ -98,8 +102,34 @@ def _supported(ttype: TermType, value: dict, quote: str) -> bool:
     return True
 
 
+def provider() -> str:
+    """anthropic (default) or local: any OpenAI-compatible server on your own machine, such as Ollama, llama.cpp or vLLM.
+    FINEPRINT_LLM_PROVIDER=local, FINEPRINT_LOCAL_URL (default http://localhost:11434/v1, Ollama's), FINEPRINT_LOCAL_MODEL."""
+    return "local" if os.getenv("FINEPRINT_LLM_PROVIDER", "").lower() in ("local", "ollama", "openai-compatible") else "anthropic"
+
+
+def _model() -> str:
+    return os.getenv("FINEPRINT_LOCAL_MODEL", "qwen3:4b") if provider() == "local" else MODEL
+
+
 def available() -> bool:
-    return bool(os.getenv("ANTHROPIC_API_KEY"))
+    return provider() == "local" or bool(os.getenv("ANTHROPIC_API_KEY"))
+
+
+def _local_call(prompt: str) -> tuple[str, dict]:
+    """One chat completion from a local OpenAI-compatible server. Documents never leave the machine; no cost."""
+    import urllib.request
+    url = os.getenv("FINEPRINT_LOCAL_URL", "http://localhost:11434/v1").rstrip("/") + "/chat/completions"
+    body = json.dumps({"model": _model(), "messages": [{"role": "user", "content": prompt}], "temperature": 0,
+                       "stream": False}).encode("utf-8")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=float(os.getenv("FINEPRINT_LOCAL_TIMEOUT", "600"))) as r:
+        data = json.loads(r.read().decode("utf-8"))
+    choice = (data.get("choices") or [{}])[0]
+    usage = data.get("usage") or {}
+    return (choice.get("message") or {}).get("content", "") or "", {
+        "input_tokens": usage.get("prompt_tokens", 0), "output_tokens": usage.get("completion_tokens", 0),
+        "stop_reason": "max_tokens" if choice.get("finish_reason") == "length" else choice.get("finish_reason")}
 
 
 def _parse(raw: str) -> dict:
@@ -122,10 +152,11 @@ def _parse(raw: str) -> dict:
 def extract(doc: Document) -> tuple[list[Term], dict]:
     """Model reading. Never raises: on any API or parsing problem it returns no terms and says why."""
     t0 = time.time()
-    info = {"model": MODEL, "seconds": 0.0, "cost_usd": 0.0, "dropped_unverified": 0, "error": None,
+    model = _model()
+    info = {"model": model, "provider": provider(), "seconds": 0.0, "cost_usd": 0.0, "dropped_unverified": 0, "error": None,
             "input_tokens": 0, "output_tokens": 0, "truncated_input": len(doc.text) > MAX_CHARS}
     prompt = PROMPT.format(types=[t.value for t in TermType], name=doc.name, text=doc.text[:MAX_CHARS])
-    key = hashlib.sha256(f"{MODEL}\n{prompt}".encode("utf-8")).hexdigest()[:32]
+    key = hashlib.sha256(f"{model}\n{prompt}".encode("utf-8")).hexdigest()[:32]
     hit = _cache_get(key)
     if hit:
         raw = hit["raw"]
@@ -133,6 +164,10 @@ def extract(doc: Document) -> tuple[list[Term], dict]:
                     first_read_cost_usd=hit.get("cost_usd", 0.0), stop_reason=hit.get("stop_reason"))
     else:
         try:
+            if provider() == "local":
+                raw, u = _local_call(prompt)
+                info.update(cached=False, cost_usd=0.0, **u)
+                raise _Done
             import anthropic
 
             client = anthropic.Anthropic()
@@ -141,12 +176,14 @@ def extract(doc: Document) -> tuple[list[Term], dict]:
             info.update(cached=False, input_tokens=msg.usage.input_tokens, output_tokens=msg.usage.output_tokens,
                         cost_usd=round((msg.usage.input_tokens * PRICE_IN + msg.usage.output_tokens * PRICE_OUT) / 1e6, 5),
                         stop_reason=getattr(msg, "stop_reason", None))
+        except _Done:
+            pass
         except Exception as e:  # noqa: BLE001  (missing package, bad key, no credit, rate limit, network)
             info.update(error=f"{type(e).__name__}: {str(e)[:200]}", seconds=round(time.time() - t0, 2))
             return [], info
         if info.get("stop_reason") != "max_tokens":  # a cut-off reply is not kept; the next run asks again
             _cache_put(key, {"raw": raw, "input_tokens": info["input_tokens"], "output_tokens": info["output_tokens"],
-                             "cost_usd": info["cost_usd"], "stop_reason": info["stop_reason"], "model": MODEL})
+                             "cost_usd": info["cost_usd"], "stop_reason": info["stop_reason"], "model": model})
     data = _parse(raw)
     terms, dropped = [], 0
     for t in data.get("terms", []):

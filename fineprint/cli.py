@@ -17,6 +17,12 @@
       --vendors "A,B,C"        vendor names (default: file names)
       --json                   structured output instead of the deal sheet
   fineprint comply <spec> <bid> [...] [--json]     does each bid meet the spec's ratings and standards?
+  fineprint prequal <bid> [...] [--award-by D] [--rfq rfq.pdf] [--list sdn.csv] [--vendors "A,B"] [--json]
+                                                   can we award to each bidder, on what its bid shows?
+  fineprint leadtime <bid> [...] [--award-by D] [--need-by D] [--approval-weeks N] [--json]
+                                                   lead time against the public market: P10/P50/P90 and arrival dates
+  fineprint award <bid> [...] [compare options] [--list sdn.csv] [--json]
+                                                   bids to an award memo: cost, pre-qualification, spec, what to settle
   fineprint terms <document>                       read the commercial terms of one document
   fineprint deadlines <project.json> <package>     dated risks against the schedule
   fineprint level <project.json> <package>         true-cost ranking (JSON)
@@ -25,7 +31,8 @@
   fineprint indices sync <SERIES_ID>               refresh an official index snapshot (needs internet)
   fineprint demo                                   run everything on the bundled sample project
   fineprint web [--port 8765] [--no-browser]       the buyer's page in your browser: drop in quotes, get the deal sheet
-Add --llm to use the optional model reader (needs ANTHROPIC_API_KEY).
+Add --llm to use the optional model reader (needs ANTHROPIC_API_KEY, or FINEPRINT_LLM_PROVIDER=local for a model on your
+own machine through Ollama or any OpenAI-compatible server: documents never leave it).
 """
 from __future__ import annotations
 
@@ -163,6 +170,64 @@ def main(argv: list[str] | None = None) -> int:
     cmd = a[0]
     if cmd == "compare":
         return _compare(a[1:], use_llm)
+    if cmd in ("prequal", "award", "leadtime") and len(a) >= 2:
+        val = {k: None for k in ("--award-by", "--need-by", "--rfq", "--spec", "--list", "--vendors", "--approval-weeks",
+                                 "--transit-weeks", "--category")}
+        files, i = [], 1
+        while i < len(a):
+            if a[i] in val and i + 1 < len(a):
+                val[a[i]] = a[i + 1]
+                i += 2
+                continue
+            if not a[i].startswith("--"):
+                files.append(a[i])
+            i += 1
+        vendors = [v.strip() for v in val["--vendors"].split(",")] if val["--vendors"] else None
+        if cmd == "leadtime":
+            from fineprint.leadtime import forecast_lead_time
+            env = forecast_lead_time(files, vendors=vendors, award_date=val["--award-by"], need_by=val["--need-by"],
+                                     approval_weeks=float(val["--approval-weeks"]) if val["--approval-weeks"] else None,
+                                     transit_weeks=float(val["--transit-weeks"]) if val["--transit-weeks"] else None,
+                                     category=val["--category"])
+            if "--json" in a:
+                _dump(env)
+            else:
+                for n, b in env.result["bids"].items():
+                    w, q, m = b.get("weeks"), b.get("quoted"), b.get("market")
+                    print(f"{n}: {b['category']}; quoted {(str(q['min_weeks']) + '-' + str(q['max_weeks']) + ' wk from ' + q['starts']) if q else 'no lead time'}"
+                          f"; market {(str(m['low_weeks']) + '-' + str(m['high_weeks']) + ' wk') if m else 'no public range'}"
+                          + (f"; P10/P50/P90 {w['p10']:g}/{w['p50']:g}/{w['p90']:g} wk" if w else "")
+                          + (f"; arrives {b['arrival']['p10']} to {b['arrival']['p90']}" if b.get("arrival") else ""))
+                    for r in (m or {}).get("sources", []):
+                        print(f"    source: {r['source']} — {r['url']}")
+                for f in env.findings:
+                    print(f"[{f.severity}] {f.message}")
+            return 0
+        if cmd == "prequal":
+            from fineprint.prequal import prequalify_vendor
+            env = prequalify_vendor(files, vendors=vendors, award_date=val["--award-by"], rfq_path=val["--rfq"],
+                                    screening_list=val["--list"])
+            if "--json" in a:
+                _dump(env)
+            else:
+                for n, v in env.result["vendors"].items():
+                    print(f"{n}: {v['status']}" + (f" | hold: {'; '.join(v['hold_because'])}" if v["hold_because"] else "")
+                          + (f" | settle: {', '.join(v['ask_for'])}" if v["ask_for"] else ""))
+                    for k, c in v["checks"].items():
+                        ev = (c.get("evidence") or [{}])[0]
+                        where = f"  (p.{ev.get('page')}: {str(ev.get('quote', ''))[:70]!r})" if ev.get("quote") else ""
+                        print(f"    {k}: {c['status']}{where}")
+                for f in env.findings:
+                    print(f"[{f.severity}] {f.message}")
+            return 0
+        from fineprint.award import award_package
+        env = award_package(files, vendors=vendors, need_by=val["--need-by"], award_by=val["--award-by"], rfq_path=val["--rfq"],
+                            spec_path=val["--spec"], screening_list=val["--list"], use_llm=bool(use_llm))
+        if "--json" in a:
+            _dump(env)
+        else:
+            print(env.result.get("memo_markdown") or json.dumps(env.result, indent=2, default=str))
+        return 0
     if cmd == "comply" and len(a) >= 3:
         from fineprint.compliance import check_compliance
         env = check_compliance(a[1], [x for x in a[2:] if not x.startswith("--")])

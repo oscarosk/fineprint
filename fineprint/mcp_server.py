@@ -137,6 +137,56 @@ def check_compliance(spec_path: str, document_paths: list[str], vendors: list[st
 
 
 @mcp.tool()
+def prequalify_vendor(document_paths: list[str], vendors: list[str] | None = None, award_date: str | None = None,
+                      rfq_path: str | None = None, screening_list_path: str | None = None) -> dict:
+    """Can we award to each bidder, on what its bid shows? Per bid, cited to page and line: whose terms govern (its own
+    terms of sale, the buyer's contract, both, or neither), whether the quote is still open at award_date, listed
+    exceptions, what it says about insurance, bonding, licences and references, a visible signature and a contact.
+    With rfq_path: what the RFQ requires and whether each bid addresses it. With screening_list_path (an OFAC SDN or
+    SAM.gov exclusions CSV, or a text list of names): a name screen with legal suffixes normalised; near matches go to a
+    person. Status per bidder: hold (possible list match, or quote closed before award), conditional (what to settle),
+    or clear on what the bid shows. Never 'passed' on a list it was not given; a person approves every award."""
+    from fineprint.prequal import prequalify_vendor as _pq
+    files = [*document_paths] + ([rfq_path] if rfq_path else [])
+    return _logged("prequalify_vendor", _pq, files=files, document_paths=document_paths, vendors=vendors,
+                   award_date=award_date, rfq_path=rfq_path, screening_list=screening_list_path)
+
+
+@mcp.tool()
+def forecast_lead_time(document_paths: list[str], vendors: list[str] | None = None, award_date: str | None = None,
+                       need_by: str | None = None, approval_weeks: float | None = None, transit_weeks: float | None = None,
+                       category: str | None = None) -> dict:
+    """How long will the equipment really take, and how sure can we be? Per bid: the vendor's quoted lead time (cited,
+    with when the clock starts) against the public market range for that equipment (Wood Mackenzie surveys, contractor
+    slot data, supplier tables; each with its source, date and URL), a P10/P50/P90 planning range in weeks, arrival
+    dates from award_date (plus approval_weeks when the clock starts at approved drawings, plus transit_weeks), and
+    whether each point misses need_by. A quote shorter than every public reference is flagged for written confirmation.
+    The points are planning points, not fitted probabilities: no delivery history is behind them, and the result says so.
+    category (optional): lv_switchgear, mv_switchgear, distribution_transformer, power_transformer, generator_small,
+    generator_large or hv_breaker; otherwise it is read from the bids."""
+    from fineprint.leadtime import forecast_lead_time as _fl
+    return _logged("forecast_lead_time", _fl, files=document_paths, document_paths=document_paths, vendors=vendors,
+                   award_date=award_date, need_by=need_by, approval_weeks=approval_weeks, transit_weeks=transit_weeks,
+                   category=category)
+
+
+@mcp.tool()
+def award_package(document_paths: list[str], vendors: list[str] | None = None, need_by: str | None = None,
+                  award_by: str | None = None, rfq_path: str | None = None, spec_path: str | None = None,
+                  screening_list_path: str | None = None, allowances: dict[str, float] | None = None,
+                  delay_cost_per_week: float | None = None, use_llm: bool = False) -> dict:
+    """From bid files to an award memo in one call: compare_quotes (terms, scope, true-cost ranking), prequalify_vendor,
+    and check_compliance when spec_path is given, joined into a Markdown memo: who leads on cost, whether that bidder
+    can be awarded on what its bid shows, the next bidder if the leader is on hold, and what to settle first. The
+    winner comes from the cost ranking, never from a model; a person approves the award."""
+    from fineprint.award import award_package as _ap
+    files = [*document_paths] + [p for p in (rfq_path, spec_path) if p]
+    return _logged("award_package", _ap, files=files, document_paths=document_paths, vendors=vendors, need_by=need_by,
+                   award_by=award_by, rfq_path=rfq_path, spec_path=spec_path, screening_list=screening_list_path,
+                   allowances=allowances, delay_cost_per_week=delay_cost_per_week, use_llm=use_llm)
+
+
+@mcp.tool()
 def compare_quotes(document_paths: list[str], need_by: str | None = None, award_by: str | None = None,
                    energize: str | None = None, allowances: dict[str, float] | None = None,
                    scope_checklist: list[str] | None = None, vendors: list[str] | None = None,

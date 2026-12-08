@@ -291,6 +291,8 @@ for (const [k, v] of Object.entries(CFG.samples || {})) $("sampleSel").insertAdj
 if (!CFG.live){ $("staticNote").classList.remove("hidden"); $("ownForm").classList.add("hidden"); $("modeLabel").textContent = "read-only copy · sample bids"; }
 else if (CFG.hosted && !CFG.model){ $("modeLabel").textContent = "hosted copy · rules only · nothing kept";
   $("privacy").textContent = "This hosted copy reads your files on our server with rules only (no model), then deletes them when the answer is sent. Use public or test documents here; for confidential quotes, run it on your own machine (pip install -e . && fineprint web)."; }
+else if (CFG.hosted && CFG.model){ $("modeLabel").textContent = "hosted copy · rules + model reader · nothing kept";
+  $("privacy").textContent = "This hosted copy reads your files with rules and with Claude Haiku 5.5 (Anthropic API), then deletes them when the answer is sent. A model reading is kept only if its quote is found word for word in your file, and is never priced. Use public or test documents here; for confidential quotes, run it on your own machine."; }
 else if (CFG.model){ $("modeLabel").textContent = "rules + model"; $("privacy").textContent = "The model reading is on: documents are sent to the model. Model-only readings are shown for checking and never priced."; }
 function showFiles(){
   $("fileChips").innerHTML = files.map((f, i) => `<span class="chip">${esc(f.name)}<button aria-label="remove" data-i="${i}">×</button></span>`).join("");
@@ -549,7 +551,29 @@ function decideStep(){
       ${matrix.map(r => `<tr><td><b>${esc(r.item)}</b></td>${vendors.map(x => { const c = (r.bids || {})[x] || {status: "not_mentioned"}; return `<td><span class="st ${esc(c.status)}">${esc(STATUS[c.status] || c.status)}</span>${c.quote ? `<span class="cell-quote">p.${c.page} l.${c.line}: “${esc(c.quote.slice(0, 110))}”</span>` : ""}</td>`; }).join("")}</tr>`).join("")}
       </tbody></table></div></div>` : ""}
     ${complianceHtml()}
+    ${prequalHtml()}
+    ${leadHtml()}
     ${nextBtn(2, "Act before signing")}`;
+}
+function leadHtml(){
+  const L = D.leadtime && D.leadtime.result; if (!L || !Object.keys(L.bids || {}).length) return "";
+  const vs = Object.keys(L.bids), wk = q => q ? (q.min_weeks === q.max_weeks ? q.min_weeks : q.min_weeks + "-" + q.max_weeks) + " wk" : "not quoted";
+  const refs = [...new Map(vs.flatMap(v => ((L.bids[v].market || {}).sources || [])).map(r => [r.url + r.what, r])).values()];
+  return `<div class="card"><h3 style="margin-top:0">When will it really arrive?</h3><p class="note">Each vendor's quoted lead time against the public market range for this equipment${L.need_by ? `, checked against the need-by date ${esc(L.need_by)}` : ""}. P10 is the vendor's earliest week, P50 its latest; P90 moves to the top of the market range when a quote is shorter than the market and not backed by liquidated damages. Planning points, not fitted probabilities.</p><div class="tablewrap"><table><thead><tr><th>Bidder</th><th>Quoted</th><th>Market</th><th>P10 / P50 / P90</th><th>Arrives</th></tr></thead><tbody>
+    ${vs.map(v => { const b = L.bids[v], q = b.quoted, m = b.market, w = b.weeks, a = b.arrival;
+      return `<tr><td><b>${esc(short(v))}</b></td><td>${esc(wk(q))}${q && q.source ? `<div class="note">p.${q.source.page}: “${esc(String(q.source.quote).slice(0, 60))}”</div>` : ""}</td><td>${m ? esc(m.low_weeks + "-" + m.high_weeks + " wk") : "no public range"}</td><td>${w ? esc(w.p10 + " / " + w.p50 + " / " + w.p90 + " wk") : "—"}</td><td>${a ? `<span class="st ${b.late_at ? (b.late_at === "p90" ? "priced_separately" : "excluded") : "included"}">${esc(a.p10)} to ${esc(a.p90)}</span>${b.late_at ? `<div class="note">late at ${esc(b.late_at.toUpperCase())}</div>` : ""}` : "—"}</td></tr>`; }).join("")}
+    </tbody></table></div><p class="note">Market sources: ${refs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source)}</a> (${esc(r.what)})`).join("; ")}.</p></div>`;
+}
+function prequalHtml(){
+  const P = D.prequal && D.prequal.result; if (!P || !Object.keys(P.vendors || {}).length) return "";
+  const vs = Object.keys(P.vendors), rowsP = [["terms", "Whose terms govern"], ["quote_open", "Quote open at award"], ["exceptions", "Exceptions listed"],
+    ["insurance", "Insurance"], ["bonding", "Bonding"], ["licence", "Licence or registration"], ["signature", "Signature"], ["screening", "Sanctions / debarment screen"]];
+  const tone = s => /^(hold|expired|closes before award|possible match|both|own|listed)$/.test(s) ? "excluded" : /^(open|accepts_buyer|clear|no match|stated|visible|none stated)/.test(s) ? "included" : "not_mentioned";
+  const say = {own: "its own terms", accepts_buyer: "your terms", both: "both: a conflict", silent: "not said"};
+  return `<div class="card"><h3 style="margin-top:0">Can each bidder be awarded, on what its bid shows?</h3><p class="note">Pre-qualification from the bids themselves, every cell cited. A list it was not given is “not run”, never “passed”; certificates are not verified.</p><div class="tablewrap"><table><thead><tr><th></th>${vs.map(v => `<th>${esc(short(v))}<div class="note"><b>${esc(((P.vendors[v].scorecard || {}).overall || "").toUpperCase())}</b> · ${esc(P.vendors[v].status)}</div></th>`).join("")}</tr></thead><tbody>
+    ${rowsP.map(([k, label]) => `<tr><td><b>${label}</b></td>${vs.map(v => { const c = (P.vendors[v].checks || {})[k] || {status: "n/a"}, e = (c.evidence || [])[0], st = String(c.status);
+      return `<td><span class="st ${tone(st)}">${esc(say[st] || st)}${c.expires ? " (to " + esc(c.expires) + ")" : ""}</span>${e && e.quote ? `<div class="note">p.${e.page}: “${esc(String(e.quote).slice(0, 70))}”</div>` : ""}</td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div>${vs.some(v => (P.vendors[v].ask_for || []).length) ? `<p class="note">Settle before a purchase order: ${vs.filter(v => (P.vendors[v].ask_for || []).length).map(v => `<b>${esc(short(v))}</b>: ${esc(P.vendors[v].ask_for.join(", "))}`).join("; ")}.</p>` : ""}</div>`;
 }
 function complianceHtml(){
   const C = D.compliance && D.compliance.result; if (!C || !(C.requirements || []).length) return "";

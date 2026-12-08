@@ -5,6 +5,8 @@
 **Kaya AI Grand Challenge, Edition 2 · Track 03: Vertical Agents · Professionals division.**
 **Challenge: bid leveling, deepest on the commercial conditions that decide the award.**
 
+**Try it:** [hosted page](https://fineprint-r02i.onrender.com) (first visit may take ~1 minute to wake) · **Evidence:** every accuracy number below is measured on real public bid documents (city and town records), not generated ones: 150 values, 147 right, 1 wrong, none invented.
+
 Bids are in. Which one do you award, and what do you do before you sign? The lowest bid is often not the lowest: one
 leaves out freight and start-up, another lets the seller reprice before delivery, a third expires before you can award
 it, or its "14 weeks" starts only after drawing approval. Fine Print is a suite of specialist agents that Amber calls
@@ -24,7 +26,8 @@ to make that decision with a buyer:
 1. **Open [the hosted page](https://fineprint-r02i.onrender.com)**, press **Start the walkthrough**, or switch to
    **Your quotes** and drop in your own PDF, Excel, Word or scanned quotes (rupee quotes work too). Rules only, $0,
    files deleted after the answer.
-2. **Or one command:** `pip install -e . && fineprint demo` (Python 3.10+, no API key).
+2. **Or one command:** `pip install -e . && fineprint demo` (Python 3.10+, no API key). From your own bid files to an
+   award memo (cost ranking, pre-qualification, spec check, what to settle): `fineprint award bid1.pdf bid2.pdf --award-by 2026-03-10`.
    **Attach it to an agent** (Claude Code shown; any MCP host works): `claude mcp add fineprint -- fineprint-mcp`
 3. **Check the evidence:** three blind tests on real public bid sets, first runs reported as they came out, including one with wrong values
    ([Glenwood Springs](eval/blind/RESULTS.md), [Bluffton](eval/blind2/RESULTS.md), [Hamburg and Tupelo](eval/blind3/RESULTS.md); the
@@ -44,9 +47,11 @@ envelope (result, findings, sources, confidence, needs_human), so other speciali
 | Bid leveling | **Yes, deepest**: true cost with exclusions, escalation from official indices, tariffs, delay and losses; provisional award and the one question that settles it | `level_true_cost`, `compare_quotes` |
 | Schedule and delivery risk | **Partly**: quoted lead time (and when it starts) against the need-by date, quotes expiring before award, hold limits, storage risk, warranty ending before energization | `check_deadlines` |
 | Spec and submittal compliance | **Yes, ratings and standards**: amperes by part, kA, kV class, BIL, kVA, phases, Hz, NEMA type, IEEE/ANSI/UL/IEC standards (UL 891 offered for UL 1558 is a deviation), bus material, named products; scope against the RFQ's list. A model number is never taken as a rating. Tested on a real scanned spec against four real quotes with an independent key: 0 wrong ([results](eval/compliance/RESULTS.md)) | `check_compliance`, `check_scope` |
-| Lead time prediction | No: quoted lead times are read and checked, not forecast from history | |
-| Product, vendor discovery; vendor pre-qualification | No | |
-| Private deployment | **Partly**: rules mode runs fully offline at $0; no open-weight model yet | `fineprint web`, Docker |
+| Lead time prediction | **Yes, as honest ranges**: each vendor's quoted lead time (and when its clock starts) against the public market range for that equipment (Wood Mackenzie surveys, contractor slot data and supplier tables, each with source, date and URL in `fineprint/data/lead_times.json`), a P10/P50/P90 planning range, arrival dates and the point at which each bid misses the need-by date. A quote shorter than the whole market is flagged for written confirmation. The points are planning points, not fitted probabilities: there is no delivery history behind them, and the result says so | `forecast_lead_time` |
+| Vendor pre-qualification | **Yes, from the bid and the RFQ**: whose terms govern (its own, the buyer's, both, or neither), quote open at the award date, listed exceptions, insurance, bonding, licence, references, signature and contact, each cited; what the RFQ requires and whether each bid addresses it; a name screen against a sanctions or debarment list you supply (OFAC SDN, SAM.gov), with near matches sent to a person. On 14 real bids: whose terms govern read right 14 of 14 (developer key, not blind: [results](eval/prequal/RESULTS.md)) | `prequalify_vendor` |
+| Product, vendor discovery | No | |
+| Private deployment | **Yes, two ways**: rules mode runs fully offline at $0, and **every accuracy number in this README was measured in that offline mode**, so the private version is the measured version, not an approximation of a cloud one (`docker build -t fineprint . && docker run -p 7860:7860 fineprint` is the one-command private deployment); or the model reader runs on a model on your own machine (`FINEPRINT_LLM_PROVIDER=local`: Ollama or any OpenAI-compatible server), with the same rule that a value whose quote is not in the document is dropped. Tested against a stand-in server; accuracy with a local model is not measured yet | `fineprint web`, Docker |
+| Bids to an award memo, one call | Cost ranking, pre-qualification and spec check joined: who leads, whether that bidder can be awarded on what its bid shows, the next bidder if the leader is on hold, and what to settle first. The winner comes from the cost ranking, never a model | `award_package` |
 | Beyond the list | Negotiation brief with letters; audit of a vendor's price-increase claim; draft letters never sent | `negotiation_brief`, `audit_claim` |
 
 ## Try it
@@ -77,7 +82,7 @@ The page calls the same specialists as the MCP server; it is the buyer's view of
 pip install -e ".[dev]"     # Python 3.10+ (".[dev,llm]" to add the optional model reader)
 fineprint demo              # deal risk sheets + claim audits on the bundled sample
 python eval/run_eval.py     # accuracy against the hand-written answer key
-pytest -q                   # 122 offline tests (also run on Linux and Windows by CI on every push)
+pytest -q                   # 133 offline tests (also run on Linux and Windows by CI on every push)
 ```
 
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
@@ -145,7 +150,7 @@ It always answers.** When costs are still unknown it gives a **provisional award
   claimed 12%: an **overclaim of $45,200**.
 - **A planted instruction to AI tools in a bid was flagged and ignored.**
 
-## The suite: seven specialists, one data format
+## The suite: eight specialists, one data format, one call from bids to an award memo
 
 Each specialist works standalone and is a Model Context Protocol (MCP) tool (`fineprint-mcp`, stdio). Each returns the
 same envelope: `result`, `findings`, `sources`, `confidence`, `needs_human`, `review_reasons`, `run`. One specialist's
@@ -156,6 +161,8 @@ output feeds the next.
 quote files ─► read_terms ─┬─► check_scope ──────┐
                            ├─► check_deadlines ──┼─► level_true_cost ─► negotiation_brief ─► letters, calendar
                            └─► official index ───┘    (award, or provisional + the question that settles it)
+                           ├─► forecast_lead_time ─┐
+                           └─► prequalify_vendor ──┴─► award_package: one call, bids to award memo
 everything at once: compare_quotes          after award, the same engine: audit_claim
 ```
 
@@ -168,7 +175,10 @@ everything at once: compare_quotes          after award, the same engine: audit_
 | `level_true_cost` | Which bid is really cheapest? | ranking by true cost (P10/P50/P90): bid price + priced exclusions + delay escalation + lifetime cost of energy losses + escalation exposure from the official index; breaking point; too-close-to-call hand-off; tariff sensitivity |
 | `audit_claim` | Is this price increase allowed? | **formula mode** (index-linked clause: exact allowed increase and overclaim) or **benchmark mode** (seller sets the price: claim vs official index over the same period, labelled as negotiation evidence) |
 | `negotiation_brief` | What do we ask for before signing? | every ask ranked by the money at stake (median and P90), the smallest concession that would change the award, each term against seven manufacturers' standard terms, a draft letter per vendor that quotes only its own words (never sent), and an `.ics` calendar of every date to act on |
+| `prequalify_vendor` | Can we award to this bidder, on what its bid shows? | per bidder, cited: whose terms govern, quote open at award, exceptions, insurance, bonding, licence, references, signature, contact; the RFQ's requirements and whether each bid addresses them; a name screen against a list you supply. Status: hold, conditional (what to settle), or clear on what the bid shows. Never "passed" on a list it was not given |
 | `compare_quotes` | All of the above from raw files | the leveling result plus the scope matrix, in one call |
+| `forecast_lead_time` | How long will it really take, and how sure can we be? | per bid: quoted lead time (cited, with its start), the public market range for the equipment (cited, dated), P10/P50/P90 planning weeks, arrival dates from award (plus approval and transit weeks), and which point misses the need-by date |
+| `award_package` | Bids to an award memo | `compare_quotes` + `prequalify_vendor` + `forecast_lead_time` + `check_compliance` (with a spec) joined into a Markdown memo; a leader on hold is never put forward. `fineprint award bids/*.pdf --award-by 2026-03-10 --list sdn.csv` |
 | `compare_quote_contents` | The same, for an agent on another machine | `compare_quotes` plus the negotiation brief, from the files' contents (base64) instead of paths; the files are deleted before the answer returns |
 
 **See it as Amber would:** `python scripts/amber_demo.py` connects to the server over MCP like an outside agent and runs
@@ -268,7 +278,15 @@ Now a model value is kept only if its own quote states that number (net days, pa
 1e70e9f: 0 false alarms, 44 s and $0.0049 for the four quotes, package runs included.
 
 Measured on our cloud test machine and on a Windows laptop: rules mode reads and levels four real quotes in under 3 s (0.7 s on the cloud machine since documents are parsed once per run).
-A locally served open-weight model (in place of the cloud model) is on the Round 2 list.
+**On the hosted page**, the model reader can be switched on for uploads by setting `FINEPRINT_HOSTED_LLM=1` and
+`ANTHROPIC_API_KEY` on the server, within a daily cap (`FINEPRINT_LLM_DAILY_RUNS`, default 150 uploads, about $1). The page
+says which mode read your files.
+
+**A model on your own machine instead of the cloud:** run Ollama (or llama.cpp, vLLM, any OpenAI-compatible server), then
+`FINEPRINT_LLM_PROVIDER=local FINEPRINT_LOCAL_MODEL=qwen3:4b fineprint compare bids/ --llm` (`FINEPRINT_LOCAL_URL` defaults to
+Ollama's `http://localhost:11434/v1`). Documents never leave the machine and the model cost is $0. The same guard applies: a
+value whose quote is not found word for word in the document is dropped, and model-only values are shown but never priced.
+This path is tested against a stand-in server only; its accuracy with a real local model is not measured yet.
 
 ## Models, cost and speed
 
@@ -290,6 +308,12 @@ never leave the machine.
 - **Index data:** BLS PPI WPU1175 (switchgear, switchboard and industrial controls equipment), via FRED. Refresh with
   `fineprint indices sync WPU1175`; add transformers with `fineprint indices sync PCU335311335311`.
 - **Loss evaluation:** inputs and the worked example from the public USDA bulletin.
+- **Lead-time market ranges:** compiled 2026-12-08 from public reports (Wood Mackenzie surveys as reported by EEPower,
+  Cybernews and POWER; Terrapin Construction Group slot data as reported by Industrial Sage and Foley & Lardner; Global
+  Power Supply's 2026 generator table; Stream Data Centers via pv magazine). Every row keeps its source, date and URL in
+  `fineprint/data/lead_times.json`. They are market reports, not delivery history, so the ranges are planning points.
+- **Sanctions and debarment lists:** none are bundled. `prequalify_vendor` screens against the list you supply (OFAC SDN
+  or SAM.gov exclusions CSV), so its answer is only ever as current as your list.
 - **Real documents for evaluation:** publicly posted manufacturer terms of sale and vendor proposals published in
   public meeting records. They are downloaded by `eval/realdocs/fetch.py` or by hand, and not committed.
 - **Sample bids, claims and project:** synthetic documents written by the team. All vendors are fictional and labelled
@@ -311,5 +335,5 @@ never leave the machine.
 
 ## Round 2 roadmap
 
-Align line items and alternates across bids (the one warning the blind test still misses); a locally served open-weight
+Align line items and alternates across bids (the one warning the blind test still misses); measured accuracy for the local-model
 reader; lead-time forecasting from delivery history; the claim audit as its own product; IEEMA index data for rupee contracts; email quotes; hand-off into Amber's own bid leveling and delivery schedule.
