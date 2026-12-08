@@ -264,7 +264,7 @@ with `compare_quote_contents`; it never needs a shared disk.
   decision unchanged in 72 of 72 runs, with no false flags on 25 real and sample documents. The first run was weaker
   (one attack moved the award): [eval/attacks/RESULTS.md](eval/attacks/RESULTS.md).
 
-## Accuracy
+## Accuracy.
 
 | Test | Documents | Result (rules only) |
 |---|---|---|
