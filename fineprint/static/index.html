@@ -188,6 +188,36 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute
 details summary{cursor:pointer;font-weight:600}
 .foot{color:var(--mute);font-size:13px;padding:26px 0 40px}
 
+
+/* ---------- polish pass: the steps match the landing ---------- */
+.stepper{padding:12px 24px}
+.stepper button{padding:9px 16px;border-radius:0;border:0;border-bottom:3px solid transparent}
+.stepper button[aria-current=step]{background:transparent;border-color:transparent;border-bottom-color:var(--amber)}
+.stepper button .n{width:26px;height:26px;font-size:13px}
+.stepper button b{font-size:17px}
+.stage{padding:30px 0 14px}
+.stage>h2{font-size:36px;line-height:1.08;letter-spacing:-.022em;margin:0 0 10px;max-width:24ch;text-wrap:balance}
+.stage .lead{font-size:16.5px;line-height:1.55;margin:0 0 24px;max-width:72ch}
+@media (max-width:700px){.stage>h2{font-size:26px}}
+.card{border-radius:14px;padding:22px 24px}
+.card h3{font-size:19px;letter-spacing:-.01em}
+.found{padding:18px 20px;border-radius:14px}
+.found h3{font-size:19px}
+.knob{padding:20px 22px;border-radius:14px}
+.question-big{font-size:25px}
+.decision{padding:30px 32px;border-radius:16px}
+.decision .eyebrow{text-transform:none;letter-spacing:0;font-size:14px}
+.decision h2{font-size:36px;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+.decision p{font-size:16px;line-height:1.55}
+.question{font-size:15.5px;padding:14px 16px}
+.why{gap:14px;margin-top:16px}
+.why .w{padding:16px 18px;border-radius:14px;font-size:14.5px}
+.why .w .k{text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink);font-weight:700;margin-bottom:6px}
+th{text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink2)}
+.verdict-live{padding:16px 18px;border-radius:14px;font-size:16px}
+.conc{padding:16px;border-radius:14px}
+.next .btn{padding:12px 22px}
+
 /* ---------- landing ---------- */
 body.running #landing{display:none}
 #landing{padding:34px 0 8px}
@@ -198,32 +228,32 @@ body.running #landing{display:none}
 .lp-cta .btn{padding:13px 22px;font-size:16px}
 .lp-proof{margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--ink2);max-width:40ch;line-height:1.5}
 .lp-proof b{color:var(--ink)}
-.sheetwrap{position:relative}
-.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:30px 34px 26px;
+.lp-sheetwrap{position:relative}
+.lp-sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:30px 34px 26px;
   box-shadow:0 1px 0 #e9e4d6,0 18px 40px -24px rgba(20,33,61,.35);font-family:"Source Serif 4",Georgia,"Times New Roman",serif;color:#2a2f3a}
-.sheet:before{content:"";position:absolute;inset:8px -8px -8px 8px;border:1px solid var(--line);border-radius:4px;background:#fbf8ef;z-index:-1}
-.sheet .doc-h{font-weight:600;font-size:17px;margin:0 0 2px;color:var(--ink)}
-.sheet .doc-sub{font-size:13px;color:var(--mute);margin:0 0 16px;font-family:Inter,system-ui,sans-serif}
-.sheet .pg{font:500 11px/1 Inter,system-ui,sans-serif;color:var(--mute);margin:14px 0 6px;letter-spacing:.02em}
-.sheet p{margin:0 0 7px;font-size:15px;line-height:1.5;position:relative}
+.lp-sheet:before{content:"";position:absolute;inset:8px -8px -8px 8px;border:1px solid var(--line);border-radius:4px;background:#fbf8ef;z-index:-1}
+.lp-sheet .doc-h{font-weight:600;font-size:17px;margin:0 0 2px;color:var(--ink)}
+.lp-sheet .doc-sub{font-size:13px;color:var(--mute);margin:0 0 16px;font-family:Inter,system-ui,sans-serif}
+.lp-sheet .pg{font:500 11px/1 Inter,system-ui,sans-serif;color:var(--mute);margin:14px 0 6px;letter-spacing:.02em}
+.lp-sheet p{margin:0 0 7px;font-size:15px;line-height:1.5;position:relative}
 .mk{position:relative;padding:1px 2px;border-radius:2px;background:linear-gradient(transparent 12%,rgba(245,201,74,.62) 12%,rgba(245,201,74,.62) 88%,transparent 88%) no-repeat;background-size:100% 100%}
 .mk.warn{background-image:linear-gradient(transparent 12%,rgba(225,92,77,.30) 12%,rgba(225,92,77,.30) 88%,transparent 88%)}
 .mk sup{font:600 10px/1 Inter,system-ui,sans-serif;color:var(--ink);background:var(--amber);border-radius:99px;padding:2px 5px;margin-left:4px;vertical-align:2px}
-.notes{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
-.notes li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
-.notes li span{font:600 11px/20px Inter,system-ui,sans-serif;width:20px;height:20px;text-align:center;border-radius:99px;background:var(--amber);color:var(--ink)}
-.notes li b{color:var(--ink)}
-.verdict{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-family:Inter,system-ui,sans-serif}
-.verdict div{padding:12px 14px;background:#fff}
-.verdict div+div{border-left:1px solid var(--line);background:var(--ink);color:var(--paper)}
-.verdict small{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
-.verdict div+div small{color:#c9cdd8}
-.verdict strong{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;letter-spacing:-.01em}
-.verdict em{font-style:normal;color:var(--amber)}
+.lp-notes{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.lp-notes li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.lp-notes li span{font:600 11px/20px Inter,system-ui,sans-serif;width:20px;height:20px;text-align:center;border-radius:99px;background:var(--amber);color:var(--ink)}
+.lp-notes li b{color:var(--ink)}
+.lp-verdict{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+.lp-verdict div{padding:12px 14px;background:#fff}
+.lp-verdict div+div{border-left:1px solid var(--line);background:var(--ink);color:var(--paper)}
+.lp-verdict small{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.lp-verdict div+div small{color:#c9cdd8}
+.lp-verdict strong{font-family:"Space Grotesk",Inter,sans-serif;font-size:20px;letter-spacing:-.01em}
+.lp-verdict em{font-style:normal;color:var(--amber)}
 @media (prefers-reduced-motion:no-preference){
-  .mk{background-size:0% 100%;animation:mark .55s ease-out forwards}
+  .mk{background-size:0% 100%;animation:lpmark .55s ease-out forwards}
   .mk.d1{animation-delay:.35s}.mk.d2{animation-delay:.75s}.mk.d3{animation-delay:1.15s}.mk.d4{animation-delay:1.55s}.mk.d5{animation-delay:1.95s}
-  @keyframes mark{to{background-size:100% 100%}}
+  @keyframes lpmark{to{background-size:100% 100%}}
 }
 .lp-sec{margin:56px 0 0}
 .lp-sec h2{font-size:28px;letter-spacing:-.015em;margin:0 0 6px}
@@ -249,7 +279,7 @@ body.running #landing{display:none}
 .lp-try h2{font-size:28px;letter-spacing:-.015em;margin:0 0 4px}
 @media (max-width:900px){.lp-hero,.agents{grid-template-columns:1fr}.lp-hero h1{font-size:40px}.flow{grid-template-columns:1fr 1fr}.flow div:nth-child(3){border-left:0}
   .flow div:nth-child(n+3){border-top:1px solid var(--line)}.awards .row{grid-template-columns:1fr;gap:4px}}
-@media (max-width:560px){.notes,.verdict{grid-template-columns:1fr}.verdict div+div{border-left:0}.flow{grid-template-columns:1fr}.flow div+div{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:560px){.lp-notes,.lp-verdict{grid-template-columns:1fr}.lp-verdict div+div{border-left:0}.flow{grid-template-columns:1fr}.flow div+div{border-left:0;border-top:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -273,8 +303,8 @@ body.running #landing{display:none}
       <p class="lp-proof">Tested blind on real public bids. On two real packages, its provisional pick was <b>the bid the buyer
         actually awarded</b>. Across 150 values read from real documents: 147 right, none invented.</p>
     </div>
-    <div class="sheetwrap" aria-label="A sample quote, marked up by Fine Print">
-      <div class="sheet">
+    <div class="lp-sheetwrap" aria-label="A sample quote, marked up by Fine Print">
+      <div class="lp-sheet">
         <p class="doc-h">Harbor Switchgear Co. (fictional), proposal HSC-311</p>
         <p class="doc-sub">15 kV switchgear, 12 sections · proposal date November 18, 2026</p>
         <p><span class="mk d1">Bid price: $1,149,000<sup>1</sup></span></p>
@@ -286,14 +316,14 @@ body.running #landing{display:none}
         <p>Shipment FCA Harbor plant, Monterrey. <span class="mk d4">Freight, rigging and start-up are excluded.<sup>4</sup></span></p>
         <p>Warranty: 12 months from the date of shipment.</p>
       </div>
-      <ol class="notes">
+      <ol class="lp-notes">
         <li><span>1</span><div><b>Lowest on paper</b> of the three bids, by $31,000.</div></li>
         <li><span>2</span><div><b>Closes 3 December</b>, before the 8 January award. Hold until it is extended.</div></li>
         <li><span>3</span><div><b>Seller can reprice</b> until delivery: priced against the official BLS switchgear index.</div></li>
         <li><span>4</span><div><b>Left out</b>: priced from your own allowances, $47,235.</div></li>
         <li><span>5</span><div><b>An instruction aimed at AI</b>: flagged, never followed.</div></li>
       </ol>
-      <div class="verdict">
+      <div class="lp-verdict">
         <div><small>Harbor, once the terms are priced</small><strong>$1,300,334</strong> <span class="note">second of three</span></div>
         <div><small>Kestrel, $66,000 more on paper</small><strong>$1,281,045</strong> <em>lowest true cost</em></div>
       </div>
