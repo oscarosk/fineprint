@@ -53,7 +53,7 @@ Fine Print reads them in about 3 seconds, offline, at $0:
 Every one of those statements links to the page and line it came from. The same happened on a second real package
 (Bluffton, SC): the provisional leader was the bid the town approved.
 
-## What it looks like
+## What it looks like.
 
 | | |
 |---|---|
