@@ -89,7 +89,27 @@
   },
   {
    "doc": "EPS",
-   "findings": []
+   "findings": [
+    {
+     "code": "buyer_collects",
+     "severity": "warning",
+     "message": "EPS.pdf: delivery is to the vendor's location for you to collect (p.1: \"shipping to Savannah Branch for Customer pick up.  No installation, pipes regs o\"). Transport to site, and its risk, are yours: price it before comparing with delivered bids.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "EPS.pdf",
+       "page": 1,
+       "line": 32,
+       "quote": "shipping to Savannah Branch for Customer pick up.  No installation, pipes regs or connections",
+       "url": null,
+       "detail": null
+      }
+     ]
+    }
+   ]
   },
   {
    "doc": "PowerSecure",
@@ -183,7 +203,54 @@
   },
   {
    "doc": "PowerSecure",
-   "findings": []
+   "findings": [
+    {
+     "code": "adders_outside_total",
+     "severity": "warning",
+     "message": "PowerSecure.pdf: priced adders are listed apart from the total (p.2: \"1. No PE stamps for precast pad. $5,000.00 adder\" and others), and the quote does not say whether its total includes them. Ask before comparing totals.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "PowerSecure.pdf",
+       "page": 3,
+       "line": 16,
+       "quote": "Total       $ 179,974.85",
+       "url": null,
+       "detail": null
+      },
+      {
+       "kind": "document",
+       "ref": "PowerSecure.pdf",
+       "page": 2,
+       "line": 35,
+       "quote": "1. No PE stamps for precast pad. $5,000.00 adder",
+       "url": null,
+       "detail": null
+      },
+      {
+       "kind": "document",
+       "ref": "PowerSecure.pdf",
+       "page": 2,
+       "line": 36,
+       "quote": "2. No spring isolators included, not recommended by manufacturer. $3,021.00 adder",
+       "url": null,
+       "detail": null
+      },
+      {
+       "kind": "document",
+       "ref": "PowerSecure.pdf",
+       "page": 2,
+       "line": 38,
+       "quote": "applications where spillage can cause damage. $2,409.00 adder",
+       "url": null,
+       "detail": null
+      }
+     ]
+    }
+   ]
   },
   {
    "doc": "Blanchard",
@@ -274,7 +341,55 @@
   },
   {
    "doc": "Blanchard",
-   "findings": []
+   "findings": [
+    {
+     "code": "excluded_but_priced",
+     "severity": "warning",
+     "message": "Blanchard.pdf: installation is excluded on p.2 but priced on p.2 (\"Delta Industrial Electric Install  $               66,824\"). The quote contradicts itself: confirm whether installation is in the price.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "Blanchard.pdf",
+       "page": 2,
+       "line": 12,
+       "quote": "1 GENERAL \uf0d7 Start-up, testing, and Customer Training \uf0d7 Includes 4-hour resistive load bank test on site \uf0d7 Offloading, setting, installation, and fueling are not included.",
+       "url": null,
+       "detail": null
+      },
+      {
+       "kind": "document",
+       "ref": "Blanchard.pdf",
+       "page": 2,
+       "line": 38,
+       "quote": "Delta Industrial Electric Install  $               66,824",
+       "url": null,
+       "detail": null
+      }
+     ]
+    },
+    {
+     "code": "malformed_amount",
+     "severity": "warning",
+     "message": "Blanchard.pdf: an amount is written malformed on p.2 (\"Total Price:  $158,609.00.00 (applicable taxes not included)\"). Confirm the figure in writing.",
+     "money_usd": null,
+     "days": null,
+     "due": null,
+     "sources": [
+      {
+       "kind": "document",
+       "ref": "Blanchard.pdf",
+       "page": 2,
+       "line": 16,
+       "quote": "Total Price:  $158,609.00.00 (applicable taxes not included)",
+       "url": null,
+       "detail": null
+      }
+     ]
+    }
+   ]
   },
   {
    "package": {
@@ -308,6 +423,25 @@
       "days": null,
       "due": null,
       "sources": []
+     },
+     {
+      "code": "buyer_collects",
+      "severity": "warning",
+      "message": "EPS.pdf: delivery is to the vendor's location for you to collect (p.1: \"shipping to Savannah Branch for Customer pick up.  No installation, pipes regs o\"). Transport to site, and its risk, are yours: price it before comparing with delivered bids.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "EPS.pdf",
+        "page": 1,
+        "line": 32,
+        "quote": "shipping to Savannah Branch for Customer pick up.  No installation, pipes regs or connections",
+        "url": null,
+        "detail": null
+       }
+      ]
      },
      {
       "code": "quote_expires_before_award",
@@ -347,6 +481,52 @@
       ]
      },
      {
+      "code": "adders_outside_total",
+      "severity": "warning",
+      "message": "PowerSecure.pdf: priced adders are listed apart from the total (p.2: \"1. No PE stamps for precast pad. $5,000.00 adder\" and others), and the quote does not say whether its total includes them. Ask before comparing totals.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "PowerSecure.pdf",
+        "page": 3,
+        "line": 16,
+        "quote": "Total       $ 179,974.85",
+        "url": null,
+        "detail": null
+       },
+       {
+        "kind": "document",
+        "ref": "PowerSecure.pdf",
+        "page": 2,
+        "line": 35,
+        "quote": "1. No PE stamps for precast pad. $5,000.00 adder",
+        "url": null,
+        "detail": null
+       },
+       {
+        "kind": "document",
+        "ref": "PowerSecure.pdf",
+        "page": 2,
+        "line": 36,
+        "quote": "2. No spring isolators included, not recommended by manufacturer. $3,021.00 adder",
+        "url": null,
+        "detail": null
+       },
+       {
+        "kind": "document",
+        "ref": "PowerSecure.pdf",
+        "page": 2,
+        "line": 38,
+        "quote": "applications where spillage can cause damage. $2,409.00 adder",
+        "url": null,
+        "detail": null
+       }
+      ]
+     },
+     {
       "code": "quote_expires_before_award",
       "severity": "critical",
       "message": "PowerSecure: quote expires in 2 days (2023-05-19), 25 days before the planned award on 2023-06-13. Price and slot can be withdrawn; accept or get a written extension before it lapses.",
@@ -382,6 +562,62 @@
         "detail": "2023-06-13"
        }
       ]
+     },
+     {
+      "code": "excluded_but_priced",
+      "severity": "warning",
+      "message": "Blanchard.pdf: installation is excluded on p.2 but priced on p.2 (\"Delta Industrial Electric Install  $               66,824\"). The quote contradicts itself: confirm whether installation is in the price.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "Blanchard.pdf",
+        "page": 2,
+        "line": 12,
+        "quote": "1 GENERAL \uf0d7 Start-up, testing, and Customer Training \uf0d7 Includes 4-hour resistive load bank test on site \uf0d7 Offloading, setting, installation, and fueling are not included.",
+        "url": null,
+        "detail": null
+       },
+       {
+        "kind": "document",
+        "ref": "Blanchard.pdf",
+        "page": 2,
+        "line": 38,
+        "quote": "Delta Industrial Electric Install  $               66,824",
+        "url": null,
+        "detail": null
+       }
+      ]
+     },
+     {
+      "code": "malformed_amount",
+      "severity": "warning",
+      "message": "Blanchard.pdf: an amount is written malformed on p.2 (\"Total Price:  $158,609.00.00 (applicable taxes not included)\"). Confirm the figure in writing.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": [
+       {
+        "kind": "document",
+        "ref": "Blanchard.pdf",
+        "page": 2,
+        "line": 16,
+        "quote": "Total Price:  $158,609.00.00 (applicable taxes not included)",
+        "url": null,
+        "detail": null
+       }
+      ]
+     },
+     {
+      "code": "silent_where_others_state",
+      "severity": "warning",
+      "message": "EPS does not state a lead time; PowerSecure and Blanchard do. Not assumed: ask EPS for it in writing before comparing.",
+      "money_usd": null,
+      "days": null,
+      "due": null,
+      "sources": []
      },
      {
       "code": "tax_basis_differs",

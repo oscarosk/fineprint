@@ -103,6 +103,13 @@ def award_package(document_paths: list[str], vendors: list[str] | None = None, n
                      + (f"{_and(blocked)} cannot be placed on cost until the questions below are answered. " if blocked else "")
                      + "Clear the hold, or settle those questions, and run again.")
     if put_forward:
+        lb = lt.result["bids"].get(put_forward, {})
+        if lb.get("late_at") in ("p10", "p50") and need_by:
+            on_time = [v for v, b in lt.result["bids"].items() if v != put_forward and b.get("arrival") and b.get("late_at") not in ("p10", "p50")
+                       and pqv.get(v, {}).get("status") != "hold"]
+            lines.append(f"- **{put_forward} arrives late at its own quoted lead time** ({lb['arrival'][lb['late_at']]}, need-by {need_by}). "
+                         "Price the delay (a cost of delay per week) or confirm an earlier slot before relying on this lead"
+                         + (f"; {_and(on_time)} arrive{'s' if len(on_time) == 1 else ''} on time at {'its' if len(on_time) == 1 else 'their'} quoted lead time." if on_time else "."))
         st = pqv.get(put_forward, {})
         if st.get("ask_for"):
             lines.append(f"- Before a purchase order to {put_forward}, settle: {', '.join(st['ask_for'])}.")

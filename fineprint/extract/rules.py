@@ -261,7 +261,9 @@ def extract(doc: Document) -> list[Term]:
             if d:
                 add(TermType.QUOTE_DATE, {"date": d.isoformat()}, f"Quote dated {d}", page, line, s, 0.8)
         elif page == 1 and line <= 12 and not any(t.type == TermType.QUOTE_DATE for t in terms):
-            m = re.match(r"\s*(?:(?:date|dated)\s*[:\-]\s*)?" + DATE_RE + r"\s*$", s, re.I)  # "Date: 02-12-2026", or a letter's date line
+            m = (re.match(r"\s*(?:(?:date|dated)\s*[:\-]?\s*)?" + DATE_RE + r"\s*$", s, re.I)  # "Date: 02-12-2026", or a letter's date line
+                 or re.search(r"(?<![\w-])(?<!ship )(?<!delivery )(?<!due )(?<!expiry )(?<!expiration )(?<!required )(?<!need )"
+                              r"\bdate\s*:\s*" + DATE_RE + r"\s*$", s, re.I))  # "Quotation HG-4471   Date: November 30, 2026"
             d = _parse_date(m.group(1)) if m else None
             if d:
                 add(TermType.QUOTE_DATE, {"date": d.isoformat()}, f"Quote dated {d}", page, line, s, 0.8)
@@ -397,7 +399,7 @@ def extract(doc: Document) -> list[Term]:
             add(TermType.ORIGIN, {"place": om.group(1).strip(" ,."), "country": _country(om.group(1))},
                 f"Ships from {om.group(1).strip(' ,.')}", page, line, s, 0.8)
 
-        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}(?:tax|gst)|taxes (?:are )?(?:extra|excluded)|tax(?:es)? (?:are )?not included|excludes all applicable[^.]{0,60}tax|(?:excluding|excl\.?|plus|\+)\s*(?:the\s+)?gst|\bgst\b[^.]{0,20}(?:extra|as applicable|payable extra)", low):
+        if re.search(r"(?:price|prices|quotation)[^.]{0,30}(?:do|does) not include[^.]{0,250}\btax|(?:price|prices)[^.]{0,20}\bexclude[s]?\b[^.]{0,150}\btax|exclusive of[^.]{0,20}(?:tax|gst)|tax(?:es)?(?: and duties)? (?:are )?(?:extra|excluded)|tax(?:es)? (?:are )?not included|^\s*(?:sales )?tax(?:es)?\s*[:|]?\s+(?:excluded|extra|not included)\s*\.?$|excludes all applicable[^.]{0,60}tax|(?:excluding|excl\.?|plus|\+)\s*(?:the\s+)?gst|\bgst\b[^.]{0,20}(?:extra|as applicable|payable extra)", low):
             add(TermType.TAXES_EXCLUDED, {"excluded": True}, "Taxes are not included in the price", page, line, s, 0.85)
 
         # Delivery term. What matters to the buyer is who pays the main freight: delivered terms (DAP, DDP, CPT, CIF, FOB jobsite or
@@ -574,12 +576,23 @@ def extract(doc: Document) -> list[Term]:
         bare = [(pg, ln, x, mm) for pg, ln, x in doc.iter_lines()
                 if (mm := re.match(r"\s*total(?: quote| price| proposal| amount| cost)?\s*[:\-]?\s*(US\$|USD\s?|\$|INR\s?|Rs\.?\s?|₹)\s?"
                                    r"(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{2})?)\s*$", x, re.I))]
-        if bare:
-            pg, ln, x, mm = bare[-1]
-            cur = "INR" if re.search(r"INR|Rs|₹", mm.group(1)) else "USD"
+        found = [(pg, ln, x, mm.group(1), mm.group(2)) for pg, ln, x, mm in bare]
+        if not found:  # "Base bid, 7-section lineup as specified ........ $1,158,200": read from the raw line (dot leaders split sentences)
+            found = [(pg, ln, x, mm.group(2), mm.group(3)) for pg, ln, x in doc.iter_lines()
+                     if (mm := re.search(r"\b(base bid|lump[- ]sum(?: price)?)\b(?:(?!US\$|USD|\$|INR|Rs\.?|₹).){0,90}?"
+                                         r"(US\$|USD\s?|\$|INR\s?|Rs\.?\s?|₹\s?)\s?(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{2})?)\b",
+                                         x, re.I))
+                     and not re.search(r"\b(?:alternate|option(?:al)?|adder|deduct)\b", x, re.I)][:1]
+        if not found and getattr(doc, "kind", "") == "table":  # a spreadsheet row whose label cell is "Total": "3  Total  1,243,750"
+            found = [(pg, ln, x, mm.group(1) or "", mm.group(2)) for pg, ln, x in doc.iter_lines()
+                     if (mm := re.match(r"(?:\s*\d+\s{2,})?\s*(?:grand )?total(?: price| bid| amount)?\s*(?:\((US\$|USD|INR)\))?\s{2,}"
+                                        r"(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{2})?)\s*$", x, re.I))]
+        if found:
+            pg, ln, x, sym, amount = found[-1]
+            cur = "INR" if re.search(r"INR|Rs|₹", sym) or re.search(r"\b(?:INR|Rs\.?)\b|₹|lakh|crore", doc.text[:4000]) else "USD"
             current["healed"] = None
-            add(TermType.BID_PRICE, {"amount": float(mm.group(2).replace(",", "")), "currency": cur, "label": "total"},
-                f"Total {cur} {mm.group(2)}", pg, ln, x, 0.75)
+            add(TermType.BID_PRICE, {"amount": float(amount.replace(",", "")), "currency": cur, "label": "total"},
+                f"Total {cur} {amount}", pg, ln, x, 0.75)
     if any(t.type == TermType.WARRANTY and "months" not in t.value for t in terms):
         terms = [t for t in terms if not (t.type == TermType.WARRANTY and "months" in t.value)]  # a stated start beats a bare period
     comp = _component_lead_times(sents)

@@ -1,0 +1,54 @@
+== a_orion_email.md conf 0.83
+  quote_date           {'date': '2026-12-02'}                                                                       p1
+  freight_term         {'incoterm': None, 'text': 'freight included', 'freight_payer': 'seller', 'freight_include   p1
+  bid_price            {'amount': 1284500.0, 'currency': 'USD'}                                                     p1
+  taxes_excluded       {'excluded': True}                                                                           p1
+  price_basis          {'basis': 'firm'}                                                                            p1
+  quote_validity       {'days': 45}                                                                                 p1
+  lead_time            {'min_weeks': 38.0, 'max_weeks': 42.0, 'from': 'drawing approval'}                           p1
+  exclusion            {'items': ['commissioning', 'offloading', 'rigging', 'start-up']}                            p1
+  warranty             {'whichever': 'first', 'from_install_months': 18.0, 'install_event': 'energization', 'from   p1
+  payment_terms        {'net_days': 30}                                                                             p1
+  payment_terms        {'milestone_pct': 20, 'milestone': 'order'}                                                  p1
+  payment_terms        {'milestone_pct': 70, 'milestone': 'shipment'}                                               p1
+  payment_terms        {'milestone_pct': 10, 'milestone': 'commissioning'}                                          p1
+  liquidated_damages   {'present': False}                                                                           p1
+  missing: ['liability_cap']
+== b_vantage.docx conf 0.84
+  quote_date           {'date': '2026-11-28'}                                                                       p1
+  taxes_excluded       {'excluded': True}                                                                           p1
+  bid_price            {'amount': 1199000.0, 'currency': 'USD'}                                                     p1
+  quote_validity       {'days': 30}                                                                                 p1
+  escalation_index     {'index_text': 'Price adjustment  Prices are subject to adjustment on 70% of the contract    p1
+  price_basis          {'basis': 'index_linked'}                                                                    p1
+  origin               {'place': 'Columbus OH', 'country': 'US'}                                                    p1
+  freight_term         {'incoterm': 'FCA', 'text': 'FCA Vantage factory, Columbus OH', 'freight_payer': 'buyer'}    p1
+  lead_time            {'min_weeks': 52.0, 'max_weeks': 56.0, 'from': 'order'}                                      p1
+  exclusion            {'items': ['freight', 'start-up', 'training']}                                               p1
+  warranty             {'whichever': 'first', 'from_shipment_months': 12.0}                                         p1
+  liquidated_damages   {'present': True, 'rate_pct': 0.5, 'per': 'week', 'cap_pct': 5.0}                            p1
+  payment_terms        {'net_days': 30}                                                                             p1
+  payment_terms        {'milestone_pct': 30, 'milestone': 'order'}                                                  p1
+  missing: ['liability_cap']
+== c_meridia.xlsx conf 0.82
+  quote_date           {'date': '2026-12-01'}                                                                       p1
+  quote_validity       {'expires': '2027-01-31'}                                                                    p1
+  price_basis          {'basis': 'price_at_shipment'}                                                               p1
+  freight_term         {'incoterm': None, 'text': 'freight included', 'freight_payer': 'seller', 'freight_include   p1
+  lead_time            {'min_weeks': 30.0, 'max_weeks': 30.0, 'from': 'order'}                                      p1
+  exclusion            {'items': ['start-up']}                                                                      p1
+  warranty             {'whichever': 'first', 'from_shipment_months': 24.0}                                         p1
+  payment_terms        {'net_days': 45}                                                                             p1
+  missing: ['liability_cap', 'liquidated_damages']
+== d_halcyon.pdf conf 0.83
+  quote_validity       {'days': 14}                                                                                 p1
+  lead_time            {'min_weeks': 60.0, 'max_weeks': 66.0, 'from': 'drawing approval'}                           p1
+  freight_term         {'incoterm': 'FOB', 'text': 'FOB origin', 'freight_payer': 'buyer'}                          p1
+  payment_terms        {'net_days': 30}                                                                             p1
+  payment_terms        {'milestone_pct': 50, 'milestone': 'order'}                                                  p1
+  price_basis          {'basis': 'seller_revisable'}                                                                p1
+  exclusion            {'items': ['field testing', 'freight', 'offloading', 'rigging', 'start-up']}                 p2
+  tariff_pass_through  {'present': True}                                                                            p2
+  warranty             {'whichever': 'first', 'from_shipment_months': 12.0}                                         p2
+  liquidated_damages   {'present': False}                                                                           p2
+  missing: ['liability_cap']

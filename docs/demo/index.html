@@ -291,6 +291,8 @@ for (const [k, v] of Object.entries(CFG.samples || {})) $("sampleSel").insertAdj
 if (!CFG.live){ $("staticNote").classList.remove("hidden"); $("ownForm").classList.add("hidden"); $("modeLabel").textContent = "read-only copy · sample bids"; }
 else if (CFG.hosted && !CFG.model){ $("modeLabel").textContent = "hosted copy · rules only · nothing kept";
   $("privacy").textContent = "This hosted copy reads your files on our server with rules only (no model), then deletes them when the answer is sent. Use public or test documents here; for confidential quotes, run it on your own machine (pip install -e . && fineprint web)."; }
+else if (CFG.hosted && CFG.model){ $("modeLabel").textContent = "hosted copy · rules + model reader · nothing kept";
+  $("privacy").textContent = "This hosted copy reads your files with rules and with Claude Haiku 5.5 (Anthropic API), then deletes them when the answer is sent. A model reading is kept only if its quote is found word for word in your file, and is never priced. Use public or test documents here; for confidential quotes, run it on your own machine."; }
 else if (CFG.model){ $("modeLabel").textContent = "rules + model"; $("privacy").textContent = "The model reading is on: documents are sent to the model. Model-only readings are shown for checking and never priced."; }
 function showFiles(){
   $("fileChips").innerHTML = files.map((f, i) => `<span class="chip">${esc(f.name)}<button aria-label="remove" data-i="${i}">×</button></span>`).join("");

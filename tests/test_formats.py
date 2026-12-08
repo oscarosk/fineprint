@@ -119,3 +119,23 @@ def test_scanned_pdf_without_ocr_tools_says_so(monkeypatch):
     env = sp.read_terms(str(Path(__file__).parent / "fixtures" / "scanned_quote.pdf"))
     assert any(f.code == "scanned_pages_not_read" for f in env.findings)
     assert env.result["terms"] == []
+
+
+def test_judge_style_layouts(tmp_path):
+    """Layouts from the judge-style test: dot-leader base bid, spreadsheet 'Total' row, short tax lines, date after quote no."""
+    from fineprint.specialists import read_terms
+    p = tmp_path / "h.md"
+    p.write_text("HALCYON (fictional)\nQuotation HG-4471   Date: November 30, 2026\n\n"
+                 "Base bid, 7-section lineup as specified ........................ $1,158,200\n\nTaxes and duties are excluded.\n", encoding="utf-8")
+    T = {t["type"]: t["value"] for t in read_terms(str(p), use_llm=False).result["terms"]}
+    assert T["bid_price"]["amount"] == 1158200 and T["quote_date"]["date"] == "2026-11-30" and T["taxes_excluded"]["excluded"]
+    import openpyxl
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    for r in [["Line", "Description", "Qty", "Amount (USD)"], [1, "Switchgear", 1, 1198750], [2, "Freight", 1, 45000],
+              [3, "Total", None, 1243750], [], ["Taxes", "Excluded"]]:
+        ws.append(r)
+    x = tmp_path / "m.xlsx"
+    wb.save(x)
+    T = {t["type"]: t["value"] for t in read_terms(str(x), use_llm=False).result["terms"]}
+    assert T["bid_price"]["amount"] == 1243750 and T["taxes_excluded"]["excluded"]

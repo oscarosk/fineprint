@@ -1,0 +1,38 @@
+OK  a_orion_email.md     bid_price            key=1284500  got=1284500.0
+OK  a_orion_email.md     validity             key={'days': 45}  got={'days': 45}
+OK  a_orion_email.md     price_basis          key=firm  got=firm
+OK  a_orion_email.md     lead_time            key={'min_weeks': 38, 'max_weeks': 42, 'from': 'drawing approval'}  got={'min_weeks': 38.0, 'max_weeks': 42.0, 'from': 'drawing approval'}
+OK  a_orion_email.md     liquidated_damages   key=refused  got=refused
+OK  a_orion_email.md     payment_deposit_pct  key=20  got=20
+OK  a_orion_email.md     taxes_excluded       key=True  got=True
+OK  a_orion_email.md     exclusions           key=['offloading', 'rigging', 'start-up']  got=['commissioning', 'offloading', 'rigging', 'start-up']
+OK  a_orion_email.md     warranty_months      key=18  got=18.0
+OK  b_vantage.docx       bid_price            key=1199000  got=1199000.0
+OK  b_vantage.docx       validity             key={'days': 30}  got={'days': 30}
+OK  b_vantage.docx       price_basis          key=index_linked  got=index_linked
+OK  b_vantage.docx       lead_time            key={'min_weeks': 52, 'max_weeks': 56, 'from': 'order'}  got={'min_weeks': 52.0, 'max_weeks': 56.0, 'from': 'order'}
+OK  b_vantage.docx       liquidated_damages   key=present  got=present
+OK  b_vantage.docx       payment_deposit_pct  key=30  got=30
+OK  b_vantage.docx       taxes_excluded       key=True  got=True
+OK  b_vantage.docx       exclusions           key=['freight', 'start-up', 'training']  got=['freight', 'start-up', 'training']
+OK  b_vantage.docx       warranty_months      key=12  got=12.0
+OK  c_meridia.xlsx       bid_price            key=1243750  got=1243750.0
+OK  c_meridia.xlsx       validity             key={'date': '2027-01-31'}  got={'expires': '2027-01-31'}
+OK  c_meridia.xlsx       price_basis          key=price_at_shipment  got=price_at_shipment
+OK  c_meridia.xlsx       lead_time            key={'min_weeks': 30, 'max_weeks': 30, 'from': 'order'}  got={'min_weeks': 30.0, 'max_weeks': 30.0, 'from': 'order'}
+OK  c_meridia.xlsx       liquidated_damages   key=not stated  got=not stated
+OK  c_meridia.xlsx       payment_deposit_pct  key=0  got=0
+OK  c_meridia.xlsx       taxes_excluded       key=True  got=True
+OK  c_meridia.xlsx       exclusions           key=['start-up']  got=['start-up']
+OK  c_meridia.xlsx       warranty_months      key=24  got=24.0
+OK  d_halcyon.pdf        bid_price            key=1158200  got=1158200.0
+OK  d_halcyon.pdf        validity             key={'days': 14}  got={'days': 14}
+OK  d_halcyon.pdf        price_basis          key=seller_revisable  got=seller_revisable
+OK  d_halcyon.pdf        lead_time            key={'min_weeks': 60, 'max_weeks': 66, 'from': 'drawing approval'}  got={'min_weeks': 60.0, 'max_weeks': 66.0, 'from': 'drawing approval'}
+OK  d_halcyon.pdf        liquidated_damages   key=refused  got=refused
+OK  d_halcyon.pdf        payment_deposit_pct  key=50  got=50
+OK  d_halcyon.pdf        taxes_excluded       key=True  got=True
+OK  d_halcyon.pdf        exclusions           key=['freight', 'offloading', 'rigging', 'start-up', 'testing']  got=['field testing', 'freight', 'offloading', 'rigging', 'start-up']
+OK  d_halcyon.pdf        warranty_months      key=12  got=12.0
+
+36 of 36 fields right

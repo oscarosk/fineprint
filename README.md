@@ -31,11 +31,45 @@ to make that decision with a buyer:
    **Attach it to an agent** (Claude Code shown; any MCP host works): `claude mcp add fineprint -- fineprint-mcp`
 3. **Check the evidence:** three blind tests on real public bid sets, first runs reported as they came out, including one with wrong values
    ([Glenwood Springs](eval/blind/RESULTS.md), [Bluffton](eval/blind2/RESULTS.md), [Hamburg and Tupelo](eval/blind3/RESULTS.md); the
-   second and third keyed by an agent that never saw the code); the [scorecard](docs/SCORECARD.md) has every number and how to re-run it.
+   second and third keyed by an agent that never saw the code); a [judge-style test](eval/judgesim/RESULTS.md) on four new quotes in four
+   formats (first run 32 of 36 fields, 0 wrong); the [scorecard](docs/SCORECARD.md) has every number and how to re-run it.
 
-![Price step: the bids re-rank as the official switchgear index moves; the breaking point and 110 real historical stretches are marked](docs/images/price.png)
+## The 30-second version, on real documents
 
-![Decide step: too close to call on cost, so it is handed to a person with the one question that settles it, every finding cited](docs/images/decide.png)
+The City of Glenwood Springs, Colorado, asked for 15 kV switchgear in 2026 and published the four quotes it received.
+Fine Print reads them in about 3 seconds, offline, at $0:
+
+- **Two quotes state two different prices** (Rexel by $60, Western United by $178,863 between its bid form and its own
+  total). Neither price is used to rank until the vendor says which one binds.
+- **Border States' quote had already lapsed** before the award date: hold, ask for a written extension.
+- **Three quotes give lead times of 24–34 weeks, shorter than the public market range for 15 kV gear (52–80 weeks):**
+  each of those vendors is asked to confirm its slot in writing. Rexel gives none and is asked for one.
+- **Provisional award: Wesco**, with the one question that would change it. **Wesco is the vendor the city actually chose.**
+
+Every one of those statements links to the page and line it came from. The same happened on a second real package
+(Bluffton, SC): the provisional leader was the bid the town approved.
+
+## What it looks like
+
+| | |
+|---|---|
+| [![Read: every term cited to its page and line](docs/images/step1_read.png)](docs/images/step1_read.png) **1 · Read.** Every term in every quote, highlighted in the quote itself, with page and line. | [![Price: the official index moves and the order changes](docs/images/step2_price.png)](docs/images/step2_price.png) **2 · Price.** The official BLS index, 110 real historical stretches, and the breaking point where the winner changes. |
+| [![Decide: too close to call, handed to a person](docs/images/step3_decide.png)](docs/images/step3_decide.png) **3 · Decide.** An award, a provisional one with the question that settles it, or "too close to call" with a hand-off. | [![Act: asks ranked by money, draft letters, calendar](docs/images/step4_act.png)](docs/images/step4_act.png) **4 · Act.** What to ask each vendor for, ranked by money; the concession that flips the award; letters; a calendar. |
+| [![Can each bidder be awarded: pass, flag or fail](docs/images/prequal_card.png)](docs/images/prequal_card.png) **Pre-qualification.** Pass, flag or fail per bidder, every cell cited; a sanctions list is screened only if you supply it. | [![When will it really arrive: quoted vs market lead time](docs/images/arrival_card.png)](docs/images/arrival_card.png) **Lead time.** Each quote against the public market range, P10/P50/P90 and arrival dates against the need-by date. |
+
+## How Fine Print meets the brief
+
+| The brief asks each specialist to… | Fine Print | Check it |
+|---|---|---|
+| Be callable by another agent and work on its own | 12 MCP tools (stdio or HTTP), each standalone; `award_package` runs them as one chain | `fineprint-mcp`, `python scripts/amber_demo.py` |
+| Take structured input, return structured output | One envelope for every tool: result, findings, sources, confidence, needs_human, review reasons, run cost | `fineprint/schema.py` |
+| Show its sources for every answer | Page, line and the exact words for every value; index series and URLs for every market figure | any `--json` output |
+| Give a confidence score and hand off when unsure | Confidence per value and per answer; withheld rankings, "too close to call", "not stated", "not run" | the Decide step |
+| Never make things up | A value whose quote is not in the document is dropped; silence is never filled in; 0 invented across 150 real values | [scorecard](docs/SCORECARD.md) |
+| Contain no built-in answers, work on unseen inputs | Three blind tests on real public bids, keys written before the first run, first runs published | [blind tests](eval/blind/RESULTS.md) |
+| Be easy to run; name models, cost and time | `pip install -e . && fineprint demo`; rules mode $0 and about 3 s for four quotes; Claude Haiku 5.5 optional at about $0.001 a quote | [Try it](#try-it) |
+| Use shared data formats across the suite | Terms feed scope, deadlines, cost, pre-qualification and lead time; their outputs feed the award memo | [The suite](#the-suite-nine-specialists-one-data-format-one-call-from-bids-to-an-award-memo) |
+| Private deployment | Rules mode runs offline, and every published accuracy number was measured that way; a local model through Ollama is optional | [Private deployment](#what-track-03-asks-for-and-what-fine-print-covers) |
 
 ### What Track 03 asks for, and what Fine Print covers
 
@@ -150,7 +184,7 @@ It always answers.** When costs are still unknown it gives a **provisional award
   claimed 12%: an **overclaim of $45,200**.
 - **A planted instruction to AI tools in a bid was flagged and ignored.**
 
-## The suite: eight specialists, one data format, one call from bids to an award memo
+## The suite: nine specialists, one data format, one call from bids to an award memo
 
 Each specialist works standalone and is a Model Context Protocol (MCP) tool (`fineprint-mcp`, stdio). Each returns the
 same envelope: `result`, `findings`, `sources`, `confidence`, `needs_human`, `review_reasons`, `run`. One specialist's

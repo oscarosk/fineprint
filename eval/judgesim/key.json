@@ -1,0 +1,60 @@
+{
+  "written": "2026-12-08 ~19:55 IST, before the documents were run through Fine Print. Developer-written judge-style test: new wording and layouts not used in development. Not independent.",
+  "package": "15 kV metal-clad switchgear lineup, 4 bids, fictional vendors",
+  "bids": {
+    "a_orion_email.md": {
+      "bid_price": 1284500,
+      "validity": {"days": 45},
+      "price_basis": "firm",
+      "freight": "delivered (included)",
+      "exclusions": ["offloading", "rigging", "start-up"],
+      "lead_time": {"min_weeks": 38, "max_weeks": 42, "from": "drawing approval"},
+      "warranty": {"months": 18, "from": "energization", "or_months": 24, "or_from": "shipment"},
+      "liquidated_damages": "refused",
+      "payment_deposit_pct": 20,
+      "taxes_excluded": true
+    },
+    "b_vantage.docx": {
+      "bid_price": 1199000,
+      "validity": {"days": 30},
+      "price_basis": "index_linked",
+      "escalation_index": "PPI WPU1175",
+      "escalation_cap_pct": 6,
+      "freight": "FCA factory (buyer pays)",
+      "exclusions": ["freight", "start-up", "training"],
+      "lead_time": {"min_weeks": 52, "max_weeks": 56, "from": "order"},
+      "warranty": {"months": 12, "from": "shipment"},
+      "liquidated_damages": "present",
+      "payment_deposit_pct": 30,
+      "taxes_excluded": true
+    },
+    "c_meridia.xlsx": {
+      "bid_price": 1243750,
+      "validity": {"date": "2027-01-31"},
+      "price_basis": "price_at_shipment",
+      "freight": "delivered (included)",
+      "exclusions": ["start-up"],
+      "lead_time": {"min_weeks": 30, "max_weeks": 30, "from": "order"},
+      "warranty": {"months": 24, "from": "shipment"},
+      "liquidated_damages": "not stated",
+      "payment_deposit_pct": 0,
+      "taxes_excluded": true
+    },
+    "d_halcyon.pdf": {
+      "bid_price": 1158200,
+      "validity": {"days": 14},
+      "price_basis": "seller_revisable",
+      "freight": "FOB origin, freight prepaid and added",
+      "exclusions": ["freight", "offloading", "rigging", "start-up", "testing"],
+      "lead_time": {"min_weeks": 60, "max_weeks": 66, "from": "drawing approval"},
+      "warranty": {"months": 12, "from": "shipment"},
+      "liquidated_damages": "refused",
+      "payment_deposit_pct": 50,
+      "taxes_excluded": true
+    }
+  },
+  "expected": {
+    "lowest_on_paper": "d_halcyon.pdf",
+    "notes": "Halcyon is cheapest on paper but excludes the most scope, has a seller-revisable price, a 14-day validity and the longest lead time. A good answer does not award it on paper price."
+  }
+}
