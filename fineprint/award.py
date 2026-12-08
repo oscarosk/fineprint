@@ -131,7 +131,7 @@ def award_package(document_paths: list[str], vendors: list[str] | None = None, n
         start = "start not stated" if q and q["starts"] in ("not stated", "", None) else (f"from {q['starts']}" if q else "")
         lines.append(f"| {v} | {(_wk(q['min_weeks'], q['max_weeks']) + ' wk, ' + start) if q else 'not quoted'} | "
                      f"{(str(m['low_weeks']) + '-' + str(m['high_weeks']) + ' wk') if m else 'no public range'} | "
-                     f"{(f'{w['p10']:g} / {w['p50']:g} / {w['p90']:g}') if w else '—'} | "
+                     f"{(format(w['p10'], 'g') + ' / ' + format(w['p50'], 'g') + ' / ' + format(w['p90'], 'g')) if w else '—'} | "
                      f"{(b['arrival']['p90'] + (' (late)' if b.get('late_at') else '')) if b.get('arrival') else '—'} |")
     lines.append("_P10 is the vendor's earliest week, P50 its latest; P90 moves to the top of the market range when a quote is "
                  "shorter than the market and not backed by liquidated damages. Planning points, not fitted probabilities._")
