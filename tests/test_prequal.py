@@ -121,3 +121,19 @@ def test_scorecard_pass_flag_fail(tmp_path):
     assert v["A"]["scorecard"]["overall"] == "fail" and v["A"]["scorecard"]["checks"]["quote_open"] == "fail"
     assert v["B"]["scorecard"]["overall"] == "pass" and v["B"]["scorecard"]["checks"]["terms"] == "pass"
     assert v["B"]["scorecard"]["checks"]["screening"] == "not run"
+
+
+def test_ofac_sdn_csv_format_is_read_with_aliases(tmp_path):
+    from fineprint.prequal import load_screening_list, screen
+    f = tmp_path / "sdn.csv"
+    f.write_text('36,"AEROCARIBBEAN AIRLINES",-0- ,"CUBA",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- \n'
+                 '306,"BANCO NACIONAL DE CUBA",-0- ,"CUBA",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,"a.k.a. \'BNC\'."\n'
+                 '400,"SEA STAR",vessel ,"IRAN",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- \n'
+                 '401,"DOE, John",individual ,"SDGT",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- \n'
+                 '402,"KESTREL TRADING FZE",-0- ,"IRAN",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- \n'
+                 '403,"OMEGA LOGISTICS LLC",-0- ,"SDGT",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- \n', encoding="utf-8")
+    names = load_screening_list(str(f))
+    assert "BANCO NACIONAL DE CUBA" in names and "BNC" in names
+    assert "SEA STAR" not in names and not any(n.strip().isdigit() for n in names)
+    assert screen("Aerocaribbean Airlines Ltd", names)
+    assert not screen("Kestrel Power Systems", names)  # one shared word is not a match

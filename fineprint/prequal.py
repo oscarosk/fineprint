@@ -157,15 +157,40 @@ def load_screening_list(path: str) -> list[str]:
             rows = list(csv.reader(f))
         if not rows:
             return []
+        if _is_ofac_sdn(rows):
+            return _ofac_names(rows)
         head = [h.strip().lower() for h in rows[0]]
         col = next((i for i, h in enumerate(head) if h in ("name", "sdn_name", "entity", "entity name", "firm", "company",
                                                             "legal business name", "exclusion name", "party name")), None)
         body = rows[1:] if col is not None else rows
-        col = 0 if col is None else col
+        if col is None:  # no header: the first column that is mostly words, not record numbers
+            width = max(len(r) for r in body[:50])
+            col = next((i for i in range(width) if sum(1 for r in body[:50] if len(r) > i and re.search(r"[A-Za-z]{2}", r[i]))
+                        > 0.6 * min(len(body), 50)), 0)
         names = [r[col] for r in body if len(r) > col and r[col].strip()]
     else:
         names = [l.strip() for l in p.read_text(encoding="utf-8", errors="ignore").splitlines() if l.strip()]
     return names
+
+
+_AKA = re.compile(r"[af]\.k\.a\.,?\s*'([^']{3,})'", re.I)
+
+
+def _is_ofac_sdn(rows: list[list[str]]) -> bool:
+    """OFAC's SDN list (sdn.csv from treasury.gov): no header, 12 columns, record number first, '-0-' for blanks."""
+    body = [r for r in rows[:20] if len(r) >= 12]
+    return len(body) >= 5 and all(r[0].strip().isdigit() for r in body) and any(c.strip() == "-0-" for r in body for c in r)
+
+
+def _ofac_names(rows: list[list[str]]) -> list[str]:
+    """Entities and individuals with their a.k.a. names; vessels and aircraft are not bidders."""
+    names: list[str] = []
+    for r in rows:
+        if len(r) < 12 or r[2].strip().lower() in ("vessel", "aircraft"):
+            continue
+        names.append(r[1].strip())
+        names += [a.strip() for a in _AKA.findall(r[11])]
+    return [n for n in names if n]
 
 
 def screen(name: str, listed: list[str]) -> list[dict]:
@@ -177,7 +202,10 @@ def screen(name: str, listed: list[str]) -> list[dict]:
         if not e or not n:
             continue
         et = set(e.split())
-        ratio = difflib.SequenceMatcher(None, n, e).ratio()
+        if not (nt & et) and 2 * min(len(n), len(e)) / (len(n) + len(e)) < 0.92:
+            continue  # cannot match: no shared word and too different in length (keeps an 18,000-name list fast)
+        sm = difflib.SequenceMatcher(None, n, e)
+        ratio = sm.ratio() if sm.real_quick_ratio() >= 0.92 or (nt & et) else 0.0
         lead = len(nt) == 1 and len(n) >= 5 and e.split()[0] == n  # 'Wesco' against 'WESCO DISTRIBUTION, INC.'
         if e == n or (et == nt) or ratio >= 0.92 or lead or (len(et) >= 2 and et <= nt) or (len(nt) >= 2 and nt <= et):
             hits.append({"listed_as": entry, "score": round(ratio, 2), "exact": e == n})
