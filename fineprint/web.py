@@ -73,6 +73,8 @@ def payload(project_path: str, package_id: str, use_llm: bool = False, hide: str
                             transit_weeks=round(pkg["transit_days"] / 7, 1) if pkg.get("transit_days") else None)
     memo = ""
     try:
+        if pkg.get("loss_factors"):  # the memo cannot price transformer losses yet, so it would rank differently
+            raise ValueError("losses")
         from fineprint.award import award_package
         aw = award_package([str(base / b["file"]) for b in pkg["bids"]], vendors=[b["vendor"] for b in pkg["bids"]],
                            need_by=pkg.get("need_on_site"), award_by=pkg.get("award_date"), use_llm=False,

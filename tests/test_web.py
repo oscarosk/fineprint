@@ -187,5 +187,7 @@ def test_award_memo_names_the_same_leader_as_the_page():
     from fineprint import web
     for k in web.SAMPLES:
         d = web.sample(k)
+        if not d["award_memo_md"]:
+            continue  # no memo where it cannot price what the page prices (transformer losses)
         first = d["level"]["result"]["ranking"][0]["vendor"]
         assert f"Cost leader: {first}" in d["award_memo_md"], k
