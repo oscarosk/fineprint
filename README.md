@@ -1,4 +1,4 @@
-# Fine Print
+# **Fine Print**
 
 [![ci](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml/badge.svg)](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml)
 
