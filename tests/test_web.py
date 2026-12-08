@@ -181,3 +181,11 @@ def test_award_memo_ships_with_the_sample():
     d = web.sample("SWGR-1")
     assert d["award_memo_md"].startswith("# Award memo")
     assert "Harbor" in d["award_memo_md"]
+
+
+def test_award_memo_names_the_same_leader_as_the_page():
+    from fineprint import web
+    for k in web.SAMPLES:
+        d = web.sample(k)
+        first = d["level"]["result"]["ranking"][0]["vendor"]
+        assert f"Cost leader: {first}" in d["award_memo_md"], k

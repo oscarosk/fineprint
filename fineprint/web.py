@@ -75,7 +75,9 @@ def payload(project_path: str, package_id: str, use_llm: bool = False, hide: str
     try:
         from fineprint.award import award_package
         aw = award_package([str(base / b["file"]) for b in pkg["bids"]], vendors=[b["vendor"] for b in pkg["bids"]],
-                           need_by=pkg.get("need_on_site"), award_by=pkg.get("award_date"), use_llm=False)
+                           need_by=pkg.get("need_on_site"), award_by=pkg.get("award_date"), use_llm=False,
+                           allowances={k: v for k, v in (pkg.get("allowances") or {}).items() if not k.startswith("_")} or None,
+                           delay_cost_per_week=pkg.get("delay_cost_per_week"))
         memo = (aw.result or {}).get("memo_markdown", "")
     except Exception:  # the memo is an extra; never fail the page for it
         memo = ""
