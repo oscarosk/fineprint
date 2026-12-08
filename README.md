@@ -1,4 +1,4 @@
-# **Fine Print**
+# Fine Print
 
 [![ci](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml/badge.svg)](https://github.com/oscarosk/fineprint/actions/workflows/ci.yml)
 
@@ -53,7 +53,7 @@ Fine Print reads them in about 3 seconds, offline, at $0:
 Every one of those statements links to the page and line it came from. The same happened on a second real package
 (Bluffton, SC): the provisional leader was the bid the town approved.
 
-## What it looks like.
+## What it looks like
 
 | | |
 |---|---|
@@ -75,9 +75,9 @@ Every one of those statements links to the page and line it came from. The same 
 | Use shared data formats across the suite | Terms feed scope, deadlines, cost, pre-qualification and lead time; their outputs feed the award memo | [The suite](#the-suite-nine-specialists-one-data-format-one-call-from-bids-to-an-award-memo) |
 | Private deployment | Rules mode runs offline, and every published accuracy number was measured that way; a local model through Ollama is optional | [Private deployment](#what-track-03-asks-for-and-what-fine-print-covers) |
 
-### What Track 03 asks for, and what Fine Print covers..
+### What Track 03 asks for, and what Fine Print covers
 
-**Fine Print** goes deep on the commercial half of procurement rather than wide. Each tool is an MCP tool with the same
+Fine Print goes deep on the commercial half of procurement rather than wide. Each tool is an MCP tool with the same
 envelope (result, findings, sources, confidence, needs_human), so other specialists can sit beside it.
 
 | Track 03 specialist | Fine Print | Tool |
@@ -126,6 +126,28 @@ pytest -q                   # 137 offline tests (also run on Linux and Windows b
 No API key needed: the default reader is rule-based, runs offline and costs $0. Install `.[llm]` and add `--llm` (and `ANTHROPIC_API_KEY`)
 to let a model read unusual wording too. Every model reading is checked against the document text by code, and a value
 only the model found is shown for review, never priced.
+
+## Re-run every test
+
+Each test prints its score, so any number in this README can be checked. Three run straight from a clone:
+
+```bash
+python eval/run_eval.py              # sample bids against the hand-written answer key
+python eval/judgesim/run.py          # judge-style test 1: email, Word, Excel and PDF quotes
+python eval/judgesim2/run.py         # judge-style test 2: rupee proposal, generator, transformer, UPS
+```
+
+The others read real vendor documents from public records. Those belong to the suppliers and buyers, so they are not
+committed. Each test's folder says where to download them:
+
+```bash
+python eval/judge/run.py             # Holland and Greencove proposals; links in eval/judge/key.json
+python eval/blind/split.py && python eval/blind/run.py   # Glenwood Springs: downloads the city's PDF, then scores
+python eval/blind2/run.py            # Bluffton quotes; see eval/blind2/README.txt
+python eval/blind3/run.py            # Hamburg and Tupelo quotes; see eval/blind3/README.txt
+python eval/calibration/run.py       # accuracy by confidence band, over the four tests above
+python eval/screening/run.py sdn.csv # OFAC's SDN list, downloaded fresh from OFAC
+```
 
 ## Compare your own quotes in one command
 
@@ -264,7 +286,7 @@ with `compare_quote_contents`; it never needs a shared disk.
   decision unchanged in 72 of 72 runs, with no false flags on 25 real and sample documents. The first run was weaker
   (one attack moved the award): [eval/attacks/RESULTS.md](eval/attacks/RESULTS.md).
 
-## Accuracy.
+## Accuracy
 
 | Test | Documents | Result (rules only) |
 |---|---|---|
