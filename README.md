@@ -5,6 +5,8 @@
 **Kaya AI Grand Challenge, Edition 2 · Track 03: Vertical Agents · Professionals division.**
 **Challenge: bid leveling, deepest on the commercial conditions that decide the award.**
 
+[![Fine Print: a quote marked up with the terms that change its real cost, each with page and line](docs/images/landing.png)](https://fineprint-r02i.onrender.com)
+
 **Try it:** [hosted page](https://fineprint-r02i.onrender.com) (first visit may take ~1 minute to wake) · **Evidence:** every accuracy number below is measured on real public bid documents (city and town records), not generated ones: 150 values, 147 right, 1 wrong, none invented.
 
 Bids are in. Which one do you award, and what do you do before you sign? The lowest bid is often not the lowest: one
