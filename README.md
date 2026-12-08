@@ -77,7 +77,7 @@ Every one of those statements links to the page and line it came from. The same 
 
 ### What Track 03 asks for, and what Fine Print covers..
 
-Fine Print goes deep on the commercial half of procurement rather than wide. Each tool is an MCP tool with the same
+**Fine Print** goes deep on the commercial half of procurement rather than wide. Each tool is an MCP tool with the same
 envelope (result, findings, sources, confidence, needs_human), so other specialists can sit beside it.
 
 | Track 03 specialist | Fine Print | Tool |
