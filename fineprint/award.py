@@ -65,7 +65,8 @@ def award_package(document_paths: list[str], vendors: list[str] | None = None, n
     else:
         leader, basis = None, "no cost leader: the ranking is withheld"
     if r.get("too_close_to_call"):
-        basis = "too close to call on cost: a person decides"
+        leader = leader or (r.get("ranking") or [{}])[0].get("vendor")
+        basis = "leads on true cost, but by too little to award on cost alone: a person decides"
 
     ranked = [row["vendor"] for row in r.get("ranking", [])]
     deviations = {}
@@ -85,7 +86,7 @@ def award_package(document_paths: list[str], vendors: list[str] | None = None, n
         put_forward = v
         break
 
-    lines = ["# Award memo", "", f"Package: {r.get('package')} · currency {r.get('currency')} · as of {r.get('as_of')}"
+    lines = ["# Award memo", "", (f"Package: {r.get('package')} · " if r.get("package") not in (None, "PACKAGE") else "") + f"Currency {r.get('currency')} · as of {r.get('as_of')}"
              + (f" · award by {award_by}" if award_by else "") + (f" · need by {need_by}" if need_by else ""), "",
              "## Decision", ""]
     if leader:
@@ -96,6 +97,9 @@ def award_package(document_paths: list[str], vendors: list[str] | None = None, n
         lines.append(f"- {r['provisional']['message']}")
     for v, why in skipped:
         lines.append(f"- **{v} is on hold** and is not put forward: {why}.")
+    for v in ranked:
+        if v != put_forward and v not in [x for x, _ in skipped] and pqv.get(v, {}).get("status") == "hold":
+            lines.append(f"- {v} is on hold: {'; '.join(pqv[v]['hold_because'])}.")
     if put_forward and put_forward != leader:
         lines.append(f"- **Put forward instead: {put_forward}**, the next bidder by true cost that is not on hold and whose cost is settled.")
     if not put_forward and skipped:
