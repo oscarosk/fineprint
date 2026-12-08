@@ -75,7 +75,7 @@ Every one of those statements links to the page and line it came from. The same 
 | Use shared data formats across the suite | Terms feed scope, deadlines, cost, pre-qualification and lead time; their outputs feed the award memo | [The suite](#the-suite-nine-specialists-one-data-format-one-call-from-bids-to-an-award-memo) |
 | Private deployment | Rules mode runs offline, and every published accuracy number was measured that way; a local model through Ollama is optional | [Private deployment](#what-track-03-asks-for-and-what-fine-print-covers) |
 
-### What Track 03 asks for, and what Fine Print covers
+### What Track 03 asks for, and what Fine Print covers..
 
 Fine Print goes deep on the commercial half of procurement rather than wide. Each tool is an MCP tool with the same
 envelope (result, findings, sources, confidence, needs_human), so other specialists can sit beside it.
